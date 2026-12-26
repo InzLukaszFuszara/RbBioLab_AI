@@ -17,11 +17,11 @@ module Visual
     GUI = %w[
       app-startup ribbon-tabs project-dashboard sequence-view-scroll
       guide-table-sorting offtarget-mismatch-view germline-block-dialog
-      wizard-strategy
+      wizard-strategy plasmid-editor
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
-    RENDER = %w[vulkan-track-render genome-track-render].freeze
+    RENDER = %w[vulkan-track-render genome-track-render plasmid-map-render].freeze
 
     # Every mandatory scenario.
     ALL = (GUI + RENDER).freeze
@@ -277,6 +277,39 @@ module Visual
       harness.finish
     end
 
+    # The plasmid editor shows a construct's map and a digest of it.
+    def plasmid_editor
+      harness = GuiHarness.new("plasmid-editor", sequence: target, guides: ranked)
+      enzymes = %i[EcoRI BamHI]
+      fragments = construct.digest(*enzymes)
+
+      harness.click("select the ribbon's Construct tab",
+                    expected: "the Construct tab shows the Donor, Cloning and Sequence groups",
+                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:construct)
+      end
+      harness.click("open the plasmid editor from the ribbon's Construct tab",
+                    expected: "a panel headed with the construct's size and shape, " \
+                              "#{construct.features.length} feature row(s) and " \
+                              "#{fragments.length} fragment row(s)",
+                    widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:plasmid]) do
+        harness.window.show_plasmid(construct, enzymes: enzymes)
+      end
+      harness.expect_text(construct.to_s_summary, where: "the panel heading")
+      harness.expect_text("T7 promoter", where: "the feature table")
+      harness.expect_text("Digest with EcoRI and BamHI", where: "the digest heading")
+
+      harness.finding(:INFO, "#{construct.features.length} feature(s) on a " \
+                             "#{construct.length} bp #{construct.circular? ? "circular" : "linear"} " \
+                             "construct")
+      harness.finding(:INFO, "digest gives #{fragments.map(&:length).join(" + ")} bp")
+      if construct.features.empty?
+        harness.finding(:WARNING, "nothing was annotated, so the feature table is a single line")
+      end
+      harness.finding(:ERROR, "the digest lost bases") unless fragments.sum(&:length) == construct.length
+      harness.finish
+    end
+
     # Steps the wizard can run, used in the scenario's promised description.
     def wizard_steps = RbBioLab::Gui::Wizard.available
 
@@ -333,6 +366,56 @@ module Visual
         reporter.finding(:WARNING, "no candidate was invalidated, so the red lane colour is untested")
       end
       reporter.finish
+    end
+
+    # The example construct: a promoter, a reading frame and two cloning sites.
+    def construct
+      @construct ||= begin
+        plasmid = RbBioLab::Cloning::Plasmid.new(
+          "TAATACGACTCACTATAG" \
+          "GAATTC#{"ATGGCTGTGCTGACCGGCAAGTTCGAGCGT" * 20}TAA" \
+          "GGATCC#{"TTGCAACGACGTGCGC" * 30}",
+          name: "pDemo"
+        )
+        plasmid.with_features(RbBioLab::Cloning::Elements.annotate(plasmid))
+      end
+    end
+
+    # The plasmid map draws the construct's features, frames, sites and GC.
+    def plasmid_map_render
+      reporter = RbBioLab::Visual::Reporter.new("plasmid-map-render", size: [1280, 320])
+      map = RbBioLab::Render::PlasmidMap.new(construct, width: 1280, height: 320)
+      map.everything(min_codons: 100)
+      sites = construct.sites(:EcoRI, :BamHI)
+      step = reporter.capture(:render, "draw the plasmid map",
+                              expected: "an origin marker at the left edge, a T7 promoter lane, " \
+                                        "one reading-frame lane, #{sites.length} restriction-site " \
+                                        "lanes and the GC-rich stretches",
+                              png: map.render, widget: "render:plasmid-map")
+      reporter.finding(:INFO, "#{map.lane_count} lanes drawn for a #{construct.length} bp construct")
+      reporter.finding(:INFO, "unique cutters: #{construct.unique_cutters.map(&:name).join(", ")}")
+      reporter.finding(:WARNING, "the map is drawn linearised at the origin; the circular ring " \
+                                 "view needs the instanced GPU pipeline of v0.5.1")
+      if step[:sha256] == blank_digest(RbBioLab::Render::Vulkan.new, map.scene)
+        reporter.finding(:ERROR, "the plasmid map frame is empty")
+      end
+      digest_frames(reporter, map)
+      reporter.finish
+    end
+
+    # Captures a frame per digest, so a reader can see which enzymes cut where.
+    def digest_frames(reporter, _map)
+      [[:EcoRI], [:BamHI], %i[EcoRI BamHI]].each_with_index do |enzymes, index|
+        frame = RbBioLab::Render::PlasmidMap.new(construct, width: 1280, height: 320)
+        frame.features.sites(*enzymes)
+        fragments = construct.digest(*enzymes)
+        reporter.capture(:render, "digest with #{enzymes.join(" and ")}",
+                         expected: "#{fragments.length} fragment(s), " \
+                                   "#{fragments.map(&:length).join(" + ")} bp",
+                         png: frame.render, widget: "render:plasmid-map")
+        reporter.finding(:INFO, "#{enzymes.join(" and ")} cut the construct into " \
+                                "#{fragments.length} fragment(s)", step: index + 2)
+      end
     end
 
     # Pans the camera, offering every frame so that only every nth is captured.

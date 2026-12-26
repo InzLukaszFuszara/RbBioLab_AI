@@ -7,6 +7,7 @@ require "optparse"
 require_relative "../rbbiolab"
 require_relative "cli/options"
 require_relative "cli/editors"
+require_relative "cli/cloning"
 
 module RbBioLab
   # The command-line front end.
@@ -23,9 +24,11 @@ module RbBioLab
   class CLI
     include Options
     include Editors
+    include Cloning
 
     # Commands the CLI understands.
-    COMMANDS = %w[strategy guides editors pegrna modulate insert outcomes offtargets safety \
+    COMMANDS = %w[strategy guides editors pegrna modulate insert outcomes offtargets donor \
+                  plasmid digest optimise primers assemble export safety \
                   cache capabilities gui version help].freeze
 
     # :call-seq:

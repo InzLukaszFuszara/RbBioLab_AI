@@ -12,6 +12,7 @@ and are never vendored into this repository. Documentation here is CC BY-SA 4.0.
 | `rubocop` (dev) | RubyGems | MIT | compatible |
 | `cucumber` (dev) | RubyGems | MIT | compatible |
 | `rdoc` (dev) | RubyGems | Ruby licence | compatible |
+| `rexml` (dev) | RubyGems | BSD-2-Clause | compatible |
 | `gtk4` (ruby-gnome) | RubyGems | LGPL-2.1-or-later | compatible (LGPL → GPL-3 permitted) |
 | GTK 4 | gtk.org | LGPL-2.1-or-later | compatible |
 | Vulkan loader / headers | Khronos | Apache-2.0 | compatible with GPL-3 (not GPL-2) |

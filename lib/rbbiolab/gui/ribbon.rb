@@ -99,11 +99,18 @@ module RbBioLab
           id: :construct, label: "Construct",
           groups: [
             { label: "Donor",
-              commands: [{ id: :donor, label: "Donor", action: "app.construct-donor", enabled: false }] },
+              commands: [{ id: :donor, label: "Donor", action: "app.construct-donor" }] },
             { label: "Cloning",
               commands: [
-                { id: :plasmid, label: "Plasmid editor", action: "app.construct-plasmid", enabled: false },
-                { id: :primers, label: "Primers", action: "app.construct-primers", enabled: false }
+                { id: :plasmid, label: "Plasmid editor", action: "app.construct-plasmid" },
+                { id: :digest, label: "Digest", action: "app.construct-digest" },
+                { id: :assemble, label: "Assembly", action: "app.construct-assemble" },
+                { id: :primers, label: "Primers", action: "app.construct-primers" }
+              ] },
+            { label: "Sequence",
+              commands: [
+                { id: :optimise, label: "Codon optimise", action: "app.construct-optimise" },
+                { id: :export, label: "Export", action: "app.construct-export" }
               ] }
           ]
         },

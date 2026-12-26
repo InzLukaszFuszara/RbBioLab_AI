@@ -96,6 +96,21 @@ bin/rbbiolab guides --fasta examples/HBB_exon1.fa \
   --variants examples/patient_HBB.vcf --chromosome 11
 ```
 
+Design the repair template for an edit, and the cloning that gets it into a
+vector:
+
+```sh
+bin/rbbiolab donor --fasta examples/HBB_exon1.fa --position 120 --to A --cds 0-300
+bin/rbbiolab plasmid --genbank vector.gb
+bin/rbbiolab assemble --genbank vector.gb --insert cassette.fa \
+  --route gibson --enzymes EcoRI
+bin/rbbiolab export --genbank vector.gb --format order --output order.csv
+```
+
+The donor says which format it is, how long its homology arms are, how the
+repaired allele is kept from being cut again, and what a vendor should make. No
+design leaves the machine: the order sheet is a file you send yourself.
+
 Reference data is fetched into a local cache and everything works offline once
 it is there; `RBBIOLAB_OFFLINE=1` refuses a cache miss by name instead of going
 to the network.
