@@ -9,6 +9,38 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-26
+
+Off-target search that covers a genome, and the sites a mismatch-only scan
+cannot see.
+
+### Added
+
+* **Bulge-tolerant search** — a new Rust kernel aligns a guide against sites
+  that carry an extra base (**DNA bulge**) or are missing one (**RNA bulge**),
+  the way Cas-OFFinder does, and keeps the best alignment for each site and
+  strand rather than one per way of drawing the same loop. The pure-Ruby
+  fallback mirrors it, and the suite requires the two to agree alignment for
+  alignment, including on a random reference.
+* **Bulge-aware scoring** — `OffTargetHit` carries the bulge, its size and its
+  offset; a bulged site is rewritten against the guide before it is scored, so
+  it is not punished for the frame shift the loop causes, and then takes a
+  documented bulge penalty.
+* **Genome-wide scan** — `OffTarget.scan_file` reads a FASTA record by record in
+  overlapping windows, so memory stays flat however large the genome is. Hits
+  carry their record and their position within it; a site found in two
+  overlapping windows is reported once.
+* **Repair-outcome plug-ins** — `RepairOutcome::Models` mirrors the on-target
+  registry, so inDelphi or FORECasT can be installed locally behind the same
+  interface. The built-in microhomology model is registered under its own name.
+* **Command line** — `rbbiolab offtargets --genome PATH` and `--max-bulge N`,
+  with a record column in the table.
+
+### Changed
+
+* `OffTarget.scan` now refuses an oversized reference by naming `scan_file`
+  rather than a version that has shipped.
+
 ## [0.4.0] - 2026-12-26
 
 Editors, not only nucleases: base editing, prime editing, CRISPRa and CRISPRi,

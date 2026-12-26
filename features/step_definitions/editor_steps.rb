@@ -142,3 +142,47 @@ Then("a registered model is used when it is named") do
 ensure
   RbBioLab::Design::Scoring::Models.unregister(:cucumber_model)
 end
+
+When("I scan a locus carrying a site with one extra base") do
+  @guide = RbBioLab::Design::GuideFinder.new.candidates(@sequence).first
+  spacer = @guide.spacer.to_s
+  @locus = "#{"T" * 50}#{spacer[0, 10]}A#{spacer[10..]}TGG#{"T" * 50}"
+end
+
+Then("a mismatch-only scan finds nothing there") do
+  expect(RbBioLab::Design::OffTarget.scan(@guide, @locus, max_mismatches: 1)).to be_empty
+end
+
+Then("a scan allowing one looped-out base finds it and says which kind of bulge it needs") do
+  @bulged = RbBioLab::Design::OffTarget.scan(@guide, @locus, max_mismatches: 1, max_bulge: 1)
+  expect(@bulged.first).to be_bulged
+  expect(@bulged.first.bulge_label).to include("DNA bulge of 1")
+end
+
+Then("the bulged site scores below the same site without the bulge") do
+  perfect = RbBioLab::Design::OffTarget.scan(@guide, @sequence.to_s, max_mismatches: 0).first
+  expect(@bulged.first.score).to be < perfect.score
+end
+
+When("I scan a two-record genome for the guide") do
+  @guide ||= RbBioLab::Design::GuideFinder.new.candidates(@sequence).first
+  @genome_path = File.join(Dir.mktmpdir, "genome.fa")
+  File.write(@genome_path, <<~FASTA)
+    >chr1
+    #{@sequence.to_s.scan(/.{1,60}/).join("\n")}
+    >chr2
+    #{RbBioLab::Sequence.new(@sequence.to_s).reverse_complement.to_s.scan(/.{1,60}/).join("\n")}
+  FASTA
+  @genome_hits = RbBioLab::Design::OffTarget.scan_file(@guide, @genome_path, max_mismatches: 2)
+end
+
+Then("each hit says which record it came from and where in that record") do
+  expect(@genome_hits).not_to be_empty
+  expect(@genome_hits.map { |entry| entry[:record] }.uniq.sort).to eq(%w[chr1 chr2])
+  @genome_hits.each { |entry| expect(entry[:position]).to be_between(0, @sequence.length) }
+end
+
+Then("the same site is not reported twice") do
+  keys = @genome_hits.map { |entry| [entry[:record], entry[:position], entry[:hit].strand] }
+  expect(keys).to eq(keys.uniq)
+end

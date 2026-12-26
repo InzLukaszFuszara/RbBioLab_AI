@@ -31,6 +31,9 @@ module RbBioLab
       /mingw|mswin/ => "rbbiolab_native.dll"
     }.freeze
 
+    # Bulge kinds as the native kernel codes them.
+    BULGE_KINDS = { 0 => :none, 1 => :dna, 2 => :rna }.freeze
+
     # Initial number of hits a scan buffer holds before it is grown.
     INITIAL_CAPACITY = 4096
 
@@ -109,6 +112,33 @@ module RbBioLab
       end
 
       # :call-seq:
+      #   Native.offtarget_scan_bulge(reference, spacer, max_mismatches, max_bulge,
+      #                               native: true) -> array
+      #
+      # Bulge-tolerant search of +spacer+ in both strands of +reference+.
+      # Returns an array of <tt>[position, strand, mismatches, kind, size,
+      # offset]</tt>, where +kind+ is +:none+, +:dna+ (the site has bases the
+      # guide does not) or +:rna+ (the guide has bases the site does not).
+      #
+      # Only the best alignment is reported for each position and strand, so a
+      # site appears once rather than once per way of drawing the same loop.
+      def offtarget_scan_bulge(reference, spacer, max_mismatches, max_bulge, native: true)
+        unless native && available?
+          return ruby_offtarget_scan_bulge(reference, spacer, max_mismatches, max_bulge)
+        end
+
+        packed = with_growing_buffer(12) do |buffer, capacity|
+          @functions[:offtarget_scan_bulge].call(reference, reference.bytesize, spacer,
+                                                 spacer.bytesize, max_mismatches, max_bulge,
+                                                 buffer, capacity)
+        end
+        packed.unpack("L*").each_slice(3).map do |position, meta, bulge|
+          [position, meta.nobits?(0xFF) ? :plus : :minus, meta >> 8,
+           BULGE_KINDS.fetch(bulge >> 16), (bulge >> 8) & 0xFF, bulge & 0xFF]
+        end
+      end
+
+      # :call-seq:
       #   Native.capabilities -> hash
       #
       # What the bridge offers, for RbBioLab.capabilities and the CLI.
@@ -160,6 +190,89 @@ module RbBioLab
         hits
       end
 
+      # Pure-Ruby bulge-tolerant scan; the reference semantics for
+      # .offtarget_scan_bulge. It mirrors the Rust kernel alignment for
+      # alignment, and the suite requires the two to agree.
+      def ruby_offtarget_scan_bulge(reference, spacer, max_mismatches, max_bulge)
+        if max_bulge.zero?
+          return ruby_offtarget_scan(reference, spacer, max_mismatches)
+                 .map { |position, strand, mismatches| [position, strand, mismatches, :none, 0, 0] }
+        end
+
+        plus = reference.to_s.upcase
+        query = spacer.to_s.upcase
+        reverse = ruby_revcomp(query)
+        return [] if query.empty? || plus.length < query.length
+
+        hits = []
+        (0...plus.length).each do |position|
+          [[:plus, query], [:minus, reverse]].each do |strand, probe|
+            best = best_alignment(plus, position, probe, max_mismatches, max_bulge)
+            hits << [position, strand, *best] if best
+          end
+        end
+        hits.sort_by { |position, strand, *| [position, strand == :plus ? 0 : 1] }
+      end
+
+      # The best alignment of +probe+ at +position+: fewest mismatches plus
+      # looped-out bases, and among equals the one with the smaller bulge.
+      def best_alignment(text, position, probe, max_mismatches, max_bulge)
+        width = probe.length
+        best = nil
+        window = text[position, width]
+        if window && window.length == width
+          plain = count_mismatches(window, probe, max_mismatches)
+          best = [plain, :none, 0, 0] if plain
+        end
+
+        (1..max_bulge).each do |size|
+          (1...(width - size)).each do |offset|
+            [[:dna, dna_bulge_mismatches(text, position, probe, size, offset)],
+             [:rna, rna_bulge_mismatches(text, position, probe, size, offset)]].each do |kind, count|
+              next if count.nil? || count > max_mismatches
+
+              candidate = [count, kind, size, offset]
+              best = candidate if best.nil? || better_alignment?(candidate, best)
+            end
+          end
+        end
+        best
+      end
+
+      # True when +candidate+ is the alignment to keep over +current+.
+      def better_alignment?(candidate, current)
+        ([candidate[0] + candidate[2], candidate[2]] <=>
+          [current[0] + current[2], current[2]]).negative?
+      end
+
+      # Mismatches when the site carries +size+ bases the guide does not.
+      def dna_bulge_mismatches(text, position, probe, size, offset)
+        width = probe.length
+        window = text[position, width + size]
+        return nil if window.nil? || window.length < width + size
+
+        (0...width).count do |index|
+          base = index < offset ? window[index] : window[index + size]
+          base != probe[index]
+        end
+      end
+
+      # Mismatches when the guide carries +size+ bases the site does not.
+      def rna_bulge_mismatches(text, position, probe, size, offset)
+        width = probe.length
+        return nil if width <= size
+
+        window = text[position, width - size]
+        return nil if window.nil? || window.length < width - size
+
+        (0...width).count do |index|
+          next false if index >= offset && index < offset + size
+
+          base = index < offset ? window[index] : window[index - size]
+          base != probe[index]
+        end
+      end
+
       # Mismatches between two equal-length windows, or +nil+ when the count
       # exceeds +limit+. Counting stops at the limit.
       def count_mismatches(window, query, limit)
@@ -205,6 +318,11 @@ module RbBioLab
                                                [types, Fiddle::TYPE_SIZE_T, types, Fiddle::TYPE_SIZE_T,
                                                 Fiddle::TYPE_INT, types, Fiddle::TYPE_SIZE_T],
                                                Fiddle::TYPE_LONG),
+          offtarget_scan_bulge: Fiddle::Function.new(
+            handle["rbbio_offtarget_scan_bulge"],
+            [types, Fiddle::TYPE_SIZE_T, types, Fiddle::TYPE_SIZE_T, Fiddle::TYPE_INT,
+             Fiddle::TYPE_INT, types, Fiddle::TYPE_SIZE_T], Fiddle::TYPE_LONG
+          ),
           threads: Fiddle::Function.new(handle["rbbio_threads"], [], Fiddle::TYPE_INT),
           version: Fiddle::Function.new(handle["rbbio_version"], [], Fiddle::TYPE_VOIDP)
         }

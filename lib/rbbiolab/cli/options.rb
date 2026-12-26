@@ -43,6 +43,12 @@ module RbBioLab
           options[:max_mismatches] = v
         end
         parser.on("--top N", Integer, "report only the N best candidates") { |v| options[:top] = v }
+        parser.on("--max-bulge N", Integer, "looped-out bases allowed in an off-target") do |v|
+          options[:max_bulge] = v
+        end
+        parser.on("--genome PATH", "FASTA genome to scan record by record") do |v|
+          options[:genome] = v
+        end
       end
 
       # What is being treated, in which cells, and how.

@@ -11,6 +11,7 @@
 //! library, which keeps the licence surface of the released binaries small and
 //! makes the AppImage and MSVC builds reproducible.
 
+pub mod bulge;
 pub mod iupac;
 pub mod scan;
 
@@ -129,6 +130,54 @@ pub unsafe extern "C" fn rbbio_offtarget_scan(
         }
         out[i * 2] = hit.position as u32;
         out[(i * 2) + 1] = (hit.mismatches << 8) | u32::from(hit.strand);
+    }
+    hits.len() as i64
+}
+
+/// Bulge-tolerant off-target scan.
+///
+/// Writes three `u32` per hit into `out`: the position, then
+/// `(mismatches << 8) | strand`, then `(kind << 16) | (size << 8) | offset`,
+/// where kind is 0 for no bulge, 1 for a DNA bulge and 2 for an RNA bulge.
+/// Returns the number of hits found, which may exceed `out_capacity`; the
+/// caller grows the buffer and asks again. Returns -1 on a bad argument.
+///
+/// # Safety
+///
+/// `reference`, `spacer` and `out` must be valid for their stated lengths, and
+/// `out` must have room for `out_capacity * 3` `u32` values.
+#[no_mangle]
+pub unsafe extern "C" fn rbbio_offtarget_scan_bulge(
+    reference: *const u8,
+    reference_len: usize,
+    spacer: *const u8,
+    spacer_len: usize,
+    max_mismatches: c_int,
+    max_bulge: c_int,
+    out: *mut u32,
+    out_capacity: usize,
+) -> i64 {
+    if reference.is_null()
+        || spacer.is_null()
+        || out.is_null()
+        || max_mismatches < 0
+        || max_bulge < 0
+    {
+        return -1;
+    }
+    let reference = std::slice::from_raw_parts(reference, reference_len);
+    let spacer = std::slice::from_raw_parts(spacer, spacer_len);
+    let out = std::slice::from_raw_parts_mut(out, out_capacity * 3);
+
+    let hits = bulge::offtarget_bulge(reference, spacer, max_mismatches as u32, max_bulge as u32);
+    for (i, hit) in hits.iter().enumerate() {
+        if i >= out_capacity {
+            break;
+        }
+        out[i * 3] = hit.position as u32;
+        out[(i * 3) + 1] = (hit.mismatches << 8) | u32::from(hit.strand);
+        out[(i * 3) + 2] =
+            (u32::from(hit.kind) << 16) | (u32::from(hit.size) << 8) | u32::from(hit.offset);
     }
     hits.len() as i64
 }

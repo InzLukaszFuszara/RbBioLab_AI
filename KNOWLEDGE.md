@@ -203,7 +203,12 @@ before it is implemented; the roadmap version in brackets says when it lands.
   position- and substitution-weighted, with a PAM factor.
 * `OffTarget.scan(guide, reference, max_mismatches:)` **[v0.1]** — mismatch-tolerant
   search over a reference slice; native kernel when available, identical pure-Ruby
-  fallback otherwise; genome-wide and GPU-accelerated in **[v0.4.1]**.
+  fallback otherwise. **[v0.4.1]** adds `max_bulge:`, which finds sites that carry an
+  extra base or are missing one — invisible to a mismatch-only scan and real
+  off-targets — and `OffTarget.scan_file`, which reads a whole FASTA genome in
+  overlapping windows so memory stays flat and each hit carries its record.
+  `OffTarget.aligned_site` rewrites a bulged site against the guide so it can be
+  scored like any other, before the bulge penalty is applied.
 * `GuideFinder#apply_variants(guides, variants)` / `Design::VariantOverlay` **[v0.2]**
   — overlays the patient's own variants. A variant in the **PAM** or in the **seed
   region**, and any variant that changes the **length** of the site, invalidates the
@@ -238,6 +243,11 @@ before it is implemented; the roadmap version in brackets says when it lands.
   blunt insertion, with the **frameshift probability** that decides whether a knockout
   knocks out. Nested repeats describing the same product are counted once, by
   left-normalising the junction as an indel is normalised for a VCF.
+* `RepairOutcome::Models` **[v0.4.1]** — the same plug-in registry for repair
+  models: a callable takes the sequence and the cut site and returns outcomes with
+  their scores, and the frequencies, the frameshift probability and the notes are
+  worked out from them. inDelphi and FORECasT are installed this way rather than
+  reimplemented here.
 * `Scoring::Models` **[v0.4]** — the scoring plug-in registry. A model is anything
   answering `call(guide)` with a number between 0 and 1, registered with the version
   string that goes into every report. This is how a licensed or locally trained model

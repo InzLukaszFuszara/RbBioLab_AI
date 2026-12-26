@@ -39,3 +39,14 @@ Feature: Designing with base editors, prime editing and dCas9 effectors
   Scenario: A scoring model can be plugged in
     Then the built-in scoring models are listed with their versions
     And a registered model is used when it is named
+
+  Scenario: A site that needs a bulge is found only when bulges are allowed
+    When I scan a locus carrying a site with one extra base
+    Then a mismatch-only scan finds nothing there
+    And a scan allowing one looped-out base finds it and says which kind of bulge it needs
+    And the bulged site scores below the same site without the bulge
+
+  Scenario: A genome is scanned record by record
+    When I scan a two-record genome for the guide
+    Then each hit says which record it came from and where in that record
+    And the same site is not reported twice

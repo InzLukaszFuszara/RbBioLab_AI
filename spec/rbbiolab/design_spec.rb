@@ -213,11 +213,12 @@ RSpec.describe RbBioLab::Design do
       expect(described_class.specificity(guide, hits)).to be_between(0.0, 1.0)
     end
 
-    it "refuses a reference larger than the v0.1 slice limit" do
+    it "refuses a reference larger than the in-memory limit and names the genome scan" do
       allow(described_class).to receive(:scan).and_call_original
       huge = instance_double(String, length: described_class::MAX_REFERENCE + 1, to_s: "")
       allow(huge).to receive(:respond_to?).with(:to_s).and_return(false)
-      expect { described_class.scan(guide, huge) }.to raise_error(RbBioLab::Error, /slice limit/)
+      expect { described_class.scan(guide, huge) }
+        .to raise_error(RbBioLab::Error, /in-memory limit.*scan_file/m)
     end
   end
 end
