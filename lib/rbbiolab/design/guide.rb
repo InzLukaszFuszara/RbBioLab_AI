@@ -72,6 +72,36 @@ module RbBioLab
         end
       end
 
+      # :call-seq:
+      #   protospacer_range -> range
+      #
+      # The protospacer as a 0-based half-open range on the reference plus
+      # strand, whatever strand the guide is on.
+      def protospacer_range = @start...@stop
+
+      # :call-seq:
+      #   pam_range -> range
+      #
+      # The PAM as a 0-based half-open range on the reference plus strand,
+      # derived from the nuclease's PAM side and the guide's strand.
+      def pam_range
+        width = @nuclease.pam_length
+        after = (@nuclease.pam_side == :three_prime) == (@strand == :plus)
+        after ? (@stop...(@stop + width)) : ((@start - width)...@start)
+      end
+
+      # :call-seq:
+      #   seed_range -> range
+      #
+      # The seed region — the 12 PAM-proximal protospacer bases — as a 0-based
+      # half-open range on the reference plus strand. A mismatch here, including
+      # one the patient carries, is the most likely reason a guide does not cut.
+      def seed_range
+        width = [12, length].min
+        pam_after = (@nuclease.pam_side == :three_prime) == (@strand == :plus)
+        pam_after ? ((@stop - width)...@stop) : (@start...(@start + width))
+      end
+
       # Length of the 5' overhang a staggered cutter leaves, 0 for a blunt cutter.
       def overhang = @nuclease.ends == :staggered ? 5 : 0
 

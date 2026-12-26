@@ -80,8 +80,10 @@ RSpec.describe RbBioLab::Design do
         .to raise_error(RbBioLab::UnknownComponentError, /targets RNA/)
     end
 
-    it "does not pretend to apply patient variants yet" do
-      expect { finder.apply_variants([], []) }.to raise_error(NotImplementedError, /v0\.2/)
+    it "overlays patient variants onto the candidates it found" do
+      guides = finder.candidates(target, nuclease: :SpCas9).first(3)
+      assessed = finder.apply_variants(guides, [], chromosome: "11")
+      expect(assessed.map(&:status)).to all(eq(:valid))
     end
 
     context "when the native kernel is available" do

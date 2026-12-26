@@ -9,6 +9,67 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
+Reference data with an offline cache, the patient-variant overlay, the ribbon,
+and visual tests that drive a real GTK4 window.
+
+### Added
+
+* **Reference-data sources** — `Data::Source` registry: base URL, licence,
+  attribution line, rate limit and a `restricted` flag for terms such as OMIM's.
+  Nothing is redistributed; data is fetched into the user's cache under its own
+  licence and every report can credit it.
+* **Offline cache** — `Data::Cache` with time-to-live, atomic writes and
+  metadata. `RBBIOLAB_OFFLINE=1` refuses a cache miss by name instead of going
+  to the network, so a run without a network says exactly what it is missing.
+* **REST clients** — `Data::Ensembl`, `Data::NCBI` and `Data::UniProt`:
+  cache-first, rate-limited per source, with an injectable transport so the
+  suite tests them with no network. `Ensembl#sequence_region` returns a Sequence
+  carrying its genomic offset.
+* **Assembly registry** — GRCh38 and T2T-CHM13 with chromosome lengths and name
+  resolution across `chr11`, `11` and RefSeq accessions; an unknown name is
+  refused rather than silently matching nothing.
+* **Annotation and variant formats** — GFF3 reader (genes, transcripts, exons,
+  CDS, UTRs, regulatory elements) and VCF reader (genotypes, zygosity, allele
+  frequencies), both converting to 0-based half-open coordinates.
+* **Patient-variant overlay** — `Design::VariantOverlay` and
+  `GuideFinder#apply_variants`: a variant in the PAM or the seed region, or any
+  variant that changes the length of the site, invalidates a candidate; a
+  PAM-distal variant marks it altered. Invalidated candidates are reported and
+  ranked last, never dropped, and heterozygous hits are flagged as
+  allele-specific opportunities. `Guide#pam_range` and `Guide#seed_range` give
+  the coordinates it compares against.
+* **Ribbon** — the application's only top-level menu, replacing the menu bar.
+  `Gui::Ribbon` declares eight tabs and their command groups as data, and the
+  GTK4 window is built from that declaration; commands belonging to later
+  versions are shown disabled rather than hidden.
+* **Window** — `Gui::MainWindow` holds the window contents (dashboard, numbered
+  sequence listing, sortable candidate table with a patient-status column,
+  off-target panel with mismatch positions, germline refusal panel) and works
+  without an application lifecycle, so a harness can open and drive it.
+* **Genome browser scene** — `Render::GenomeTracks` draws annotations,
+  candidates coloured by patient status, and patient variants in one view.
+* **Visual testing against a real window** — `Visual::GuiHarness` opens a GTK4
+  window, performs the unit operations and photographs the display after each,
+  adding an automatic ERROR finding for a blank frame or a failed capture. Nine
+  scenarios: `app-startup`, `ribbon-tabs`, `project-dashboard`,
+  `sequence-view-scroll`, `guide-table-sorting`, `offtarget-mismatch-view`,
+  `germline-block-dialog`, `vulkan-track-render` and `genome-track-render`.
+* **Command line** — `rbbiolab cache`, and `--variants`, `--chromosome`,
+  `--sample`, `--assembly` and `--offline` on the existing commands; the
+  candidate table gains a patient column and lists the reasons a candidate was
+  invalidated.
+
+### Changed
+
+* Germline refusals are worded for people: the reason now names the wording that
+  triggered it ("the design description mentions heritable, which is germline
+  editing") instead of printing the regular expression that matched — a defect
+  the new `germline-block-dialog` visual scenario made visible.
+* Vulkan device selection moves to v0.3; v0.2 still renders through the
+  deterministic CPU rasteriser, and the visual report says so in a WARNING.
+
 ## [0.1.0] - 2026-12-26
 
 First foundation release: the architecture, the documentation set, and a working
@@ -55,5 +116,6 @@ guide designer with a safety gate.
 * **Packaging** — AppImage build script (Linux x86_64) and MSVC build script
   (Windows x86_64).
 
-[Unreleased]: https://github.com/InzLukaszFuszara/RbBioLab_AI/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/InzLukaszFuszara/RbBioLab_AI/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/InzLukaszFuszara/RbBioLab_AI/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/InzLukaszFuszara/RbBioLab_AI/releases/tag/v0.1.0

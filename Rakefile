@@ -45,7 +45,15 @@ end
 desc "Run the visual scenarios (see VISUAL.md)"
 task :visual do
   scenario = ENV.fetch("SCENARIO", nil)
-  sh("ruby #{File.join(__dir__, "spec", "visual", "run.rb")} #{scenario}".strip)
+  command = "ruby #{File.join(__dir__, "spec", "visual", "run.rb")} #{scenario}".strip
+
+  # The GUI scenarios need a display. On a headless machine with xvfb-run
+  # installed we provide one, so that they run instead of being skipped.
+  headless = ENV["DISPLAY"].to_s.empty? && ENV["WAYLAND_DISPLAY"].to_s.empty?
+  xvfb = system("command -v xvfb-run > /dev/null 2>&1")
+  command = %(xvfb-run -a --server-args="-screen 0 1280x800x24" #{command}) if headless && xvfb
+
+  sh(command)
 end
 
 desc "Generate the RDoc API reference into doc/"

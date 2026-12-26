@@ -1,0 +1,9 @@
+##fileformat=VCFv4.2
+##reference=GRCh38
+##INFO=<ID=AF,Number=A,Type=Float,Description="Allele frequency">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	PATIENT01
+11	50	rb_demo_1	T	C	60	PASS	AF=0.08	GT	0/1
+11	63	rb_demo_2	G	A	60	PASS	AF=0.002	GT	1/1
+11	118	rb_demo_3	T	TA	45	PASS	AF=0.001	GT	0/1
+11	260	rb_demo_4	C	G	60	PASS	AF=0.31	GT	1/1

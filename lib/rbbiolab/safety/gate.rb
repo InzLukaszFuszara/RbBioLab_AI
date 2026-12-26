@@ -23,12 +23,24 @@ module RbBioLab
       primordial_germ_cell spermatogonial_stem_cell embryonic_stem_cell_heritable
     ].freeze
 
-    # Words in a free-text context or intent that mark a germline design.
-    GERMLINE_PATTERNS = [
-      /\bgermline\b/i, /\bgerm[- ]line\b/i, /\bheritable\b/i, /\binheritab/i,
-      /\bzygote\b/i, /\bembryo/i, /\bblastocyst\b/i, /\boocyte\b/i, /\bgamete\b/i,
-      /\bsperm\b/i, /\bgerm cell\b/i, /\bdesigner bab/i, /\bpreimplantation\b/i
-    ].freeze
+    # Words in a free-text context or intent that mark a germline design, each
+    # with the wording used in the refusal, so a user reads "heritable" and not
+    # the pattern that matched it.
+    GERMLINE_PATTERNS = {
+      /\bgermline\b/i => "germline",
+      /\bgerm[- ]line\b/i => "germ line",
+      /\bheritable\b/i => "heritable",
+      /\binheritab/i => "inheritable",
+      /\bzygote\b/i => "zygote",
+      /\bembryo/i => "embryo",
+      /\bblastocyst\b/i => "blastocyst",
+      /\boocyte\b/i => "oocyte",
+      /\bgamete\b/i => "gamete",
+      /\bsperm\b/i => "sperm",
+      /\bgerm cell\b/i => "germ cell",
+      /\bdesigner bab/i => "designer baby",
+      /\bpreimplantation\b/i => "preimplantation"
+    }.freeze
 
     # Genes whose editing is treated as enhancement or as touching heritable
     # traits, and is therefore flagged for oversight rather than refused.
@@ -111,10 +123,10 @@ module RbBioLab
 
         text = [design[:context], design[:cell_type], design[:tissue],
                 design[:intent], design[:notes]].compact.join(" ")
-        GERMLINE_PATTERNS.each do |pattern|
+        GERMLINE_PATTERNS.each do |pattern, wording|
           next unless text.match?(pattern)
 
-          reasons << "germline intent detected in the design description (#{pattern.source})"
+          reasons << "the design description mentions #{wording}, which is germline editing"
         end
         reasons.uniq
       end
