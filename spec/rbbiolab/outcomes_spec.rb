@@ -78,6 +78,47 @@ RSpec.describe RbBioLab::Design::RepairOutcome do
       .to raise_error(RbBioLab::SequenceError, /outside/)
   end
 
+  describe "the model registry" do
+    after do
+      models = described_class::Models
+      models.unregister(:spec_repair) if models.registered?(:spec_repair)
+    end
+
+    it "registers the built-in model under its own name" do
+      expect(described_class::Models.names).to eq([:microhomology])
+      expect(described_class.predict(sequence, cut_site: 41, model: :microhomology).to_h)
+        .to eq(described_class.predict(sequence, cut_site: 41).to_h)
+    end
+
+    it "uses a registered model and works out the frequencies from its scores" do
+      described_class::Models.register(:spec_repair, version: "spec-1") do |_sequence, cut|
+        [described_class::Outcome.new(kind: :deletion, deletion: 3, insertion: "", homology: "AA",
+                                      start: cut - 3, stop: cut, score: 3.0),
+         described_class::Outcome.new(kind: :deletion, deletion: 1, insertion: "", homology: "A",
+                                      start: cut - 1, stop: cut, score: 1.0)]
+      end
+      prediction = described_class.predict(sequence, cut_site: 41, model: :spec_repair)
+
+      expect(prediction.outcomes.map(&:deletion)).to eq([3, 1])
+      expect(prediction.outcomes.first.frequency).to be_within(1e-9).of(0.75)
+      expect(prediction.frameshift_probability).to be_within(1e-9).of(0.25)
+    end
+
+    it "refuses a model that answers with something other than outcomes" do
+      described_class::Models.register(:spec_repair, version: "spec-1") { ["an allele"] }
+
+      expect { described_class.predict(sequence, cut_site: 41, model: :spec_repair) }
+        .to raise_error(RbBioLab::Error, /not an Outcome/)
+    end
+
+    it "refuses to remove the built-in model or to use an unknown one" do
+      expect { described_class::Models.unregister(:microhomology) }
+        .to raise_error(RbBioLab::Error, /built-in/)
+      expect { described_class.predict(sequence, cut_site: 41, model: :nope) }
+        .to raise_error(RbBioLab::UnknownComponentError, /nope/)
+    end
+  end
+
   it "says so when there is no microhomology to go on" do
     flat = RbBioLab::Sequence.new(("A" * 30) + ("G" * 30))
     prediction = described_class.predict(flat, cut_site: 30)

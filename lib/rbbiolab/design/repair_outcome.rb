@@ -90,22 +90,95 @@ module RbBioLab
         end
       end
 
+      # The registry of repair-outcome models.
+      #
+      # A model is a callable taking the sequence and the cut site and
+      # returning Outcome values with their +score+ set; the frequencies, the
+      # frameshift probability and the notes are worked out from them, so a
+      # model only has to say which products it expects and how strongly.
+      # inDelphi and FORECasT are used this way, as a locally installed model
+      # behind this interface, rather than being reimplemented here.
+      #
+      #   RbBioLab::Design::RepairOutcome::Models.register(:indelphi, version: "indelphi-1.0") do |seq, cut|
+      #     MyInDelphi.predict(seq.to_s, cut)
+      #   end
+      #   RbBioLab::Design::RepairOutcome.predict(seq, cut_site: 41, model: :indelphi)
+      #
+      module Models
+        # A registered model and what to call it in a report.
+        Entry = Struct.new(:name, :version, :description, :callable, keyword_init: true) do
+          # The outcomes this model predicts for a cut.
+          def outcomes(sequence, cut_site)
+            Array(callable.call(sequence, cut_site)).each do |outcome|
+              next if outcome.is_a?(Outcome)
+
+              raise Error, "repair model #{name} returned #{outcome.class}, not an Outcome"
+            end
+          end
+
+          # Hash form for reports.
+          def to_h = { name: name, version: version, description: description }
+        end
+
+        @registry = {}
+
+        class << self
+          # Registers a model, replacing one of the same name.
+          def register(name, version:, description: nil, callable: nil, &block)
+            body = callable || block or
+              raise ArgumentError, "give a block or callable: for repair model #{name}"
+
+            @registry[name.to_sym] = Entry.new(name: name.to_sym, version: version,
+                                               description: description, callable: body)
+          end
+
+          # Looks up a registered model. Raises UnknownComponentError otherwise.
+          def [](name)
+            @registry.fetch(name.to_sym) do
+              raise UnknownComponentError,
+                    "unknown repair model #{name.inspect}; known: #{names.join(", ")}"
+            end
+          end
+
+          # Names of the registered models.
+          def names = @registry.keys
+
+          # Every registered model.
+          def all = @registry.values
+
+          # True when a model of that name is registered.
+          def registered?(name) = @registry.key?(name.to_sym)
+
+          # Removes a registered model; the built-in cannot be removed.
+          def unregister(name)
+            raise Error, "#{name} is the built-in model" if name.to_sym == :microhomology
+
+            @registry.delete(name.to_sym)
+          end
+        end
+      end
+
       module_function
 
       # :call-seq:
-      #   RepairOutcome.predict(sequence, cut_site:, top: 20) -> Prediction
+      #   RepairOutcome.predict(sequence, cut_site:, top: 20, model: nil) -> Prediction
       #
       # Predicts the repair spectrum at +cut_site+, a 0-based position on the
       # plus strand immediately 3' of the break. Outcomes come back sorted by
       # predicted frequency; +top+ limits how many are reported, while the
       # frameshift probability is summed over the whole predicted spectrum.
-      def predict(sequence, cut_site:, top: 20)
+      def predict(sequence, cut_site:, top: 20, model: nil)
         text = sequence.to_s.upcase
         unless cut_site.positive? && cut_site < text.length
           raise SequenceError, "cut site #{cut_site} is outside the sequence"
         end
 
-        all = normalise(microhomology_outcomes(text, cut_site) + insertion_outcomes(text, cut_site))
+        predicted = if model
+                      Models[model].outcomes(sequence, cut_site)
+                    else
+                      microhomology_outcomes(text, cut_site) + insertion_outcomes(text, cut_site)
+                    end
+        all = normalise(predicted)
         # The frameshift probability is a property of the whole spectrum, so it
         # is summed over every predicted product, not only the ones reported.
         frameshift = all.select(&:frameshift?).sum { |outcome| outcome.frequency.to_f }
@@ -115,11 +188,11 @@ module RbBioLab
       end
 
       # :call-seq:
-      #   RepairOutcome.for_guide(guide, sequence, top: 20) -> Prediction
+      #   RepairOutcome.for_guide(guide, sequence, top: 20, model: nil) -> Prediction
       #
       # The prediction at the cut site a guide would make.
-      def for_guide(guide, sequence, top: 20)
-        predict(sequence, cut_site: guide.cut_site, top: top)
+      def for_guide(guide, sequence, top: 20, model: nil)
+        predict(sequence, cut_site: guide.cut_site, top: top, model: model)
       end
 
       # :call-seq:
@@ -228,8 +301,14 @@ module RbBioLab
         notes
       end
 
-      private_class_method :microhomology_outcomes, :record, :normalise_junction,
-                           :insertion_outcomes, :normalise, :notes_for
+      Models.register(:microhomology, version: Scoring::MODEL_VERSION,
+                                      description: "Bae et al. 2014 spectrum plus the blunt insertion.",
+                                      callable: lambda { |sequence, cut|
+                                        text = sequence.to_s.upcase
+                                        microhomology_outcomes(text, cut) + insertion_outcomes(text, cut)
+                                      })
+
+      private_class_method :record, :normalise_junction, :normalise, :notes_for
     end
   end
 end

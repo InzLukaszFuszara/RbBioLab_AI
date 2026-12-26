@@ -86,7 +86,7 @@ Skeleton that every later version builds on, plus a usable guide designer.
   replacing the CPU rasteriser where a device was selected, with the rasteriser kept as
   the fallback and as the reference the visual baselines are compared against
 
-## v0.4.0 — Full nuclease and editor design *(current)*
+## v0.4.0 — Full nuclease and editor design *(released)*
 
 * **[R]** Base editors (`Design::BaseEditor`): ABE7.10, ABE8e, BE4max,
   evoAPOBEC1-BE4max, YE1-BE4, CGBE1, ABE8e-NG, SaBE4 — editing window, bystander
@@ -107,12 +107,19 @@ Skeleton that every later version builds on, plus a usable guide designer.
 * **[G]** Ribbon: the Editors group is live and the wizard reaches its Editor step
 * `rbbiolab editors`, `pegrna`, `modulate`, `insert` and `outcomes`
 
-## v0.4.1 — Genome-wide off-target search
+## v0.4.1 — Genome-wide and bulge-tolerant off-target search *(current)*
 
-* **[N]** Multi-core genome-wide off-target scan over the local genome store, with
-  the Cas-OFFinder-style bulge handling the current scan does not model
-* **[R]** Repair-outcome models beyond the microhomology heuristic, behind the same
-  plug-in API as the on-target models
+* **[N]** Bulge-tolerant Rust kernel: DNA bulges (the site has bases the guide does
+  not) and RNA bulges (the guide has bases the site does not), best alignment per
+  site and strand, with an identical pure-Ruby fallback the suite checks against it
+* **[R]** `OffTarget.scan(..., max_bulge:)` — bulged hits are aligned against the
+  guide before being scored, and carry a documented bulge penalty
+* **[R]** `OffTarget.scan_file` — a genome read record by record in overlapping
+  windows, so memory stays flat however large the FASTA is; hits carry their record
+  and their position within it, and a site in two windows is reported once
+* **[R]** Repair-outcome models behind the same plug-in API as the on-target models,
+  so inDelphi or FORECasT can be installed locally without being reimplemented here
+* `rbbiolab offtargets --genome` and `--max-bulge`
 
 ## v0.5.0 — Donors and in-silico cloning
 

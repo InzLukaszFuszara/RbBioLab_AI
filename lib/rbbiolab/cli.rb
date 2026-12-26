@@ -149,24 +149,54 @@ module RbBioLab
       end
     end
 
-    # +offtargets+: scan a reference for one protospacer.
+    # +offtargets+: scan a reference, or a whole genome, for one protospacer.
     def command_offtargets(options)
       raise Error, "give --spacer" if options[:spacer].nil?
 
-      reference = sequence_from(options, :reference).to_s
       guide = Design::Guide.new(spacer: options[:spacer], pam: "NGG", start: 0,
                                 stop: options[:spacer].length, strand: :plus,
                                 nuclease: options[:nuclease])
-      hits = Design::OffTarget.scan(guide, reference, max_mismatches: options[:max_mismatches])
+      options[:genome] ? genome_offtargets(guide, options) : slice_offtargets(guide, options)
+    end
 
+    # An off-target scan over a reference held in memory.
+    def slice_offtargets(guide, options)
+      reference = sequence_from(options, :reference).to_s
+      hits = Design::OffTarget.scan(guide, reference, max_mismatches: options[:max_mismatches],
+                                                      max_bulge: options[:max_bulge] || 0)
       if options[:json]
         @out.puts JSON.pretty_generate(hits.map(&:to_h))
       else
-        @out.printf("%-10s %-6s %-4s %-26s %-6s\n", "POSITION", "STRAND", "MM", "PROTOSPACER", "SCORE")
-        hits.each do |hit|
-          @out.printf("%-10d %-6s %-4d %-26s %.4f\n", hit.position, hit.strand, hit.mismatches,
-                      hit.protospacer, hit.score)
-        end
+        print_offtarget_table(hits.map { |hit| [nil, hit.position, hit] }, options[:top])
+      end
+    end
+
+    # A genome-wide scan, read record by record so memory stays flat.
+    def genome_offtargets(guide, options)
+      entries = Design::OffTarget.scan_file(guide, options[:genome],
+                                            max_mismatches: options[:max_mismatches],
+                                            max_bulge: options[:max_bulge] || 0,
+                                            top: options[:top] || 50)
+      if options[:json]
+        @out.puts JSON.pretty_generate(entries.map { |entry|
+          entry[:hit].to_h.merge(record: entry[:record], position: entry[:position])
+        })
+      else
+        print_offtarget_table(entries.map { |entry| [entry[:record], entry[:position], entry[:hit]] },
+                              options[:top])
+      end
+    end
+
+    # The off-target table, with the record column when a genome was scanned.
+    def print_offtarget_table(rows, top)
+      rows = rows.first(top) if top
+      named = rows.any? { |record, _position, _hit| record }
+      @out.printf("%s%-10s %-6s %-4s %-22s %-26s %-6s\n", named ? "RECORD      " : "",
+                  "POSITION", "STRAND", "MM", "BULGE", "PROTOSPACER", "SCORE")
+      rows.each do |record, position, hit|
+        @out.printf("%s%-10d %-6s %-4d %-22s %-26s %.4f\n", named ? record.to_s.ljust(12) : "",
+                    position, hit.strand, hit.mismatches, hit.bulge_label || "—",
+                    hit.protospacer, hit.score)
       end
     end
 
@@ -242,7 +272,7 @@ module RbBioLab
           modulate      CRISPRa, CRISPRi or epigenome guides against a TSS
           insert        a large insertion through a serine integrase
           outcomes      predicted repair products at a cut site
-          offtargets    scan a reference for the off-targets of one protospacer
+          offtargets    scan a reference, or a whole genome, for one protospacer
           safety        run the safety gate on a design
           cache         report what the local reference-data cache holds
           capabilities  report native, render and GUI capabilities
@@ -252,7 +282,7 @@ module RbBioLab
         Options:
           --fasta PATH --genbank PATH --reference PATH
           --nuclease NAME (#{Design::Nuclease.names.join(", ")})
-          --spacer BASES --max-mismatches N --top N
+          --spacer BASES --max-mismatches N --max-bulge N --top N --genome PATH
           --gene SYMBOL --context NAME --delivery NAME --intent TEXT
           --consequence NAME --inheritance NAME --zygosity NAME --cell-type NAME
           --evidence LIST --last-exon --not-cell-autonomous

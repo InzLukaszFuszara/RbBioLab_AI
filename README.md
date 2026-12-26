@@ -77,6 +77,17 @@ listed with every plan; a pegRNA is reported with its primer binding site,
 reverse-transcriptase template and PE3 or PE3b nicking guide; and a cut is
 reported with the repair spectrum and the frameshift probability it implies.
 
+Search a whole genome for off-targets, including the sites that only pair by
+looping a base out:
+
+```sh
+bin/rbbiolab offtargets --spacer GCAACCTCAAACAGACACCA \
+  --genome GRCh38.fa --max-mismatches 3 --max-bulge 1 --top 50
+```
+
+The genome is read record by record in overlapping windows, so memory stays
+flat however large the FASTA is.
+
 Check the candidates against one patient's genome, so a guide whose PAM or seed
 region carries a variant is rejected before it is ordered:
 
