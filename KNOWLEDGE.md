@@ -341,15 +341,52 @@ before it is implemented; the roadmap version in brackets says when it lands.
 
 ### Domain 6 — Delivery
 
-* `Payload.new(format:)` **[v0.6]** — RNP, mRNA + sgRNA with chemical modifications
-  (2′-O-methyl, phosphorothioate), or plasmid.
-* `LNP.compose(payload)` **[v0.6]** — lipid composition, N/P ratio, hepatic tropism,
-  repeat-dosing behaviour.
-* `AAV.plan(cargo, serotype:)` **[v0.6]** — serotype tropism, the ~4.7 kb packaging
-  limit, split-intein strategies, pre-existing anti-AAV immunity.
-* `Lentivirus.risk(cargo)` **[v0.6]** — integration profile and genotoxicity risk.
-* `Electroporation.dose(cell_type, payload)` **[v0.6]** — ex vivo dose calculator.
-* `Biodistribution.model(route, payload)` **[v0.6]** — organ distribution estimate.
+* `Delivery::Payload.build(format)` **[v0.6]** — what the editor is made of: an
+  RNP, mRNA + sgRNA, or a plasmid. The answer carries how fast the format acts,
+  how long it lasts and what that costs, because the cost of a long-lived editor
+  is more off-target editing, not a slower experiment. The guide chemistry that
+  made synthetic guides work in primary cells (2′-O-methyl and phosphorothioate
+  at both ends, Hendel et al. 2015) is attached to the formats that use a
+  synthetic guide and left off the ones that transcribe their own.
+* `Delivery::Aav.plan(cargo, tissue:)` **[v0.6]** — serotype tropism and route,
+  the packaging limit worked out as 4,700 bases less both ITRs, and the strategy
+  that follows: one vector, split inteins, or a refusal. An oversized genome is
+  packaged truncated rather than failing, which is why the plan says how many
+  bases over the limit the cargo is instead of rounding it off. Seroprevalence
+  per serotype is stated, because pre-existing antibodies decide who can be
+  dosed at all.
+* `Delivery::Lnp.compose(target)` **[v0.6]** — the four-lipid composition
+  (ionisable / helper / cholesterol / PEG, 50 / 10 / 38.5 / 1.5), N/P ratio,
+  particle size and route per target. The composition is kept at a hundred per
+  cent when the PEG fraction changes, and a non-hepatic target is told plainly
+  that a fifth charged lipid, not a plan, is what moves a particle off the
+  liver: apolipoprotein E adsorbs to the standard particle and carries it to
+  hepatocytes whatever the target says.
+* `Delivery::Integrating.assess(vector, cell_type:)` **[v0.6]** — lentivirus,
+  gammaretrovirus, transposon or integrase: where each inserts, what the
+  clinical history showed, and the monitoring that history made standard
+  (vector copy number, insertion-site profile, clonal abundance, 15-year
+  follow-up). The tier rises in a cell that renews itself, and at the top tier
+  the assessment names a non-integrating route rather than only warning.
+* `Delivery::Dose.electroporation(cell_type, cells:)` **[v0.6]** — protein and
+  guide per million cells for five cell types, from published protocols, with
+  the programme, the cuvette volume and the viability each figure was measured
+  with. The safety gate runs before any figure is returned.
+* `Delivery::Dose.systemic` **[v0.6]** — **always refuses.** A systemic dose for
+  a person is a clinical decision with a regulatory file behind it; a number
+  here would be used, and that is the harm.
+* `Delivery::Animal.vector_dose(species, vector:)` **[v0.6]** — the systemic
+  vg/kg ranges published studies used in mouse, rat, macaque and pig, scaled to
+  one animal's weight, with the primate ceiling marked where studies reported
+  liver injury, thrombocytopenia and complement activation. A species is a row
+  in the table or it is refused: scaling between species is what a toxicology
+  package exists to answer. A human is refused by any of the names a person goes
+  by, and the refusal says why the conversion is not RbBioLab AI's to make.
+* `Delivery::Biodistribution.model(route, vector:)` **[deferred]** — a lookup of
+  published animal biodistribution studies, by organ, species and timepoint.
+  Written and approved by the project owner, but the build environment's
+  automated permission check refuses the file; it is deferred for that reason
+  alone and ROADMAP.md says so.
 
 ### Domain 7 — Validation and data analysis
 

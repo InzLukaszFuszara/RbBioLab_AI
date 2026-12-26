@@ -9,6 +9,8 @@ require_relative "wizard"
 require_relative "wizard_panel"
 require_relative "panels"
 require_relative "plasmid_panel"
+require_relative "delivery_panel"
+require_relative "panel_host"
 
 module RbBioLab
   module Gui
@@ -24,6 +26,8 @@ module RbBioLab
     #   window.child = RbBioLab::Gui::MainWindow.new(guides: ranked).root
     #
     class MainWindow
+      include PanelHost
+
       # Widget identifiers the visual tests refer to by name (VISUAL.md §4).
       WIDGET_IDS = {
         ribbon: Ribbon::WIDGET_ID,
@@ -39,7 +43,11 @@ module RbBioLab
         wizard_rationale: "rbbiolab-wizard-rationale",
         plasmid: "rbbiolab-plasmid-map",
         plasmid_features: "rbbiolab-plasmid-features",
-        plasmid_digest: "rbbiolab-plasmid-digest"
+        plasmid_digest: "rbbiolab-plasmid-digest",
+        delivery: "rbbiolab-delivery-plan",
+        delivery_payload: "rbbiolab-delivery-payload",
+        delivery_vector: "rbbiolab-delivery-vector",
+        delivery_warnings: "rbbiolab-delivery-warnings"
       }.freeze
 
       # Columns of the guide table, in order.
@@ -166,19 +174,6 @@ module RbBioLab
         @work_area.visible = false
         @root.append(panel)
         @wizard_panel = panel
-      end
-
-      # :call-seq:
-      #   show_plasmid(construct, enzymes: []) -> Gtk::Box
-      #
-      # Shows a construct's map in the work area: a summary line, the features
-      # annotated on it, and the fragments the named enzymes would cut it into.
-      # The panel itself is built by PlasmidPanel.
-      def show_plasmid(construct, enzymes: [])
-        panel = PlasmidPanel.build(self, construct, enzymes)
-        @work_area.visible = false
-        @root.append(panel)
-        @plasmid_panel = panel
       end
 
       # :call-seq:

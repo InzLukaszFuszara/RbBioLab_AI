@@ -118,13 +118,17 @@ module RbBioLab
           id: :delivery, label: "Delivery",
           groups: [
             { label: "Payload",
-              commands: [{ id: :payload, label: "Payload", action: "app.delivery-payload",
-                           enabled: false }] },
+              commands: [{ id: :payload, label: "Payload", action: "app.delivery-payload" }] },
             { label: "Vector",
               commands: [
-                { id: :aav, label: "AAV", action: "app.delivery-aav", enabled: false },
-                { id: :lnp, label: "LNP", action: "app.delivery-lnp", enabled: false }
-              ] }
+                { id: :aav, label: "AAV", action: "app.delivery-aav" },
+                { id: :lnp, label: "LNP", action: "app.delivery-lnp" },
+                { id: :integrating, label: "Integration risk",
+                  action: "app.delivery-integration" }
+              ] },
+            { label: "Bench",
+              commands: [{ id: :electroporation, label: "Electroporation",
+                           action: "app.delivery-electroporation" }] }
           ]
         },
         {

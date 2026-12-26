@@ -111,6 +111,24 @@ The donor says which format it is, how long its homology arms are, how the
 repaired allele is kept from being cut again, and what a vendor should make. No
 design leaves the machine: the order sheet is a file you send yourself.
 
+Plan how the editor reaches the cells, and what each choice costs:
+
+```sh
+bin/rbbiolab payload --payload rnp
+bin/rbbiolab aav --tissue liver --cargo 4800
+bin/rbbiolab lnp --tissue liver
+bin/rbbiolab vector --vector lentivirus --cell-type hspc
+bin/rbbiolab electroporation --cell-type t_cell --cells 2000000
+bin/rbbiolab animal --species macaque --serotype AAV8 --weight 4.0
+```
+
+Every figure comes with the study it was measured in and with what it does not
+cover. **RbBioLab AI does not calculate a dose for a person**: `electroporation`
+is a bench figure per million cells, `animal` gives the dose a published study
+of that species used, and both a systemic dose and a human species are refused
+outright, because converting an animal dose per kilogram into a human one is
+what a toxicology package, a regulatory file and a physician are for.
+
 Reference data is fetched into a local cache and everything works offline once
 it is there; `RBBIOLAB_OFFLINE=1` refuses a cache miss by name instead of going
 to the network.
