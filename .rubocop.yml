@@ -24,8 +24,19 @@ Style/FormatStringToken:
 Metrics/MethodLength:
   Max: 30
 
+# RbBioLab::Data::Cache#fetch is not Hash#fetch: its second argument is a cache
+# key and the block is the fetcher, so "simplifying" the block into a default
+# value silently changes which entry is read.
+Lint/UselessDefaultValueArgument:
+  Enabled: false
+
 Metrics/AbcSize:
   Max: 40
+  Exclude:
+    # The option parser is one declaration per flag, and a visual scenario is a
+    # script of unit operations and findings; splitting either hides the shape.
+    - "lib/rbbiolab/cli.rb"
+    - "spec/visual/**/*"
 
 Metrics/ClassLength:
   Max: 250

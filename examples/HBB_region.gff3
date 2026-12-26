@@ -1,0 +1,9 @@
+##gff-version 3
+##sequence-region 11 1 300
+11	demo	gene	30	280	.	+	.	ID=gene:DEMO1;Name=DEMO1;biotype=protein_coding
+11	demo	mRNA	30	280	.	+	.	ID=transcript:DEMO1-201;Parent=gene:DEMO1;Name=DEMO1-201
+11	demo	exon	30	120	.	+	.	ID=exon:DEMO1-201-E1;Parent=transcript:DEMO1-201
+11	demo	CDS	50	120	.	+	0	ID=cds:DEMO1-201;Parent=transcript:DEMO1-201
+11	demo	exon	200	280	.	+	.	ID=exon:DEMO1-201-E2;Parent=transcript:DEMO1-201
+11	demo	CDS	200	260	.	+	0	ID=cds:DEMO1-201;Parent=transcript:DEMO1-201
+11	demo	promoter	1	29	.	+	.	ID=promoter:DEMO1;Name=DEMO1-promoter

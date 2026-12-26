@@ -15,10 +15,20 @@ require_relative "rbbiolab/design/guide"
 require_relative "rbbiolab/design/guide_finder"
 require_relative "rbbiolab/design/scoring"
 require_relative "rbbiolab/design/off_target"
+require_relative "rbbiolab/design/variant_overlay"
+require_relative "rbbiolab/data/source"
+require_relative "rbbiolab/data/cache"
+require_relative "rbbiolab/data/assembly"
+require_relative "rbbiolab/data/client"
+require_relative "rbbiolab/io/gff3"
+require_relative "rbbiolab/io/vcf"
 require_relative "rbbiolab/safety/gate"
 require_relative "rbbiolab/project"
+require_relative "rbbiolab/gui"
+require_relative "rbbiolab/gui/ribbon"
 require_relative "rbbiolab/render/png"
 require_relative "rbbiolab/render/vulkan"
+require_relative "rbbiolab/render/genome_tracks"
 require_relative "rbbiolab/visual/reporter"
 require_relative "rbbiolab/visual/diff"
 
@@ -58,43 +68,75 @@ module RbBioLab
     }
   end
 
-  # True when the GTK4 bindings can be loaded.
+  # :call-seq:
+  #   RbBioLab.gui_available? -> true or false
+  #
+  # True when the GTK4 bindings load **and** initialise. Loading +gtk4+ opens a
+  # connection to the display, so on a headless machine the require raises
+  # +Gtk::InitError+ rather than +LoadError+; both mean the same thing to a
+  # caller — this process cannot open a window — so both answer false.
   def gui_available?
     require "gtk4"
     true
-  rescue LoadError
+  rescue LoadError, StandardError
     false
   end
 
   # :call-seq:
   #   RbBioLab.design_guides(sequence, nuclease: :SpCas9, top: nil, reference: nil,
-  #                          max_mismatches: 3, design: {}) -> array of hash
+  #                          max_mismatches: 3, design: nil, variants: nil,
+  #                          chromosome: nil, sample: nil) -> array of hash
   #
-  # The v0.1 end-to-end design step: find candidates, score them on-target,
-  # optionally scan +reference+ for off-targets and derive a specificity, then
-  # return the candidates ranked by <tt>on_target * specificity</tt>.
+  # The end-to-end design step: find candidates, score them on-target,
+  # optionally scan +reference+ for off-targets and derive a specificity,
+  # optionally overlay the patient's +variants+, then return the candidates
+  # ranked by <tt>on_target * specificity</tt>.
   #
-  # Each entry is
-  # <tt>{ guide:, on_target:, specificity:, rank_score:, off_targets: }</tt>.
-  # When +design+ is given it is passed through the safety gate first, so a
-  # refused design produces no guides at all.
+  # Each entry is <tt>{ guide:, on_target:, specificity:, rank_score:,
+  # off_targets:, assessment: }</tt>, where +assessment+ is the
+  # Design::GuideAssessment when variants were given and +nil+ otherwise.
+  # A candidate the patient's variants invalidate is ranked last and marked,
+  # never dropped: the user has to see that their own genome rejected a
+  # reference-based design. When +design+ is given it is passed through the
+  # safety gate first, so a refused design produces no guides at all.
   def design_guides(sequence, nuclease: :SpCas9, top: nil, reference: nil,
-                    max_mismatches: 3, design: nil)
+                    max_mismatches: 3, design: nil, variants: nil,
+                    chromosome: nil, sample: nil)
     Safety::Gate.enforce!(design) if design
 
     finder = Design::GuideFinder.new
-    ranked = finder.candidates(sequence, nuclease: nuclease).map do |guide|
+    candidates = finder.candidates(sequence, nuclease: nuclease)
+    assessments = if variants
+                    finder.apply_variants(candidates, variants, chromosome: chromosome,
+                                                                sample: sample)
+                          .to_h { |assessment| [assessment.guide, assessment] }
+                  else
+                    {}
+                  end
+
+    ranked = candidates.map do |guide|
       hits = reference ? Design::OffTarget.scan(guide, reference, max_mismatches: max_mismatches) : []
       on_target = Design::Scoring.on_target(guide)
       specificity = reference ? Design::OffTarget.specificity(guide, hits) : 1.0
+      assessment = assessments[guide]
       {
         guide: guide, on_target: on_target, specificity: specificity,
-        rank_score: on_target * specificity,
+        rank_score: on_target * specificity, assessment: assessment,
         off_targets: hits.reject(&:on_target?)
       }
     end
 
-    ranked.sort_by! { |entry| [-entry[:rank_score], entry[:guide].start] }
+    ranked.sort_by! { |entry| [usable_rank(entry), -entry[:rank_score], entry[:guide].start] }
     top ? ranked.first(top) : ranked
+  end
+
+  # Sort key that pushes a candidate the patient's variants invalidated to the
+  # end of the table, below every usable one.
+  def usable_rank(entry)
+    assessment = entry[:assessment]
+    return 0 if assessment.nil? || assessment.status == :valid
+    return 1 if assessment.status == :altered
+
+    2
   end
 end

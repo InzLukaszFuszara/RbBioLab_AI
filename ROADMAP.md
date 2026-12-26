@@ -8,7 +8,7 @@ Legend: **[R]** Ruby core · **[N]** Rust native · **[G]** GTK4 GUI · **[V]** 
 
 ---
 
-## v0.1.0 — Foundation *(current)*
+## v0.1.0 — Foundation *(released)*
 
 Skeleton that every later version builds on, plus a usable guide designer.
 
@@ -24,18 +24,40 @@ Skeleton that every later version builds on, plus a usable guide designer.
 * **[G]** GTK4 shell: project dashboard, sequence view, guide candidate table with sort/filter
 * **[V]** Render layer behind `Render::Vulkan`: track scene model, headless PNG capture
   through a deterministic CPU rasteriser; Vulkan device selection and the
-  instanced GPU pipeline land with the genome browser in v0.2
+  instanced GPU pipeline land in v0.3
 * **[R]** Visual-test reporter: PNG sequences with INFO / WARNING / ERROR findings
 * CLI (`bin/rbbiolab`), RSpec unit tests, RuboCop + Clippy, Cucumber features, RDoc, AppImage and MSVC packaging scripts, CI
 
-## v0.2.0 — Reference data and offline cache
+## v0.2.0 — Reference data, offline cache and the ribbon *(current)*
 
-* Ensembl REST, NCBI E-utilities and UniProt clients with on-disk cache and rate limiting
-* GRCh38 / T2T-CHM13 assembly registry; 2-bit style local genome store **[N]**
-* GFF3 ingest: genes, transcripts, isoforms, exons, UTRs, regulatory elements
-* VCF ingest; patient-variant overlay onto candidate guides (PAM and seed SNP invalidation)
-* ClinVar / gnomAD / OMIM / HPO / MONDO lookup layer; GTEx, HPA, DepMap annotation
-* **[G]** Genome browser track view; **[V]** GPU-drawn coverage and annotation tracks
+* **[R]** Source registry: every external dataset with its licence, attribution and
+  restricted flag; nothing is redistributed, everything is fetched into the user's cache
+* **[R]** On-disk cache with time-to-live, atomic writes, attribution metadata and an
+  offline mode that refuses a miss by name instead of reaching for the network
+* **[R]** Ensembl REST, NCBI E-utilities and UniProt clients: cache-first, rate-limited,
+  with an injectable transport so the suite tests them without a network
+* **[R]** Assembly registry (GRCh38, T2T-CHM13) with chromosome-name resolution across
+  `chr11`, `11` and RefSeq accessions
+* **[R]** GFF3 ingest: genes, transcripts, exons, CDS, UTRs and regulatory elements
+* **[R]** VCF ingest with genotypes, zygosity and allele frequencies
+* **[R]** Patient-variant overlay: a variant in the PAM or the seed region, or any indel
+  under the site, invalidates a candidate; the candidate is reported as invalidated,
+  never dropped, and heterozygous hits are flagged as allele-specific opportunities
+* **[G]** Ribbon: the application's only top-level menu, declared as data in
+  `Gui::Ribbon` and built into the GTK4 window; there is no menu bar
+* **[G]** Window contents split into `Gui::MainWindow` so the visual harness can drive
+  a real window: dashboard, sequence listing, sortable candidate table with the patient
+  status column, off-target panel with mismatch positions, and the germline refusal panel
+* **[V]** Genome browser track scene: annotations, candidates coloured by patient status,
+  and patient variants in one view
+* Visual scenarios driven against a real GTK4 window under Xvfb, with blank-frame
+  detection; `rbbiolab cache` and the `--variants`, `--chromosome`, `--sample`,
+  `--offline` options on the command line
+
+## v0.2.1 — Remaining reference-data sources
+
+* ClinVar / gnomAD / OMIM / HPO / MONDO lookup layer; GTEx, HPA and DepMap annotation
+* 2-bit style local genome store **[N]**; **[V]** GPU-drawn coverage tracks
 
 ## v0.3.0 — Target selection and strategy
 
@@ -43,7 +65,8 @@ Skeleton that every later version builds on, plus a usable guide designer.
 * Strategy planner: knockout, point correction, knock-in, silencing, overexpression, exon skipping, allele-specific editing
 * Target tissue / cell type model; ex vivo (HSPC, T cell) vs in vivo mode
 * Somatic-sufficiency analysis; germline block enforced at strategy level
-* **[G]** Wizard step 1–2 with rationale panel
+* **[G]** Wizard step 1–2 with rationale panel, reached from the ribbon's Home tab
+* **[V]** Vulkan device selection and the instanced GPU pipeline replacing the CPU rasteriser
 
 ## v0.4.0 — Full nuclease and editor design
 

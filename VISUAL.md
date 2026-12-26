@@ -98,23 +98,47 @@ cannot set these records an ERROR finding `non-deterministic environment`.
 Every GUI feature in [ROADMAP.md](ROADMAP.md) ships with at least one scenario.
 These are mandatory from v0.1 and must never regress:
 
-| Slug | What it proves |
-|---|---|
-| `app-startup` | shell opens, research-use-only banner visible |
-| `project-dashboard` | project cards render, counts correct |
-| `sequence-view-scroll` | sequence scrolls, coordinates track the viewport |
-| `guide-table-sorting` | sort, filter and selection behave |
-| `offtarget-mismatch-view` | mismatches highlighted at the right positions |
-| `germline-block-dialog` | germline request is refused and the refusal is visible |
-| `vulkan-track-render` | GPU track view draws the expected primitives |
+| Slug | Kind | What it proves |
+|---|---|---|
+| `app-startup` | GUI | shell opens, ribbon present, research-use-only banner visible |
+| `ribbon-tabs` | GUI | every ribbon tab opens and shows its own groups; there is no menu bar |
+| `project-dashboard` | GUI | the open project, its counts and its safety status render |
+| `sequence-view-scroll` | GUI | sequence scrolls, coordinates track the viewport |
+| `guide-table-sorting` | GUI | sorting reorders the rows and changes nothing else |
+| `offtarget-mismatch-view` | GUI | off-targets listed with their mismatch positions |
+| `germline-block-dialog` | GUI | a germline design is refused and the refusal is visible and final |
+| `vulkan-track-render` | render | the guide track draws and the camera pans |
+| `genome-track-render` | render | annotations, candidates and patient variants draw in one view |
 
-## 8. Running
+## 8. How a GUI scenario is driven
+
+A GUI scenario opens a **real GTK4 window** (`spec/visual/gui_harness.rb`),
+performs the unit operations on it, and photographs the X display after each
+one, so the artefact is the application as the user sees it and not a drawing of
+what it should look like. Two findings are added automatically to every capture:
+
+* **ERROR** `frame is blank` when the screenshot has no visible content
+  (standard deviation below 1.0), so a scenario cannot pass by photographing an
+  empty screen;
+* **ERROR** `screenshot failed: …` when the capture itself did not work.
+
+Text that a step promises is checked against the window's own record of what it
+displayed (`MainWindow#texts`), and recorded as INFO when present and ERROR when
+not; the screenshot beside it is what a reviewer uses to confirm the text is also
+legible and in the right place.
+
+A GUI scenario is reported **skipped**, never passed, when the `gtk4` bindings
+are missing or no display is available.
+
+## 9. Running
 
 ```sh
-rake visual                       # all scenarios
-rake visual SCENARIO=guide-table-sorting
-RBBIOLAB_VK_SOFTWARE=1 rake visual
+rake visual                                   # all scenarios
+rake visual SCENARIO=ribbon-tabs
+xvfb-run -a --server-args="-screen 0 1280x800x24" rake visual   # headless machine
+RBBIOLAB_VK_SOFTWARE=1 rake visual            # force the CPU rasteriser
 ```
 
-Artefacts are written under `artifacts/visual/` and are not committed. CI uploads
-them and fails the job on any ERROR finding.
+`rake visual` wraps itself in `xvfb-run` when there is no display and `xvfb-run`
+is installed. Artefacts are written under `artifacts/visual/` and are not
+committed. CI uploads them and fails the job on any ERROR finding.

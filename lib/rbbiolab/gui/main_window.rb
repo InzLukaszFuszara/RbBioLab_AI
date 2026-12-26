@@ -1,0 +1,350 @@
+# frozen_string_literal: true
+
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+require "gtk4"
+require_relative "../../rbbiolab"
+require_relative "ribbon"
+
+module RbBioLab
+  module Gui
+    # The contents of the main window: the ribbon, the research-use-only
+    # banner, the project dashboard, the sequence view, the guide table and the
+    # off-target view.
+    #
+    # It is a plain widget builder, not an application: it needs a GTK display
+    # but no application lifecycle, which is what lets the visual harness open
+    # it under Xvfb, drive it and photograph it (VISUAL.md).
+    #
+    #   window = Gtk::Window.new
+    #   window.child = RbBioLab::Gui::MainWindow.new(guides: ranked).root
+    #
+    class MainWindow
+      # Widget identifiers the visual tests refer to by name (VISUAL.md §4).
+      WIDGET_IDS = {
+        ribbon: Ribbon::WIDGET_ID,
+        banner: "rbbiolab-research-use-banner",
+        dashboard: "rbbiolab-project-dashboard",
+        sequence_view: "rbbiolab-sequence-view",
+        guide_table: "rbbiolab-guide-table",
+        offtarget_view: "rbbiolab-offtarget-view",
+        safety_refusal: "rbbiolab-germline-block"
+      }.freeze
+
+      # Columns of the guide table, in order.
+      GUIDE_COLUMNS = ["Spacer", "PAM", "Strand", "Start", "On-target score",
+                       "Off-target score", "Patient"].freeze
+
+      # [Gtk::Box] the root widget.
+      attr_reader :root
+      # [Gtk::Notebook] the ribbon.
+      attr_reader :ribbon_widget
+      # [Gtk::TreeView] the guide table.
+      attr_reader :guide_tree
+      # [Gtk::ListStore] the model behind the guide table.
+      attr_reader :guide_store
+      # [Gtk::TextView] the sequence view.
+      attr_reader :sequence_text
+      # [Gtk::Box] the off-target view.
+      attr_reader :offtarget_box
+      # [Array<String>] every label and button caption the window has put on
+      # screen, in creation order. The visual harness checks the promised text
+      # against this list instead of walking the GTK widget tree.
+      attr_reader :texts
+
+      # :call-seq:
+      #   MainWindow.new(project: nil, sequence: nil, guides: []) -> main window
+      #
+      # +guides+ is what RbBioLab.design_guides returns; entries carrying a
+      # Design::GuideAssessment show their patient status in the last column.
+      def initialize(project: nil, sequence: nil, guides: [])
+        @project = project
+        @sequence = sequence
+        @guides = Array(guides)
+        @texts = []
+        @root = build_root
+      end
+
+      # Records a string the window displays and returns it.
+      def remember(text)
+        @texts << text.to_s
+        text
+      end
+
+      # :call-seq:
+      #   select_ribbon_tab(id) -> integer
+      #
+      # Switches the ribbon to a tab by its id and returns the page index.
+      def select_ribbon_tab(id)
+        index = Ribbon.tab_ids.index(id.to_sym) or
+          raise UnknownComponentError, "unknown ribbon tab #{id.inspect}"
+        @ribbon_widget.page = index
+        index
+      end
+
+      # The id of the ribbon tab that is showing.
+      def current_ribbon_tab = Ribbon.tab_ids[@ribbon_widget.page]
+
+      # :call-seq:
+      #   sort_guides_by(column) -> symbol
+      #
+      # Sorts the guide table by a column title, as clicking its header does,
+      # and returns the sort order.
+      def sort_guides_by(column, order: :ascending)
+        index = GUIDE_COLUMNS.index(column) or
+          raise UnknownComponentError, "unknown guide column #{column.inspect}"
+        @guide_store.set_sort_column_id(index, order == :ascending ? :ascending : :descending)
+        order
+      end
+
+      # The rows of the guide table as arrays, in the order they are displayed.
+      def guide_rows
+        @guide_store.map do |_model, _path, iter|
+          GUIDE_COLUMNS.each_index.map { |column| iter[column] }
+        end
+      end
+
+      # :call-seq:
+      #   show_offtargets(guide, hits) -> integer
+      #
+      # Fills the off-target view with a guide's hits, marking the mismatching
+      # positions, and returns how many were shown.
+      def show_offtargets(guide, hits)
+        @offtarget_box.observe_children.to_a.each { |child| @offtarget_box.remove(child) }
+        @offtarget_box.append(heading("Off-targets of #{guide.spacer}"))
+
+        hits.first(12).each do |hit|
+          positions = hit.mismatch_positions(guide).join(", ")
+          label = Gtk::Label.new(remember("#{hit.position}  #{hit.strand}  " \
+                                          "#{hit.protospacer}|#{hit.pam}  #{hit.mismatches} mm " \
+                                          "at #{positions}  score #{format("%.3f", hit.score)}"))
+          label.xalign = 0
+          label.add_css_class("monospace")
+          @offtarget_box.append(label)
+        end
+        [hits.length, 12].min
+      end
+
+      # :call-seq:
+      #   show_safety_refusal(verdict) -> Gtk::Box
+      #
+      # Replaces the work area with the refusal panel: what the safety gate
+      # refused and why. The panel is what the +germline-block-dialog+ visual
+      # scenario photographs, and it cannot be dismissed into a design.
+      def show_safety_refusal(verdict)
+        panel = Gtk::Box.new(:vertical, 8)
+        panel.name = WIDGET_IDS[:safety_refusal]
+        panel.margin_top = 24
+        panel.margin_start = 24
+        panel.margin_end = 24
+
+        title = Gtk::Label.new(remember("DESIGN REFUSED — germline editing is not supported"))
+        title.add_css_class("error")
+        title.add_css_class("title-1")
+        panel.append(title)
+        verdict.refusals.each do |reason|
+          label = Gtk::Label.new(remember("• #{reason}"))
+          label.xalign = 0
+          label.wrap = true
+          panel.append(label)
+        end
+        panel.append(Gtk::Label.new(remember("This refusal cannot be overridden.")))
+
+        @work_area.visible = false
+        @root.append(panel)
+        @refusal_panel = panel
+      end
+
+      private
+
+      # Builds the whole widget tree.
+      def build_root
+        box = Gtk::Box.new(:vertical, 0)
+        @ribbon_widget = build_ribbon
+        box.append(@ribbon_widget)
+        box.append(build_banner)
+        @work_area = build_work_area
+        box.append(@work_area)
+        box
+      end
+
+      # The ribbon: one notebook page per tab, a labelled frame per group, a
+      # button per command. There is no menu bar; the ribbon is the menu.
+      def build_ribbon
+        notebook = Gtk::Notebook.new
+        notebook.name = Ribbon::WIDGET_ID
+        Ribbon::TABS.each do |tab|
+          notebook.append_page(build_ribbon_tab(tab), Gtk::Label.new(remember(tab[:label])))
+        end
+        notebook
+      end
+
+      # One ribbon tab: its groups side by side.
+      def build_ribbon_tab(tab)
+        row = Gtk::Box.new(:horizontal, 12)
+        row.name = "rbbiolab-ribbon-tab-#{tab[:id]}"
+        %i[margin_start margin_end].each { |m| row.send("#{m}=", 8) }
+        %i[margin_top margin_bottom].each { |m| row.send("#{m}=", 6) }
+        tab[:groups].each { |group| row.append(build_ribbon_group(group)) }
+        row
+      end
+
+      # One labelled group of ribbon buttons.
+      def build_ribbon_group(group)
+        frame = Gtk::Frame.new(remember(group[:label]))
+        buttons = Gtk::Box.new(:horizontal, 4)
+        buttons.margin_start = 4
+        buttons.margin_end = 4
+        buttons.margin_bottom = 4
+        group[:commands].each { |command| buttons.append(build_ribbon_button(command)) }
+        frame.child = buttons
+        frame
+      end
+
+      # One ribbon button. A command of a later version is shown disabled
+      # rather than hidden, so the shape of the workflow stays visible.
+      def build_ribbon_button(command)
+        button = Gtk::Button.new(label: remember(command[:label]))
+        button.name = Ribbon.widget_id(command[:id])
+        button.sensitive = command[:enabled] != false
+        button
+      end
+
+      # The research-use-only banner, shown in every window.
+      def build_banner
+        label = Gtk::Label.new(remember(Safety::RESEARCH_USE_ONLY))
+        label.name = WIDGET_IDS[:banner]
+        label.wrap = true
+        label.margin_top = 6
+        label.margin_bottom = 6
+        label.add_css_class("warning")
+        label
+      end
+
+      # Dashboard on the left, design panes on the right.
+      def build_work_area
+        paned = Gtk::Paned.new(:horizontal)
+        paned.start_child = build_dashboard
+        paned.end_child = build_design_pane
+        paned.position = 300
+        paned.vexpand = true
+        paned
+      end
+
+      # The project dashboard.
+      def build_dashboard
+        box = Gtk::Box.new(:vertical, 4)
+        box.name = WIDGET_IDS[:dashboard]
+        box.margin_start = 12
+        box.margin_end = 12
+        box.margin_top = 8
+        box.append(heading("Project"))
+        box.append(line(@project ? @project.name : "No project open"))
+
+        if @project
+          verdict = @project.safety_verdict
+          box.append(line("Gene: #{@project.gene}"))
+          box.append(line("Safety: #{verdict.status} · #{verdict.biosafety[:containment]}"))
+          box.append(line("Constructs: #{@project.constructs.length}"))
+          box.append(line("Experiments: #{@project.experiments.length}"))
+        end
+        box.append(line("Candidates: #{@guides.length}"))
+        box
+      end
+
+      # The design pane: sequence above, candidates and off-targets below.
+      def build_design_pane
+        box = Gtk::Box.new(:vertical, 6)
+        box.append(build_sequence_view)
+        box.append(build_guide_table)
+        @offtarget_box = build_offtarget_view
+        box.append(@offtarget_box)
+        box
+      end
+
+      # The annotated sequence view.
+      def build_sequence_view
+        @sequence_text = Gtk::TextView.new
+        @sequence_text.name = WIDGET_IDS[:sequence_view]
+        @sequence_text.monospace = true
+        @sequence_text.editable = false
+        @sequence_text.buffer.text = sequence_listing
+        scroller = Gtk::ScrolledWindow.new
+        scroller.child = @sequence_text
+        scroller.set_size_request(-1, 150)
+        scroller
+      end
+
+      # The sequence as a numbered listing, 60 bases per line, 1-based
+      # coordinates as users read them.
+      def sequence_listing
+        return "Open a FASTA or GenBank file to see the target sequence." if @sequence.nil?
+
+        @sequence.to_s.chars.each_slice(60).with_index.map do |bases, index|
+          format("%8d  %s", (index * 60) + 1 + @sequence.offset, bases.join)
+        end.join("\n")
+      end
+
+      # The sortable guide-candidate table.
+      def build_guide_table
+        @guide_store = Gtk::ListStore.new(String, String, String, Integer, Float, Float, String)
+        fill_guide_store
+        @guide_tree = Gtk::TreeView.new(@guide_store)
+        @guide_tree.name = WIDGET_IDS[:guide_table]
+
+        GUIDE_COLUMNS.each_with_index do |title, index|
+          column = Gtk::TreeViewColumn.new(title, Gtk::CellRendererText.new, text: index)
+          column.sort_column_id = index
+          column.resizable = true
+          @guide_tree.append_column(column)
+        end
+
+        scroller = Gtk::ScrolledWindow.new
+        scroller.child = @guide_tree
+        scroller.vexpand = true
+        scroller
+      end
+
+      # Puts the candidates into the table's model.
+      def fill_guide_store
+        @guides.each do |entry|
+          guide = entry.is_a?(Hash) ? entry[:guide] : entry
+          row = @guide_store.append
+          row[0] = guide.spacer.to_s
+          row[1] = guide.pam
+          row[2] = guide.strand.to_s
+          row[3] = guide.start
+          row[4] = entry.is_a?(Hash) ? entry[:on_target].round(3) : 0.0
+          row[5] = entry.is_a?(Hash) ? entry[:specificity].round(3) : 0.0
+          row[6] = entry.is_a?(Hash) && entry[:assessment] ? entry[:assessment].status.to_s : "—"
+        end
+      end
+
+      # The off-target view.
+      def build_offtarget_view
+        box = Gtk::Box.new(:vertical, 2)
+        box.name = WIDGET_IDS[:offtarget_view]
+        box.margin_start = 8
+        box.margin_bottom = 8
+        box.append(heading("Off-targets"))
+        box.append(line("Select a candidate to scan its off-targets."))
+        box
+      end
+
+      # A bold section heading.
+      def heading(text)
+        label = Gtk::Label.new(remember(text))
+        label.xalign = 0
+        label.add_css_class("heading")
+        label
+      end
+
+      # A left-aligned line of text.
+      def line(text)
+        label = Gtk::Label.new(remember(text))
+        label.xalign = 0
+        label
+      end
+    end
+  end
+end

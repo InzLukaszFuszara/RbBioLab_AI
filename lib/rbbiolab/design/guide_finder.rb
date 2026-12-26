@@ -4,6 +4,7 @@
 
 require_relative "guide"
 require_relative "nuclease"
+require_relative "variant_overlay"
 require_relative "../native"
 
 module RbBioLab
@@ -54,14 +55,14 @@ module RbBioLab
       end
 
       # :call-seq:
-      #   apply_variants(guides, variants) -> array
+      #   apply_variants(guides, variants, chromosome: nil, sample: nil) -> array of GuideAssessment
       #
-      # Placeholder for the patient-variant overlay that lands in v0.2: a SNP in
-      # the PAM or the seed region invalidates a candidate, and the candidate is
-      # reported as invalidated rather than dropped. Raises NotImplementedError
-      # so that no caller silently believes the overlay has been applied.
-      def apply_variants(_guides, _variants)
-        raise NotImplementedError, "patient-variant overlay lands in v0.2 (see ROADMAP.md)"
+      # Overlays the patient's own variants onto the candidates. A SNP in the
+      # PAM or the seed region invalidates a candidate, an indel under the site
+      # invalidates it, and a PAM-distal SNP marks it as altered. Invalidated
+      # candidates are returned, marked, never dropped. See VariantOverlay.
+      def apply_variants(guides, variants, chromosome: nil, sample: nil)
+        VariantOverlay.new(variants, chromosome: chromosome, sample: sample).apply(guides)
       end
 
       private

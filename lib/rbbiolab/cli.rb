@@ -19,7 +19,7 @@ module RbBioLab
   # emit JSON.
   class CLI
     # Commands the CLI understands.
-    COMMANDS = %w[guides offtargets safety capabilities gui version help].freeze
+    COMMANDS = %w[guides offtargets safety cache capabilities gui version help].freeze
 
     # :call-seq:
     #   CLI.run(argv, out: $stdout, err: $stderr) -> integer
@@ -81,6 +81,13 @@ module RbBioLab
         parser.on("--context NAME", "target cell type or context") { |v| options[:context] = v }
         parser.on("--delivery NAME", "delivery format") { |v| options[:delivery] = v }
         parser.on("--intent TEXT", "what the design is for") { |v| options[:intent] = v }
+        parser.on("--variants PATH", "patient VCF to overlay on the candidates") do |v|
+          options[:variants] = v
+        end
+        parser.on("--chromosome NAME", "chromosome the target sits on") { |v| options[:chromosome] = v }
+        parser.on("--sample NAME", "sample in a multi-sample VCF") { |v| options[:sample] = v }
+        parser.on("--assembly NAME", "reference assembly, default GRCh38") { |v| options[:assembly] = v }
+        parser.on("--offline", "never go to the network") { options[:offline] = true }
         parser.on("--json", "emit JSON") { options[:json] = true }
       end.parse(argv)
       options
@@ -118,10 +125,14 @@ module RbBioLab
       design = { gene: options[:gene], context: options[:context],
                  delivery: options[:delivery], intent: options[:intent] }.compact
 
+      variants = options[:variants] ? IO::Vcf.read(options[:variants]) : nil
       ranked = RbBioLab.design_guides(sequence, nuclease: options[:nuclease], top: options[:top],
                                                 reference: reference,
                                                 max_mismatches: options[:max_mismatches],
-                                                design: design.empty? ? nil : design)
+                                                design: design.empty? ? nil : design,
+                                                variants: variants,
+                                                chromosome: options[:chromosome],
+                                                sample: options[:sample])
       if options[:json]
         @out.puts JSON.pretty_generate(ranked.map { |e| guide_hash(e) })
       else
@@ -168,6 +179,22 @@ module RbBioLab
       raise SafetyRefusal, verdict.refusals unless verdict.allowed?
     end
 
+    # +cache+: what the local reference-data cache holds.
+    def command_cache(options)
+      cache = Data::Cache.new(offline: options[:offline])
+      entries = cache.entries
+
+      if options[:json]
+        @out.puts JSON.pretty_generate(root: cache.root, bytes: cache.size, entries: entries)
+      else
+        @out.puts("cache:   #{cache.root}")
+        @out.puts("entries: #{entries.length} (#{cache.size} bytes)")
+        @out.puts("offline: #{cache.offline}")
+        cache.attributions.each { |line| @out.puts("  #{line}") }
+        @out.puts("  (empty — reference data is fetched on first use)") if entries.empty?
+      end
+    end
+
     # +capabilities+: what this installation can do.
     def command_capabilities(options)
       caps = RbBioLab.capabilities
@@ -201,6 +228,7 @@ module RbBioLab
           guides        design and rank guide candidates for a target sequence
           offtargets    scan a reference for the off-targets of one protospacer
           safety        run the safety gate on a design
+          cache         report what the local reference-data cache holds
           capabilities  report native, render and GUI capabilities
           gui           start the GTK4 application
           version       print the version
@@ -210,13 +238,17 @@ module RbBioLab
           --nuclease NAME (#{Design::Nuclease.names.join(", ")})
           --spacer BASES --max-mismatches N --top N
           --gene SYMBOL --context NAME --delivery NAME --intent TEXT
+          --variants PATH --chromosome NAME --sample NAME --assembly NAME --offline
           --json
       TEXT
     end
 
     # One ranked entry as a hash, for +--json+.
     def guide_hash(entry)
+      assessment = entry[:assessment]
       entry[:guide].to_h.merge(
+        status: assessment&.status,
+        variant_reasons: assessment ? assessment.reasons : [],
         on_target: entry[:on_target].round(4),
         specificity: entry[:specificity].round(4),
         rank_score: entry[:rank_score].round(4),
@@ -226,13 +258,29 @@ module RbBioLab
 
     # The human-readable candidate table.
     def print_guide_table(ranked)
-      @out.printf("%-26s %-8s %-6s %-9s %-7s %-7s %s\n",
-                  "SPACER", "PAM", "STRAND", "START", "ON-TGT", "SPEC", "OFF")
+      assessed = ranked.any? { |entry| entry[:assessment] }
+      @out.printf("%-26s %-8s %-6s %-9s %-7s %-7s %-4s%s\n",
+                  "SPACER", "PAM", "STRAND", "START", "ON-TGT", "SPEC", "OFF",
+                  assessed ? " PATIENT" : "")
       ranked.each do |entry|
         guide = entry[:guide]
-        @out.printf("%-26s %-8s %-6s %-9d %-7.3f %-7.3f %d\n",
+        @out.printf("%-26s %-8s %-6s %-9d %-7.3f %-7.3f %-4d%s\n",
                     guide.spacer, guide.pam, guide.strand, guide.start,
-                    entry[:on_target], entry[:specificity], entry[:off_targets].length)
+                    entry[:on_target], entry[:specificity], entry[:off_targets].length,
+                    assessed ? " #{entry[:assessment]&.status || "valid"}" : "")
+      end
+      print_variant_notes(ranked) if assessed
+    end
+
+    # The reasons a patient's variants invalidated or altered a candidate.
+    def print_variant_notes(ranked)
+      noted = ranked.reject { |entry| entry[:assessment].nil? || entry[:assessment].status == :valid }
+      return if noted.empty?
+
+      @out.puts
+      noted.each do |entry|
+        @out.puts("#{entry[:guide].spacer}: #{entry[:assessment].status}")
+        entry[:assessment].reasons.each { |reason| @out.puts("  #{reason}") }
       end
     end
   end

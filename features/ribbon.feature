@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+Feature: The ribbon is the application's menu
+  As a user moving through a wide workflow
+  I want the commands in a ribbon rather than in nested menus
+  So that the commands of the step I am on are in front of me
+
+  Scenario: The ribbon covers the whole workflow
+    Then the ribbon has the tabs "Home, Reference data, Design, Construct, Delivery, Validation, Notebook, Safety"
+    And every ribbon tab has at least one group of commands
+    And every ribbon command names an action
+
+  Scenario: Commands of later versions are visible but disabled
+    Then the command "Prime editing" is present but disabled
+    And the command "Find guides" is enabled

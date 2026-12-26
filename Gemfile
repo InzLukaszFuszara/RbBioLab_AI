@@ -14,11 +14,13 @@ group :development, :test do
   gem "rubocop", "~> 1.69"
 end
 
-# GTK4 bindings are optional: the core, the CLI and the test suite run without
-# them, and building them needs the GTK 4 development packages. Install with:
+# The GTK4 bindings need the GTK 4 development packages. They are in their own
+# group so that a machine without them can leave them out:
 #
-#   RBBIOLAB_WITH_GUI=1 bundle install
+#   bundle config set --local without gui
 #
-install_if -> { ENV["RBBIOLAB_WITH_GUI"] == "1" } do
+# The core, the CLI and the unit tests run either way; the GUI visual scenarios
+# report themselves as skipped when the bindings are absent.
+group :gui do
   gem "gtk4", ">= 4.2", require: false
 end

@@ -1,0 +1,156 @@
+# frozen_string_literal: true
+
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+require_relative "../errors"
+
+module RbBioLab
+  # The reference-data layer: the registry of external sources, the on-disk
+  # cache that makes the application work offline, and the clients that fill it.
+  #
+  # KNOWLEDGE.md §4: datasets are never redistributed with the software. They
+  # are fetched into the user's cache under their own licence, each carries an
+  # attribution string that goes into any report built from it, and a dataset
+  # with research-use-only or non-commercial terms is marked +restricted+.
+  module Data
+    # An external reference-data source and the terms it comes with.
+    #
+    #   RbBioLab::Data::Source[:ensembl].attribution
+    #   # => "Data from Ensembl (https://www.ensembl.org), Apache-2.0."
+    #
+    class Source
+      # [Symbol] registry key.
+      attr_reader :name
+      # [String] human-readable name used in attributions.
+      attr_reader :title
+      # [String] base URL of the service or download.
+      attr_reader :base_url
+      # [String] licence or terms, as an SPDX id where one applies.
+      attr_reader :licence
+      # [Boolean] whether the terms restrict use, e.g. research-use-only.
+      attr_reader :restricted
+      # [Float] smallest interval in seconds between two requests.
+      attr_reader :min_interval
+      # [String] what the source provides, for the UI.
+      attr_reader :description
+
+      # :call-seq:
+      #   Source.new(name:, title:, base_url:, licence:, description:,
+      #              restricted: false, min_interval: 0.1) -> source
+      #
+      # Builds an immutable source description. Prefer Source.[] to look up a
+      # registered source; this is for a deployment that adds one of its own.
+      def initialize(name:, title:, base_url:, licence:, description:,
+                     restricted: false, min_interval: 0.1)
+        @name = name.to_sym
+        @title = title.freeze
+        @base_url = base_url.freeze
+        @licence = licence.freeze
+        @restricted = restricted
+        @min_interval = Float(min_interval)
+        @description = description.freeze
+        freeze
+      end
+
+      # The attribution line that goes into every report built from this source.
+      def attribution
+        line = "Data from #{@title} (#{@base_url}), #{@licence}."
+        @restricted ? "#{line} Restricted terms: check your licence before use." : line
+      end
+
+      # True when the terms restrict use.
+      def restricted? = @restricted
+
+      # The registered sources, keyed by Symbol.
+      REGISTRY = {
+        ensembl: new(
+          name: :ensembl, title: "Ensembl", base_url: "https://rest.ensembl.org",
+          licence: "Apache-2.0 (no restriction on use; attribution requested)",
+          description: "Genes, transcripts, regulatory features, sequence",
+          min_interval: 0.07
+        ),
+        ncbi: new(
+          name: :ncbi, title: "NCBI E-utilities", base_url: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils",
+          licence: "US Government public domain for NCBI-generated content",
+          description: "RefSeq records, ClinVar, gene summaries",
+          min_interval: 0.34
+        ),
+        uniprot: new(
+          name: :uniprot, title: "UniProt", base_url: "https://rest.uniprot.org",
+          licence: "CC BY 4.0",
+          description: "Protein entries, domains, isoform mapping"
+        ),
+        clinvar: new(
+          name: :clinvar, title: "ClinVar", base_url: "https://www.ncbi.nlm.nih.gov/clinvar",
+          licence: "Public, with submitter-level attribution",
+          description: "Variant clinical significance"
+        ),
+        gnomad: new(
+          name: :gnomad, title: "gnomAD", base_url: "https://gnomad.broadinstitute.org",
+          licence: "CC0-style free use; citation requested",
+          description: "Population allele frequencies"
+        ),
+        gtex: new(
+          name: :gtex, title: "GTEx", base_url: "https://gtexportal.org",
+          licence: "Open summary data; individual-level data is controlled access",
+          description: "Tissue expression"
+        ),
+        hpa: new(
+          name: :hpa, title: "Human Protein Atlas", base_url: "https://www.proteinatlas.org",
+          licence: "CC BY-SA 4.0",
+          description: "Tissue and cell expression of proteins"
+        ),
+        depmap: new(
+          name: :depmap, title: "DepMap", base_url: "https://depmap.org",
+          licence: "CC BY 4.0",
+          description: "Gene essentiality across cell lines"
+        ),
+        omim: new(
+          name: :omim, title: "OMIM", base_url: "https://www.omim.org",
+          licence: "Restricted: a licence is required for bulk use",
+          description: "Gene-disease relationships", restricted: true
+        ),
+        hpo: new(
+          name: :hpo, title: "Human Phenotype Ontology", base_url: "https://hpo.jax.org",
+          licence: "HPO custom open licence",
+          description: "Phenotype terms"
+        ),
+        mondo: new(
+          name: :mondo, title: "MONDO", base_url: "https://mondo.monarchinitiative.org",
+          licence: "CC BY 4.0",
+          description: "Disease ontology"
+        )
+      }.freeze
+
+      class << self
+        # :call-seq:
+        #   Source[name] -> source
+        #
+        # Looks up a registered source, raising UnknownComponentError when it is
+        # not registered.
+        def [](name)
+          REGISTRY.fetch(name.to_sym) do
+            raise UnknownComponentError, "unknown data source #{name.inspect}; known: #{names.join(", ")}"
+          end
+        end
+
+        # Every registered source.
+        def all = REGISTRY.values
+
+        # Names of every registered source.
+        def names = REGISTRY.keys
+
+        # Sources whose terms restrict use.
+        def restricted = all.select(&:restricted?)
+
+        # :call-seq:
+        #   Source.attributions(names) -> array of string
+        #
+        # The attribution lines for the sources a report was built from.
+        def attributions(names)
+          Array(names).map { |name| self[name].attribution }
+        end
+      end
+    end
+  end
+end

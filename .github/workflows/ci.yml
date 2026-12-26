@@ -16,11 +16,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install GTK4, Xvfb and the screenshot tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgtk-4-dev xvfb x11-apps imagemagick
+
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"
           bundler-cache: true
+        env:
+          RBBIOLAB_WITH_GUI: "1"
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
@@ -36,7 +44,7 @@ jobs:
       - name: Behavioural tests
         run: bundle exec rake cucumber
 
-      - name: Visual scenarios
+      - name: Visual scenarios (real GTK4 window under Xvfb)
         run: RBBIOLAB_VK_SOFTWARE=1 bundle exec rake visual
 
       - name: Upload visual artefacts

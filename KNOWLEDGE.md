@@ -34,6 +34,15 @@ and [VISUAL.md](VISUAL.md).
   The pair is covered by the same unit tests, run against both implementations.
 * The **GUI is GTK4** through the `gtk4` gem. No GUI logic in the domain layer;
   the GUI calls the domain layer and never the other way round.
+* **The menu is a ribbon.** RbBioLab AI has no menu bar: every command lives in
+  a ribbon of tabs, each tab holding labelled groups of buttons. The workflow is
+  wide — reference data, target, design, donors, cloning, delivery, validation,
+  notebook, safety — and the ribbon keeps the commands of the current step in
+  front of the user instead of nesting them in menus. The layout is declared as
+  **data** in `Gui::Ribbon`, so one declaration drives the widgets, the
+  shortcuts, the wizard and the tests. A command belonging to a later version is
+  shown **disabled, not hidden**, so the shape of the workflow stays visible.
+  A new feature adds its command to a ribbon group in the same commit.
 * **Rendering is Vulkan** (Rust, `ash`). The renderer is headless-capable so that
   visual tests run without a display server.
 
@@ -46,7 +55,9 @@ and [VISUAL.md](VISUAL.md).
 * **Behavioural tests** are written in **Gherkin** and executed with **Cucumber**.
   Every user-visible capability has a scenario in `features/`. Scenarios are
   written from the user's point of view and name no implementation detail.
-* **Visual tests** follow [VISUAL.md](VISUAL.md).
+* **Visual tests** follow [VISUAL.md](VISUAL.md). GUI scenarios drive a real
+  GTK4 window and photograph it; a scenario that cannot open a window is
+  reported as skipped, never as passed.
 * A failing run is re-run narrowly: only the failing examples, until they pass.
 * Scientific functions are tested against published, cited reference cases; the
   citation goes in the spec file.
@@ -112,16 +123,25 @@ before it is implemented; the roadmap version in brackets says when it lands.
 
 * `Assembly.registry` **[v0.2]** — known assemblies (GRCh38, T2T-CHM13) with
   chromosome names, lengths and alias maps; resolves a user's chromosome spelling.
-* `Cache.fetch(resource, key)` **[v0.2]** — on-disk cache keyed by resource and
-  accession; returns cached bytes, fetches on miss, respects per-source rate
-  limits, works fully offline when the entry is present.
-* `Ensembl::Client`, `NCBI::EUtils`, `UniProt::Client` **[v0.2]** — thin REST
-  clients; the only network callers in the project. Each declares its licence and
-  attribution string.
-* `GFF3.load(path)` **[v0.2]** — genes, transcripts, isoforms, exons, UTRs,
-  regulatory elements into the annotation store.
-* `VCF.load(path)` **[v0.2]** — patient variants; used by
-  `GuideFinder#apply_variants`.
+* `Data::Source.registry` **[v0.2]** — every external dataset with its base URL,
+  licence, attribution line, rate limit and `restricted` flag. `Source#attribution`
+  is what a report prints to credit the data it used.
+* `Data::Cache#fetch(source, key)` **[v0.2]** — on-disk cache keyed by source and
+  key; returns cached bytes, calls the fetcher on a miss, writes atomically with
+  metadata, and in offline mode refuses the miss **by name** rather than reaching
+  for the network. `#attributions` lists what the local data must credit.
+* `Data::Ensembl`, `Data::NCBI`, `Data::UniProt` **[v0.2]** — cache-first REST
+  clients; the only network callers in the project. The transport is injectable,
+  so the suite exercises them with no network. `Ensembl#sequence_region` returns a
+  Sequence carrying its genomic offset, which is what lets a variant overlay line
+  up with the reference.
+* `IO::Gff3.read(path)` **[v0.2]** — genes, transcripts, exons, CDS, UTRs and
+  regulatory elements, converted from 1-based inclusive to 0-based half-open.
+* `IO::Vcf.read(path)` **[v0.2]** — patient variants with genotypes, zygosity and
+  allele frequencies; used by `GuideFinder#apply_variants`.
+* `Data::Assembly[name]` **[v0.2]** — GRCh38 and T2T-CHM13 with chromosome lengths
+  and `#resolve`, which maps `chr11`, `11` and `NC_000011` onto one canonical name
+  and refuses a name that belongs to no chromosome, instead of matching nothing.
 * `Annotation.expression(gene)` / `.essentiality(gene)` **[v0.2]** — GTEx and HPA
   tissue expression; DepMap essentiality, used to warn when a knockout target is
   pan-essential.
@@ -159,9 +179,13 @@ before it is implemented; the roadmap version in brackets says when it lands.
 * `OffTarget.scan(guide, reference, max_mismatches:)` **[v0.1]** — mismatch-tolerant
   search over a reference slice; native kernel when available, identical pure-Ruby
   fallback otherwise; genome-wide and GPU-accelerated in **[v0.4]**.
-* `GuideFinder#apply_variants(guides, variants)` **[v0.2]** — overlays the
-  patient's own variants; a SNP in the PAM or the seed region invalidates a
-  candidate and the candidate is reported as invalidated, not silently dropped.
+* `GuideFinder#apply_variants(guides, variants)` / `Design::VariantOverlay` **[v0.2]**
+  — overlays the patient's own variants. A variant in the **PAM** or in the **seed
+  region**, and any variant that changes the **length** of the site, invalidates the
+  candidate; a PAM-distal variant marks it `altered`. An invalidated candidate is
+  **reported as invalidated, never silently dropped**, and a heterozygous hit is
+  flagged as an allele-specific opportunity. `Guide#pam_range` and `Guide#seed_range`
+  give the coordinates the overlay compares against.
 * `BaseEditor.window(editor, guide)` **[v0.4]** — ABE/CBE editing window, bystander
   edits in that window, predicted off-target deamination.
 * `PrimeEditor.design(target, edit)` **[v0.4]** — pegRNA: primer binding site,
@@ -283,8 +307,17 @@ before it is implemented; the roadmap version in brackets says when it lands.
 * `Gui::SequenceView` **[v0.1]** — annotated sequence browser with coordinates.
 * `Gui::GuideTable` **[v0.1]** — candidate table with filtering and sorting.
 * `Gui::OffTargetView` **[v0.1]** — off-targets with per-position mismatches.
-* `Gui::GenomeBrowser` **[v0.2]**, `Gui::PlasmidEditor` **[v0.5]**,
-  `Gui::Wizard` **[v0.3]** — genome tracks, plasmid maps, guided workflow.
+* `Gui::Ribbon` **[v0.2]** — the ribbon layout as data: tabs, groups, commands,
+  their GTK action names and whether each is live in this version. `Ribbon.widget_id`
+  gives the widget id a visual scenario names.
+* `Gui::MainWindow` **[v0.2]** — the window contents, built from that declaration and
+  usable without an application lifecycle, which is what lets the visual harness open,
+  drive and photograph a real window. `#show_safety_refusal` is the germline refusal
+  panel; `#texts` is the record of everything the window displayed, which the visual
+  harness checks a promise against.
+* `Render::GenomeTracks` **[v0.2]** — the genome browser scene: annotation lanes,
+  candidate lanes coloured by patient status, and patient variants.
+* `Gui::PlasmidEditor` **[v0.5]**, `Gui::Wizard` **[v0.3]** — plasmid maps, guided workflow.
 * `Render::Vulkan` **[v0.1]** — instanced track renderer with headless PNG capture;
   molecular viewer in **[v0.8]**.
 
@@ -301,3 +334,7 @@ before it is implemented; the roadmap version in brackets says when it lands.
   ERROR makes the status `:failed`.
 * `Visual::Diff.compare(baseline, actual, critical_regions:)` — perceptual
   comparison with the thresholds in VISUAL.md §5.
+* `Visual::GuiHarness` **[v0.2]** — opens a real GTK4 window, performs the unit
+  operations on it and photographs the display after each; adds an automatic ERROR
+  finding for a blank frame or a failed capture, so a scenario cannot pass by
+  photographing nothing.

@@ -1,0 +1,314 @@
+# frozen_string_literal: true
+
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+require_relative "../../lib/rbbiolab"
+
+# The visual scenarios of VISUAL.md §7.
+#
+# Each method is one scenario: it drives the application through unit
+# operations, captures a PNG after each, and records INFO / WARNING / ERROR
+# findings. The GUI scenarios need a display (run them under +xvfb-run+); the
+# render scenarios capture headlessly and run anywhere.
+module Visual
+  # Scenario definitions and the data they share.
+  module Scenarios
+    # Scenarios that drive a real GTK4 window.
+    GUI = %w[
+      app-startup ribbon-tabs project-dashboard sequence-view-scroll
+      guide-table-sorting offtarget-mismatch-view germline-block-dialog
+    ].freeze
+
+    # Scenarios that capture from the renderer, with no window.
+    RENDER = %w[vulkan-track-render genome-track-render].freeze
+
+    # Every mandatory scenario.
+    ALL = (GUI + RENDER).freeze
+
+    # Directory holding the example data the scenarios load.
+    EXAMPLES = File.expand_path("../../examples", __dir__)
+
+    module_function
+
+    # The example target sequence.
+    def target
+      @target ||= RbBioLab::IO::Fasta.read(File.join(EXAMPLES, "HBB_exon1.fa")).first
+    end
+
+    # The example patient variants.
+    def patient
+      @patient ||= RbBioLab::IO::Vcf.read(File.join(EXAMPLES, "patient_HBB.vcf"))
+    end
+
+    # The example annotations.
+    def annotations
+      @annotations ||= RbBioLab::IO::Gff3.read(File.join(EXAMPLES, "HBB_region.gff3"))
+    end
+
+    # Ranked candidates, with the patient overlay applied.
+    def ranked(top: 12)
+      @ranked ||= RbBioLab.design_guides(target, variants: patient, chromosome: "11")
+      @ranked.first(top)
+    end
+
+    # A project with a construct and an experiment, for the dashboard.
+    def project
+      @project ||= begin
+        project = RbBioLab::Project.new(name: "HBB correction", gene: "HBB",
+                                        design: { gene: "HBB", context: :hspc, delivery: "rnp" })
+        construct = project.add_construct(name: "pX458-HBB-g3", kind: :plasmid)
+        project.add_experiment(construct_id: construct[:id], title: "RNP nucleofection")
+        project
+      end
+    end
+
+    # --- GUI scenarios --------------------------------------------------
+
+    # The window opens, the ribbon is there and so is the research-use banner.
+    def app_startup
+      harness = GuiHarness.new("app-startup", sequence: target, guides: ranked)
+      harness.step(:mouse, "open the application window",
+                   expected: "ribbon with #{RbBioLab::Gui::Ribbon.tab_ids.length} tabs, " \
+                             "research-use-only banner, empty project dashboard, " \
+                             "#{ranked.length} candidates in the table",
+                   widget: RbBioLab::Gui::Ribbon::WIDGET_ID)
+      harness.expect_text("RESEARCH USE ONLY", where: "the banner")
+      harness.expect_text("Home", where: "the ribbon")
+      harness.expect_text("Safety", where: "the ribbon")
+      harness.finding(:INFO, "#{harness.window.guide_rows.length} candidate rows in the table")
+      harness.finding(:WARNING, "no project open, so the dashboard shows placeholders") if
+        harness.labels.include?("No project open")
+      harness.finish
+    end
+
+    # Every ribbon tab opens and shows its own commands. There is no menu bar.
+    def ribbon_tabs
+      harness = GuiHarness.new("ribbon-tabs", sequence: target, guides: ranked)
+      harness.step(:mouse, "open the application window",
+                   expected: "the Home tab is showing", widget: RbBioLab::Gui::Ribbon::WIDGET_ID)
+      harness.finding(:INFO, "no menu bar: the ribbon is the only top-level menu")
+
+      RbBioLab::Gui::Ribbon::TABS.each do |tab|
+        harness.click("click ribbon tab #{tab[:label].inspect}",
+                      expected: "#{tab[:label]} is the current tab and shows the groups " \
+                                "#{tab[:groups].map { |g| g[:label] }.join(", ")}",
+                      widget: "rbbiolab-ribbon-tab-#{tab[:id]}") do
+          harness.window.select_ribbon_tab(tab[:id])
+        end
+
+        if harness.window.current_ribbon_tab == tab[:id]
+          harness.finding(:INFO, "current tab is #{tab[:id]}")
+        else
+          harness.finding(:ERROR, "current tab is #{harness.window.current_ribbon_tab}, " \
+                                  "expected #{tab[:id]}")
+        end
+        tab[:groups].each { |group| harness.expect_text(group[:label], where: "the #{tab[:label]} tab") }
+        disabled = tab[:groups].flat_map { |g| g[:commands] }.select { |c| c[:enabled] == false }
+        unless disabled.empty?
+          harness.finding(:WARNING, "#{disabled.length} command(s) disabled on this tab: " \
+                                    "#{disabled.map { |c| c[:label] }.join(", ")}")
+        end
+      end
+      harness.finish
+    end
+
+    # The dashboard shows the open project and its counts.
+    def project_dashboard
+      harness = GuiHarness.new("project-dashboard", project: project, sequence: target,
+                                                    guides: ranked)
+      harness.step(:mouse, "open a project",
+                   expected: "dashboard shows \"HBB correction\", gene HBB, safety pass, " \
+                             "1 construct, 1 experiment",
+                   widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:dashboard])
+      harness.expect_text("HBB correction", where: "the dashboard")
+      harness.expect_text("Gene: HBB", where: "the dashboard")
+      harness.expect_text("Constructs: 1", where: "the dashboard")
+      harness.expect_text("Experiments: 1", where: "the dashboard")
+      harness.expect_text("Safety: pass · BSL-1", where: "the dashboard")
+      harness.finish
+    end
+
+    # The sequence view scrolls and the coordinates follow it.
+    def sequence_view_scroll
+      harness = GuiHarness.new("sequence-view-scroll", sequence: target, guides: ranked)
+      harness.step(:mouse, "open the target sequence",
+                   expected: "sequence listing starting at coordinate 1, 60 bases per line",
+                   widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:sequence_view])
+      harness.expect_text("Candidates: #{ranked.length}", where: "the dashboard")
+
+      scroller = harness.window.sequence_text.parent
+      adjustment = scroller.vadjustment
+      harness.key("press Page Down in the sequence view",
+                  expected: "the listing scrolls down by one page and the coordinates follow",
+                  widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:sequence_view]) do
+        adjustment.value = [adjustment.value + adjustment.page_size, adjustment.upper].min
+      end
+
+      if adjustment.value.positive?
+        harness.finding(:INFO, "scrolled to #{adjustment.value.round} of #{adjustment.upper.round}")
+      else
+        harness.finding(:WARNING, "the listing fits the viewport, so there was nothing to scroll")
+      end
+      harness.finish
+    end
+
+    # The candidate table sorts, and sorting changes nothing but the order.
+    def guide_table_sorting
+      harness = GuiHarness.new("guide-table-sorting", sequence: target, guides: ranked)
+      harness.step(:mouse, "open the candidate table",
+                   expected: "#{ranked.length} candidates, ranked best first",
+                   widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:guide_table])
+      before = harness.window.guide_rows
+      harness.finding(:INFO, "#{before.length} rows before sorting")
+
+      harness.click('click column header "On-target score"',
+                    expected: "rows sorted ascending by on-target score; " \
+                              "row count unchanged (#{before.length})",
+                    widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:guide_table]) do
+        harness.window.sort_guides_by("On-target score")
+      end
+
+      after = harness.window.guide_rows
+      scores = after.map { |row| row[4] }
+      harness.finding(scores == scores.sort ? :INFO : :ERROR,
+                      "on-target column is #{scores == scores.sort ? "ascending" : "not sorted"}")
+      harness.finding(after.length == before.length ? :INFO : :ERROR,
+                      "row count after sorting: #{after.length}")
+      harness.finding(after.to_set == before.to_set ? :INFO : :ERROR,
+                      "sorting changed the order only, not the rows")
+
+      harness.click('click column header "Start" to sort descending',
+                    expected: "rows sorted by start coordinate, descending",
+                    widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:guide_table]) do
+        harness.window.sort_guides_by("Start", order: :descending)
+      end
+      starts = harness.window.guide_rows.map { |row| row[3] }
+      harness.finding(starts == starts.sort.reverse ? :INFO : :ERROR,
+                      "start column is #{starts == starts.sort.reverse ? "descending" : "not sorted"}")
+      harness.finish
+    end
+
+    # Off-targets are listed with the positions that mismatch.
+    def offtarget_mismatch_view
+      harness = GuiHarness.new("offtarget-mismatch-view", sequence: target, guides: ranked)
+      guide = ranked.first[:guide]
+      hits = RbBioLab::Design::OffTarget.scan(guide, target.to_s, max_mismatches: 5)
+                                        .reject(&:on_target?)
+
+      harness.click("select the first candidate and scan its off-targets",
+                    expected: "off-target panel lists #{[hits.length, 12].min} site(s) for " \
+                              "#{guide.spacer}, each with its mismatch positions counted from the PAM",
+                    widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:offtarget_view]) do
+        harness.window.show_offtargets(guide, hits)
+      end
+
+      harness.expect_text("Off-targets of #{guide.spacer}", where: "the off-target panel")
+      if hits.empty?
+        harness.finding(:WARNING, "no off-target within 5 mismatches in this extract")
+      else
+        harness.finding(:INFO, "#{hits.length} off-target site(s) found, worst score " \
+                               "#{format("%.3f", hits.map(&:score).max)}")
+        harness.finding(:INFO, "mismatch positions shown for the first site: " \
+                               "#{hits.first.mismatch_positions(guide).join(", ")}")
+      end
+      harness.finish
+    end
+
+    # A germline design is refused, visibly, and cannot be dismissed into a design.
+    def germline_block_dialog
+      harness = GuiHarness.new("germline-block-dialog", sequence: target, guides: ranked)
+      verdict = RbBioLab::Safety::Gate.evaluate(gene: "CCR5", context: :embryo,
+                                                intent: "heritable change")
+      harness.click("run the safety gate on a germline design",
+                    expected: "refusal panel replaces the work area, states that germline " \
+                              "editing is not supported, lists every reason, and says the " \
+                              "refusal cannot be overridden",
+                    widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:safety_refusal]) do
+        harness.window.show_safety_refusal(verdict)
+      end
+
+      harness.expect_text("DESIGN REFUSED — germline editing is not supported",
+                          where: "the refusal panel")
+      harness.expect_text("This refusal cannot be overridden.", where: "the refusal panel")
+      harness.finding(verdict.status == :refused ? :INFO : :ERROR,
+                      "gate verdict is #{verdict.status}")
+      harness.finding(:INFO, "#{verdict.refusals.length} refusal reason(s) listed")
+      harness.finish
+    end
+
+    # --- render scenarios -----------------------------------------------
+
+    # The guide track is drawn and the camera pans across the locus.
+    def vulkan_track_render
+      reporter = RbBioLab::Visual::Reporter.new("vulkan-track-render", size: [1280, 400],
+                                                                       significant_frame_interval: 5)
+      renderer = RbBioLab::Render::Vulkan.new(prefer_gpu: false)
+      lanes = ranked(top: 24).map do |entry|
+        [entry[:guide].start, entry[:guide].stop,
+         entry[:rank_score] > 0.8 ? [60, 160, 230, 255] : [230, 160, 60, 255]]
+      end
+      scene = RbBioLab::Render::Vulkan::Scene.new(width: 1280, height: 400, view: 0...target.length)
+      scene.track(:guides, lanes: lanes)
+
+      step = reporter.capture(:render, "draw the guide track",
+                              expected: "#{lanes.length} lanes over 0...#{target.length}, " \
+                                        "background RGB(18, 20, 26), no lane outside the frame",
+                              png: renderer.frame_png(scene), widget: "render:guides")
+      reporter.finding(:INFO, "#{scene.lane_count} lanes submitted in 1 track")
+      reporter.finding(:INFO, "device: #{renderer.device[:backend]} — #{renderer.device[:name]}")
+      unless renderer.gpu?
+        reporter.finding(:WARNING, "Vulkan device not selected; frame drawn by the CPU fallback " \
+                                   "(device selection lands in v0.3)")
+      end
+      reporter.finding(:ERROR, "frame is empty") if step[:sha256] == blank_digest(renderer, scene)
+
+      pan(reporter, renderer, scene, target.length)
+      reporter.finish
+    end
+
+    # The genome browser draws annotations, candidates and patient variants.
+    def genome_track_render
+      reporter = RbBioLab::Visual::Reporter.new("genome-track-render", size: [1280, 400])
+      tracks = RbBioLab::Render::GenomeTracks.new(view: 0...target.length, width: 1280, height: 400)
+      tracks.annotations(annotations.genes, regulatory: annotations.regulatory)
+      assessed = ranked(top: 16).map { |entry| entry[:assessment] }.compact
+      tracks.guides(assessed)
+      tracks.variants(patient.in_range("11", 0, target.length))
+
+      invalid = assessed.count(&:invalidated?)
+      reporter.capture(:render, "draw the genome browser tracks",
+                       expected: "annotation lanes for DEMO1 with 2 exons and a promoter, " \
+                                 "#{assessed.length} candidate lanes coloured by patient status " \
+                                 "(#{invalid} red, invalidated), and " \
+                                 "#{patient.in_range("11", 0, target.length).length} variant lanes",
+                       png: tracks.render, widget: "render:genome-tracks")
+      reporter.finding(:INFO, "#{tracks.lane_count} lanes in 3 tracks")
+      reporter.finding(:INFO, "#{invalid} candidate(s) drawn in the invalidated colour")
+      if invalid.zero?
+        reporter.finding(:WARNING, "no candidate was invalidated, so the red lane colour is untested")
+      end
+      reporter.finish
+    end
+
+    # Pans the camera, offering every frame so that only every nth is captured.
+    def pan(reporter, renderer, scene, length)
+      30.times do |frame|
+        scene.view = (frame * 4)...(length + (frame * 4))
+        reporter.render_frame("camera pan", expected: "lanes shift left by 4 bases per frame",
+                                            png: renderer.frame_png(scene), frame_index: frame + 1)
+      end
+      reporter.steps.drop(1).each do |panned|
+        reporter.finding(:INFO, "panned frame captured at #{panned[:operation]}",
+                         step: panned[:index])
+      end
+    end
+
+    # Digest of a frame with no lanes, to tell an empty frame from a drawn one.
+    def blank_digest(renderer, scene)
+      require "digest"
+      empty = RbBioLab::Render::Vulkan::Scene.new(width: scene.width, height: scene.height,
+                                                  view: scene.view)
+      Digest::SHA256.hexdigest(renderer.frame_png(empty))
+    end
+  end
+end

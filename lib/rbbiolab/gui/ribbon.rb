@@ -1,0 +1,177 @@
+# frozen_string_literal: true
+
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+require_relative "../gui"
+require_relative "../errors"
+
+module RbBioLab
+  module Gui
+    # The ribbon: the application's only top-level menu.
+    #
+    # RbBioLab AI has no classic menu bar. Commands live in a ribbon of tabs,
+    # each tab holding labelled groups of buttons, because the workflow is wide
+    # — reference data, target, design, donors, cloning, delivery, validation,
+    # notebook — and a ribbon shows the commands of the step the user is on
+    # instead of hiding them behind nested menus.
+    #
+    # The layout is declared here as data, so the same definition drives the
+    # GTK4 widgets, the keyboard shortcuts, the wizard and the visual tests,
+    # and so a tab can be checked without opening a window.
+    #
+    #   RbBioLab::Gui::Ribbon::TABS.map { |tab| tab[:id] }
+    #   # => [:home, :data, :design, :construct, :delivery, :validation, :notebook, :safety]
+    #
+    module Ribbon
+      # Widget id of the ribbon itself, used by the visual scenarios.
+      WIDGET_ID = "rbbiolab-ribbon"
+
+      # The ribbon layout: tabs, each with groups of commands. +action+ is the
+      # GTK action name; a command with +enabled: false+ names a step that a
+      # later version implements, and the button is shown disabled rather than
+      # hidden, so the shape of the workflow stays visible.
+      TABS = [
+        {
+          id: :home, label: "Home",
+          groups: [
+            { label: "Project",
+              commands: [
+                { id: :new_project, label: "New", action: "app.project-new" },
+                { id: :open_project, label: "Open", action: "app.project-open" },
+                { id: :save_project, label: "Save", action: "app.project-save" }
+              ] },
+            { label: "Sequence",
+              commands: [
+                { id: :open_fasta, label: "Open FASTA", action: "app.sequence-open-fasta" },
+                { id: :open_genbank, label: "Open GenBank", action: "app.sequence-open-genbank" }
+              ] },
+            { label: "Workflow",
+              commands: [{ id: :wizard, label: "Wizard", action: "app.wizard", enabled: false }] }
+          ]
+        },
+        {
+          id: :data, label: "Reference data",
+          groups: [
+            { label: "Assembly",
+              commands: [
+                { id: :choose_assembly, label: "Assembly", action: "app.data-assembly" },
+                { id: :load_gff3, label: "Load GFF3", action: "app.data-load-gff3" }
+              ] },
+            { label: "Patient",
+              commands: [{ id: :load_vcf, label: "Load VCF", action: "app.data-load-vcf" }] },
+            { label: "Cache",
+              commands: [
+                { id: :cache_status, label: "Cache", action: "app.data-cache" },
+                { id: :offline_mode, label: "Offline", action: "app.data-offline" }
+              ] }
+          ]
+        },
+        {
+          id: :design, label: "Design",
+          groups: [
+            { label: "Nuclease",
+              commands: [
+                { id: :choose_nuclease, label: "Nuclease", action: "app.design-nuclease" },
+                { id: :find_guides, label: "Find guides", action: "app.design-find-guides" }
+              ] },
+            { label: "Assessment",
+              commands: [
+                { id: :scan_offtargets, label: "Off-targets", action: "app.design-offtargets" },
+                { id: :apply_variants, label: "Apply variants", action: "app.design-apply-variants" }
+              ] },
+            { label: "Editors",
+              commands: [
+                { id: :base_editor, label: "Base editor", action: "app.design-base-editor", enabled: false },
+                { id: :prime_editor, label: "Prime editing", action: "app.design-prime", enabled: false }
+              ] }
+          ]
+        },
+        {
+          id: :construct, label: "Construct",
+          groups: [
+            { label: "Donor",
+              commands: [{ id: :donor, label: "Donor", action: "app.construct-donor", enabled: false }] },
+            { label: "Cloning",
+              commands: [
+                { id: :plasmid, label: "Plasmid editor", action: "app.construct-plasmid", enabled: false },
+                { id: :primers, label: "Primers", action: "app.construct-primers", enabled: false }
+              ] }
+          ]
+        },
+        {
+          id: :delivery, label: "Delivery",
+          groups: [
+            { label: "Payload",
+              commands: [{ id: :payload, label: "Payload", action: "app.delivery-payload",
+                           enabled: false }] },
+            { label: "Vector",
+              commands: [
+                { id: :aav, label: "AAV", action: "app.delivery-aav", enabled: false },
+                { id: :lnp, label: "LNP", action: "app.delivery-lnp", enabled: false }
+              ] }
+          ]
+        },
+        {
+          id: :validation, label: "Validation",
+          groups: [
+            { label: "Sanger",
+              commands: [{ id: :tide, label: "TIDE / ICE", action: "app.validation-tide", enabled: false }] },
+            { label: "NGS",
+              commands: [{ id: :amplicon, label: "Amplicon NGS", action: "app.validation-amplicon",
+                           enabled: false }] }
+          ]
+        },
+        {
+          id: :notebook, label: "Notebook",
+          groups: [
+            { label: "Record",
+              commands: [
+                { id: :add_construct, label: "Add construct", action: "app.notebook-add-construct" },
+                { id: :add_experiment, label: "Add experiment", action: "app.notebook-add-experiment" }
+              ] },
+            { label: "Report",
+              commands: [{ id: :export_report, label: "Export report", action: "app.notebook-report",
+                           enabled: false }] }
+          ]
+        },
+        {
+          id: :safety, label: "Safety",
+          groups: [
+            { label: "Gate",
+              commands: [
+                { id: :run_gate, label: "Run gate", action: "app.safety-gate" },
+                { id: :show_flags, label: "Flags", action: "app.safety-flags" }
+              ] },
+            { label: "Records",
+              commands: [{ id: :audit_trail, label: "Audit trail", action: "app.safety-audit" }] }
+          ]
+        }
+      ].freeze
+
+      module_function
+
+      # Ids of the tabs, in the order they appear.
+      def tab_ids = TABS.map { |tab| tab[:id] }
+
+      # :call-seq:
+      #   Ribbon.tab(id) -> hash
+      #
+      # One tab's definition. Raises UnknownComponentError for an unknown tab.
+      def tab(id)
+        TABS.find { |candidate| candidate[:id] == id.to_sym } or
+          raise UnknownComponentError, "unknown ribbon tab #{id.inspect}"
+      end
+
+      # Every command of every tab, flattened.
+      def commands
+        TABS.flat_map { |tab| tab[:groups].flat_map { |group| group[:commands] } }
+      end
+
+      # Commands that are live in this version.
+      def enabled_commands = commands.reject { |command| command[:enabled] == false }
+
+      # The widget id of a ribbon button, which the visual tests name.
+      def widget_id(command_id) = "rbbiolab-ribbon-#{command_id.to_s.tr("_", "-")}"
+    end
+  end
+end

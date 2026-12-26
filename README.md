@@ -17,7 +17,7 @@ safety / ethics / law gate that sits *inside* the workflow rather than beside it
 | Main program, domain logic, CLI | **Ruby 3.3+** | Expressive modelling of the biology domain; fast iteration |
 | Compute kernels (off-target scan, alignment, scoring) | **Rust** (`cdylib`, C ABI) | Genome-wide scans are the hot path; multi-core, no GC pauses |
 | Ruby ↔ Rust bridge | `Fiddle` (Ruby stdlib) | No compiler toolchain needed at install time for the pure-Ruby fallback |
-| GUI | **GTK4** (`gtk4` gem / ruby-gnome) | Native Linux and Windows desktop UI |
+| GUI | **GTK4** (`gtk4` gem / ruby-gnome), ribbon instead of a menu bar | Native Linux and Windows desktop UI |
 | Rendering | **Vulkan** (`ash` from Rust) | Genome / off-target / structure views at interactive frame rates |
 
 Every native capability has a **pure-Ruby fallback**, so the application runs —
@@ -43,8 +43,21 @@ Design guides against a FASTA target:
 ```sh
 bin/rbbiolab guides --fasta examples/HBB_exon1.fa --nuclease SpCas9 --top 20
 bin/rbbiolab safety --gene HBB --context hspc --delivery rnp
+bin/rbbiolab cache
 bin/rbbiolab capabilities
 ```
+
+Check the candidates against one patient's genome, so a guide whose PAM or seed
+region carries a variant is rejected before it is ordered:
+
+```sh
+bin/rbbiolab guides --fasta examples/HBB_exon1.fa \
+  --variants examples/patient_HBB.vcf --chromosome 11
+```
+
+Reference data is fetched into a local cache and everything works offline once
+it is there; `RBBIOLAB_OFFLINE=1` refuses a cache miss by name instead of going
+to the network.
 
 ## Documentation
 
