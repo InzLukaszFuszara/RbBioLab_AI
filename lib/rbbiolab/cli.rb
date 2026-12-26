@@ -8,6 +8,7 @@ require_relative "../rbbiolab"
 require_relative "cli/options"
 require_relative "cli/editors"
 require_relative "cli/cloning"
+require_relative "cli/delivery"
 
 module RbBioLab
   # The command-line front end.
@@ -25,10 +26,12 @@ module RbBioLab
     include Options
     include Editors
     include Cloning
+    include Delivery
 
     # Commands the CLI understands.
     COMMANDS = %w[strategy guides editors pegrna modulate insert outcomes offtargets donor \
-                  plasmid digest optimise primers assemble cassette structure export safety \
+                  plasmid digest optimise primers assemble cassette structure export \
+                  payload aav lnp vector electroporation animal safety \
                   cache capabilities gui version help].freeze
 
     # :call-seq:

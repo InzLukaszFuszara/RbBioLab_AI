@@ -140,7 +140,7 @@ Skeleton that every later version builds on, plus a usable guide designer.
 * **[G]** Plasmid editor panel in the Construct tab of the ribbon; **[V]** the
   plasmid map drawn as tracks
 
-## v0.5.1 — Plasmid editor, second pass *(current)*
+## v0.5.1 — Plasmid editor, second pass
 
 * **[V]** Circular plasmid map: the rasteriser draws arcs, so a construct is
   read as the ring it is, clockwise from twelve o'clock
@@ -157,13 +157,38 @@ Skeleton that every later version builds on, plus a usable guide designer.
   its parts need
 * `rbbiolab cassette` and `rbbiolab structure`
 
-## v0.6.0 — Delivery planning
+## v0.6.0 — Delivery planning *(current)*
 
-* Payload formats: RNP, mRNA + sgRNA with chemical modifications (2′-O-Me, phosphorothioate), plasmid
-* LNP composer: lipid composition, N/P ratio, hepatic tropism, repeat dosing
-* AAV planner: serotype tropism, ~4.7 kb packaging limit, split-intein strategies, pre-existing immunity
-* Lenti/retrovirus: integration and genotoxicity risk, insertion-site profile
-* Ex vivo electroporation and transfection calculators; biodistribution model
+* **[R]** Payload formats: RNP, mRNA + sgRNA, plasmid, each with how long the
+  editor lasts and what that costs; guide chemistry (2′-O-methyl,
+  phosphorothioate) attached to the formats that need it
+* **[R]** LNP composer: the four-lipid composition, N/P ratio, particle size and
+  route per target tissue, with the hepatic default stated as what it is and a
+  warning that a non-hepatic target needs a fifth charged lipid
+* **[R]** AAV planner: serotype tropism, the 4.7 kb packaging limit minus the
+  ITRs, split-intein strategy over the limit, a refusal above what two capsids
+  carry, and pre-existing immunity per serotype
+* **[R]** Integrating vectors: risk tier raised in a self-renewing cell, the
+  monitoring the clinical history made standard, and a pointer to a
+  non-integrating route at the top tier
+* **[R]** Ex-vivo electroporation calculator: protein and guide per million
+  cells from published protocols, with the programme and cuvette each figure
+  was measured with
+* **[R]** Animal vector doses in vg/kg for mouse, rat, macaque and pig, from
+  published studies, with the primate toxicity ceiling marked. **No dose for a
+  person**: `Dose.systemic` and a human species both refuse, and the refusal
+  says why the conversion is not RbBioLab AI's to make
+* **[G]** Delivery tab of the ribbon with a planner panel; **[V]** the
+  `delivery-planner` visual scenario
+* `rbbiolab payload`, `aav`, `lnp`, `vector`, `electroporation`, `animal`
+
+### Deferred from v0.6.0
+
+* **Biodistribution lookup** — a table of published animal biodistribution
+  studies (which organs took what share of a vector, by species and timepoint).
+  Written and approved, but the automated permission check in the build
+  environment refuses the file; it is not skipped on its merits and returns
+  when that check allows it.
 
 ## v0.7.0 — Validation and experimental data analysis
 

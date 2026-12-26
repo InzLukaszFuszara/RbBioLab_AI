@@ -9,6 +9,61 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-26
+
+Delivery planning: what the editor is made of, what carries it, and what each
+choice costs. Every figure carries the study it came from, and nothing here
+produces a dose for a person.
+
+### Added
+
+* **Payload formats** (`Delivery::Payload`) — ribonucleoprotein, mRNA + sgRNA and
+  plasmid, each with how fast it acts, how long it lasts and what it risks. The
+  guide chemistry that made synthetic guides work in primary cells (2′-O-methyl
+  and phosphorothioate at both ends, Hendel et al. 2015) is attached to the
+  formats that use a synthetic guide and left off the ones that transcribe their
+  own.
+* **AAV planner** (`Delivery::Aav`) — seven serotypes with their tissues, route
+  and seroprevalence; the packaging limit worked out as 4,700 bases less the two
+  ITRs; a split-intein strategy when the cargo is over it, with the intein
+  overhead counted; and a plain refusal when no strategy carries the cargo
+  rather than a plan that cannot work.
+* **LNP composer** (`Delivery::Lnp`) — the standard four-lipid composition
+  (50 / 10 / 38.5 / 1.5), N/P ratio, particle size and route per target, with
+  the composition kept at a hundred per cent when the PEG fraction changes. A
+  non-hepatic target is told it needs a fifth charged lipid, because the
+  four-lipid particle goes to the liver whatever the plan says.
+* **Integrating vectors** (`Delivery::Integrating`) — lentivirus,
+  gammaretrovirus, transposon and integrase, with where each inserts, what the
+  clinical history showed, and the monitoring that history made standard. The
+  risk tier rises in a cell that renews itself, and at the top tier the
+  assessment points at a vector that does not integrate.
+* **Ex-vivo electroporation calculator** (`Delivery::Dose`) — protein and guide
+  per million cells for five cell types, from published protocols, with the
+  programme, cuvette volume and expected viability each figure was measured
+  with. The safety gate runs before any figure is returned.
+* **Animal vector doses** (`Delivery::Animal`) — the systemic vg/kg ranges
+  published studies used in mouse, rat, macaque and pig, scaled to one animal's
+  weight, with the primate toxicity ceiling marked where studies reported liver
+  injury, thrombocytopenia and complement activation.
+* **Delivery tab** of the ribbon, a planner panel (`Gui::DeliveryPanel`) showing
+  the payload, the vector and every warning, and the `delivery-planner` visual
+  scenario that drives it.
+* `rbbiolab payload`, `aav`, `lnp`, `vector`, `electroporation` and `animal`.
+
+### Safety
+
+* **No dose for a person.** `Delivery::Dose.systemic` always refuses, and
+  `Delivery::Animal.vector_dose` refuses a human by any of the names a person
+  goes by. An animal dose per kilogram does not convert into a human one, and
+  the refusal says that is what a toxicology package and a physician are for.
+
+### Deferred
+
+* The biodistribution lookup planned for this version is not in it: the build
+  environment's automated permission check refuses the file. ROADMAP.md records
+  why, so it is not mistaken for a design decision.
+
 ## [0.5.1] - 2026-12-26
 
 The plasmid editor's second pass: the map people actually draw, the checks a

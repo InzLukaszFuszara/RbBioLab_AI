@@ -17,7 +17,7 @@ module Visual
     GUI = %w[
       app-startup ribbon-tabs project-dashboard sequence-view-scroll
       guide-table-sorting offtarget-mismatch-view germline-block-dialog
-      wizard-strategy plasmid-editor
+      wizard-strategy plasmid-editor delivery-planner
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -307,6 +307,42 @@ module Visual
         harness.finding(:WARNING, "nothing was annotated, so the feature table is a single line")
       end
       harness.finding(:ERROR, "the digest lost bases") unless fragments.sum(&:length) == construct.length
+      harness.finish
+    end
+
+    # The delivery planner shows a payload, its vector and every warning.
+    def delivery_planner
+      harness = GuiHarness.new("delivery-planner", sequence: target, guides: ranked)
+      payload = RbBioLab::Delivery::Payload.build(:rnp)
+      vector = RbBioLab::Delivery::Aav.plan(4_800, tissue: :liver)
+
+      harness.click("select the ribbon's Delivery tab",
+                    expected: "the Delivery tab shows the Payload, Vector and Bench groups",
+                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:delivery)
+      end
+      harness.click("open the delivery planner from the ribbon's Delivery tab",
+                    expected: "a panel headed #{payload.format.label.inspect} with the " \
+                              "serotype, the split strategy and " \
+                              "#{(payload.warnings + vector.warnings).length} warning row(s)",
+                    widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:delivery]) do
+        harness.window.show_delivery(payload, vector: vector)
+      end
+      harness.expect_text(payload.format.label, where: "the panel heading")
+      harness.expect_text(vector.serotype.name.to_s, where: "the vector heading")
+      harness.expect_text("WARNING", where: "the warning rows")
+
+      harness.finding(:INFO, "payload #{payload.format.label} persists for " \
+                             "#{payload.persistence}, #{payload.guide_modifications.length} " \
+                             "guide modification(s)")
+      harness.finding(:INFO, "#{vector.serotype.name} carries #{vector.cargo_length} bp as " \
+                             "#{vector.strategy} in #{vector.vector_count} vector(s)")
+      if vector.strategy == :split_intein
+        harness.finding(:WARNING, "the cargo needs two capsids, so the panel must show " \
+                                  "the split strategy and not just the serotype")
+      end
+      harness.finding(:ERROR, "a plan with warnings showed none") if
+        (payload.warnings + vector.warnings).any? && harness.window.texts.grep(/WARNING/).empty?
       harness.finish
     end
 

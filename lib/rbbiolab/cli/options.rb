@@ -24,6 +24,7 @@ module RbBioLab
           editor_options(parser, options)
           data_options(parser, options)
           cloning_options(parser, options)
+          delivery_options(parser, options)
           parser.on("--json", "emit JSON") { options[:json] = true }
         end.parse(argv)
         options
@@ -140,6 +141,19 @@ module RbBioLab
           options[:linker] = v
         end
         parser.on("--excisable", "flank the cassette with loxP") { options[:excisable] = true }
+      end
+
+      # Payloads, vectors and ex-vivo reactions.
+      def delivery_options(parser, options)
+        parser.on("--payload NAME", "rnp, mrna or plasmid") { |v| options[:payload] = v }
+        parser.on("--tissue NAME", "tissue the vector must reach") { |v| options[:tissue] = v }
+        parser.on("--serotype NAME", "AAV serotype, e.g. AAV9") { |v| options[:serotype] = v }
+        parser.on("--vector NAME", "integrating vector to assess") { |v| options[:vector] = v }
+        parser.on("--copies N", Integer, "vector copies per cell") { |v| options[:copies] = v }
+        parser.on("--cells N", Integer, "cells in one reaction") { |v| options[:cells] = v }
+        parser.on("--species NAME", "animal species for a vector dose") { |v| options[:species] = v }
+        parser.on("--weight KG", Float, "one animal's weight") { |v| options[:weight] = v }
+        parser.on("--level NAME", "low, mid or high in the published range") { |v| options[:level] = v }
       end
 
       # Patient data, assemblies and the cache.
