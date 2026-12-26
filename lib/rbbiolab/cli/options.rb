@@ -21,6 +21,7 @@ module RbBioLab
           sequence_options(parser, options)
           design_options(parser, options)
           target_options(parser, options)
+          editor_options(parser, options)
           data_options(parser, options)
           parser.on("--json", "emit JSON") { options[:json] = true }
         end.parse(argv)
@@ -69,6 +70,28 @@ module RbBioLab
         parser.on("--not-cell-autonomous", "the gene product acts outside the edited cell") do
           options[:cell_autonomous] = false
         end
+      end
+
+      # Editors: what to write, where, and with which system.
+      def editor_options(parser, options)
+        parser.on("--position N", Integer, "0-based position of the edit") { |v| options[:position] = v }
+        parser.on("--from BASE", "base now at that position") { |v| options[:from] = v }
+        parser.on("--to BASES", "base or bases to write") { |v| options[:to] = v }
+        parser.on("--delete N", Integer, "delete N bases at --position") { |v| options[:delete] = v }
+        parser.on("--editor NAME", "base editor to use, default every one that fits") do |v|
+          options[:editor] = v
+        end
+        parser.on("--cut-site N", Integer, "cut site for a repair-outcome prediction") do |v|
+          options[:cut_site] = v
+        end
+        parser.on("--tss N", Integer, "transcription start site, 0-based") { |v| options[:tss] = v }
+        parser.on("--effector NAME", "dCas9 effector, e.g. KRAB or VPR") { |v| options[:effector] = v }
+        parser.on("--orientation NAME", "strand the gene is transcribed from") do |v|
+          options[:orientation] = v
+        end
+        parser.on("--cargo N", Integer, "cargo length in base pairs") { |v| options[:cargo] = v }
+        parser.on("--system NAME", "integrase system, default Bxb1") { |v| options[:system] = v }
+        parser.on("--model NAME", "on-target scoring model") { |v| options[:model] = v }
       end
 
       # Patient data, assemblies and the cache.

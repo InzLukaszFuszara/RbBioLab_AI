@@ -226,7 +226,8 @@ RSpec.describe RbBioLab::Gui::Wizard do
 
   it "declares its steps in the order the decisions are made" do
     expect(described_class.step_ids.first(3)).to eq(%i[target mechanism strategy])
-    expect(described_class.available.map { |step| step[:id] }).to eq(%i[target mechanism strategy])
+    expect(described_class.available.map { |step| step[:id] })
+      .to eq(%i[target mechanism strategy editor])
   end
 
   it "rejects a step it does not declare" do

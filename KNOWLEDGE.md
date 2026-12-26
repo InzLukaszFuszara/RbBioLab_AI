@@ -196,14 +196,14 @@ before it is implemented; the roadmap version in brackets says when it lands.
 * `GuideFinder#candidates(sequence, nuclease:)` **[v0.1]** — scans both strands for
   PAM matches, extracts spacers, returns `Guide` values with 0-based half-open
   coordinates, strand, PAM, cut site and GC content.
-* `Scoring.on_target(guide)` **[v0.1]** — heuristic composite from GC window,
-  homopolymer runs, poly-T terminator, position-specific nucleotide preferences;
-  replaced by Rule Set 2/3 and DeepSpCas9 in **[v0.4]**.
+* `Scoring.on_target(guide, model:)` **[v0.1, plug-in in v0.4]** — heuristic composite
+  from GC window, homopolymer runs, poly-T terminator and the U6 start preference,
+  or any model registered in `Scoring::Models`.
 * `Scoring.cfd(guide, offtarget)` **[v0.1]** — CFD-style mismatch penalty,
   position- and substitution-weighted, with a PAM factor.
 * `OffTarget.scan(guide, reference, max_mismatches:)` **[v0.1]** — mismatch-tolerant
   search over a reference slice; native kernel when available, identical pure-Ruby
-  fallback otherwise; genome-wide and GPU-accelerated in **[v0.4]**.
+  fallback otherwise; genome-wide and GPU-accelerated in **[v0.4.1]**.
 * `GuideFinder#apply_variants(guides, variants)` / `Design::VariantOverlay` **[v0.2]**
   — overlays the patient's own variants. A variant in the **PAM** or in the **seed
   region**, and any variant that changes the **length** of the site, invalidates the
@@ -211,17 +211,38 @@ before it is implemented; the roadmap version in brackets says when it lands.
   **reported as invalidated, never silently dropped**, and a heterozygous hit is
   flagged as an allele-specific opportunity. `Guide#pam_range` and `Guide#seed_range`
   give the coordinates the overlay compares against.
-* `BaseEditor.window(editor, guide)` **[v0.4]** — ABE/CBE editing window, bystander
-  edits in that window, predicted off-target deamination.
-* `PrimeEditor.design(target, edit)` **[v0.4]** — pegRNA: primer binding site,
-  reverse-transcriptase template, epegRNA 3′ stabilising motif, and the PE3/PE5
-  nicking guide.
-* `Epigenome.place(tss, effector)` **[v0.4]** — dCas9-VPR / KRAB placement relative
-  to the transcription start site for CRISPRa / CRISPRi.
-* `LargeInsert.plan(site, cargo)` **[v0.4]** — PASTE, Bxb1 attachment sites, prime
-  editing plus recombinase.
-* `Repair.predict(guide)` **[v0.4]** — inDelphi / FORECasT-style indel spectrum and
-  the frameshift probability that decides whether a knockout actually knocks out.
+* `Design::BaseEditor.plan(sequence, position:, from:, to:)` **[v0.4]** — every base
+  editor whose **editing window**, counted from the PAM-distal end of the protospacer,
+  reaches the target base, with the **bystander** bases it would also change. The
+  planner works out the strand for itself: a T→C on the plus strand is an adenine
+  editor reading the minus strand. A change no editor can make returns **nothing**,
+  which is the answer, and the command line sends the user to prime editing.
+* `Design::PrimeEditor.design(sequence, edit:)` **[v0.4]** — pegRNAs for a
+  substitution, an insertion or a deletion: PBS tuned by the GC content before the
+  nick, RT template covering the edit plus homology, the epegRNA 3' motif, and the
+  **PE3** nicking guides 40–90 nt away. A nicking guide whose protospacer covers the
+  edit is reported as **PE3b** and offered first, because it only matches once the
+  edit has been written. The arithmetic is done once, in `PrimeEditor::Frame`, on the
+  strand the pegRNA primes from.
+* `Design::Modulator.plan(sequence, tss:, effector:)` **[v0.4]** — CRISPRa, CRISPRi
+  and epigenome editing: VPR, SAM, KRAB, KRAB-MeCP2, p300, DNMT3A, TET1, each with
+  the window and the optimum it works in, measured along the gene's own direction of
+  transcription. `tiling_panel` spreads the guides out, because these experiments are
+  run as a tiling series and six guides on one spot test one hypothesis.
+* `Design::Integrase.plan(sequence, position:, cargo_length:)` **[v0.4]** — the
+  PASTE-style two-step protocol: a prime editor writes the attB landing site, then
+  Bxb1 or PhiC31 recombines the cargo into it. `pseudo_sites` scans for near-matches
+  to attP, because that is where an unwanted cassette ends up.
+* `Design::RepairOutcome.predict(sequence, cut_site:)` **[v0.4]** — the repair
+  spectrum from the **microhomology score of Bae et al. (2014)** plus the one-base
+  blunt insertion, with the **frameshift probability** that decides whether a knockout
+  knocks out. Nested repeats describing the same product are counted once, by
+  left-normalising the junction as an indel is normalised for a VCF.
+* `Scoring::Models` **[v0.4]** — the scoring plug-in registry. A model is anything
+  answering `call(guide)` with a number between 0 and 1, registered with the version
+  string that goes into every report. This is how a licensed or locally trained model
+  (Rule Set 2/3, DeepSpCas9) is used **without this project shipping its weights**;
+  the published CFD matrix is passed to `Scoring.cfd` the same way.
 
 ### Domain 4 — Donors and repair templates
 

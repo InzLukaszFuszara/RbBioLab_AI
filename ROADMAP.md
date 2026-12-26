@@ -59,7 +59,7 @@ Skeleton that every later version builds on, plus a usable guide designer.
 * ClinVar / gnomAD / OMIM / HPO / MONDO lookup layer; GTEx, HPA and DepMap annotation
 * 2-bit style local genome store **[N]**; **[V]** GPU-drawn coverage tracks
 
-## v0.3.0 — Target selection and strategy *(current)*
+## v0.3.0 — Target selection and strategy *(released)*
 
 * **[R]** Disease-mechanism classifier (`Design::Mechanism`): loss of function, gain of
   function, dominant negative, and an honest `uncertain` with the assay to run next;
@@ -86,15 +86,33 @@ Skeleton that every later version builds on, plus a usable guide designer.
   replacing the CPU rasteriser where a device was selected, with the rasteriser kept as
   the fallback and as the reference the visual baselines are compared against
 
-## v0.4.0 — Full nuclease and editor design
+## v0.4.0 — Full nuclease and editor design *(current)*
 
-* Base editors (ABE, CBE): editing window, bystander editing, off-target deamination
-* Prime editing: pegRNA (PBS, RT template, epegRNA 3′ motifs), PE3/PE5 nicking guides
-* CRISPRa / CRISPRi and epigenome editing: dCas9-VPR, KRAB, TSS-relative placement
-* Large insertions: PASTE, Bxb1, prime editing + recombinase
-* High-fidelity variants (eSpCas9 1.1, HiFi, Hypa), nickase pairs
-* Scoring plug-ins: Rule Set 2/3, DeepSpCas9, CFD, Cas-OFFinder/CRISPRitz-style search, repair-outcome prediction (inDelphi, FORECasT) with frameshift probability
-* **[N]** GPU/multi-core genome-wide off-target scan
+* **[R]** Base editors (`Design::BaseEditor`): ABE7.10, ABE8e, BE4max,
+  evoAPOBEC1-BE4max, YE1-BE4, CGBE1, ABE8e-NG, SaBE4 — editing window, bystander
+  editing, strand resolution, ranking by window position and purity
+* **[R]** Prime editing (`Design::PrimeEditor`): pegRNA with a GC-tuned PBS, an RT
+  template covering the edit plus homology, epegRNA 3' motifs (tevopreQ1, mpknot),
+  and PE3 / PE3b nicking guides; substitutions, insertions and deletions
+* **[R]** CRISPRa / CRISPRi and epigenome editing (`Design::Modulator`): VPR, SAM,
+  KRAB, KRAB-MeCP2, p300, DNMT3A, TET1, placed by distance from the TSS, with
+  tiling panels
+* **[R]** Large insertions (`Design::Integrase`): Bxb1, Bxb1-GA and PhiC31; the
+  PASTE-style two-step protocol and a pseudo-site scan
+* **[R]** Repair-outcome prediction (`Design::RepairOutcome`): microhomology
+  spectrum after Bae et al. 2014, blunt single-base insertion, and the frameshift
+  probability
+* **[R]** Scoring plug-in registry (`Scoring::Models`) and support for a supplied
+  CFD matrix, so a licensed model can be used without this project shipping it
+* **[G]** Ribbon: the Editors group is live and the wizard reaches its Editor step
+* `rbbiolab editors`, `pegrna`, `modulate`, `insert` and `outcomes`
+
+## v0.4.1 — Genome-wide off-target search
+
+* **[N]** Multi-core genome-wide off-target scan over the local genome store, with
+  the Cas-OFFinder-style bulge handling the current scan does not model
+* **[R]** Repair-outcome models beyond the microhomology heuristic, behind the same
+  plug-in API as the on-target models
 
 ## v0.5.0 — Donors and in-silico cloning
 

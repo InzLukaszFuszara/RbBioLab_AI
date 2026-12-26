@@ -6,6 +6,7 @@ require "json"
 require "optparse"
 require_relative "../rbbiolab"
 require_relative "cli/options"
+require_relative "cli/editors"
 
 module RbBioLab
   # The command-line front end.
@@ -21,9 +22,11 @@ module RbBioLab
   # emit JSON.
   class CLI
     include Options
+    include Editors
 
     # Commands the CLI understands.
-    COMMANDS = %w[strategy guides offtargets safety cache capabilities gui version help].freeze
+    COMMANDS = %w[strategy guides editors pegrna modulate insert outcomes offtargets safety \
+                  cache capabilities gui version help].freeze
 
     # :call-seq:
     #   CLI.run(argv, out: $stdout, err: $stderr) -> integer
@@ -234,6 +237,11 @@ module RbBioLab
         Commands:
           strategy      classify the disease mechanism and rank editing strategies
           guides        design and rank guide candidates for a target sequence
+          editors       base-editor designs for one substitution
+          pegrna        prime-editing designs for a substitution, insertion or deletion
+          modulate      CRISPRa, CRISPRi or epigenome guides against a TSS
+          insert        a large insertion through a serine integrase
+          outcomes      predicted repair products at a cut site
           offtargets    scan a reference for the off-targets of one protospacer
           safety        run the safety gate on a design
           cache         report what the local reference-data cache holds
@@ -248,6 +256,9 @@ module RbBioLab
           --gene SYMBOL --context NAME --delivery NAME --intent TEXT
           --consequence NAME --inheritance NAME --zygosity NAME --cell-type NAME
           --evidence LIST --last-exon --not-cell-autonomous
+          --position N --from BASE --to BASES --delete N --editor NAME
+          --cut-site N --tss N --effector NAME --orientation NAME
+          --cargo N --system NAME --model NAME
           --variants PATH --chromosome NAME --sample NAME --assembly NAME --offline
           --json
       TEXT
