@@ -5,6 +5,9 @@
 require "gtk4"
 require_relative "../../rbbiolab"
 require_relative "ribbon"
+require_relative "wizard"
+require_relative "wizard_panel"
+require_relative "panels"
 
 module RbBioLab
   module Gui
@@ -28,7 +31,11 @@ module RbBioLab
         sequence_view: "rbbiolab-sequence-view",
         guide_table: "rbbiolab-guide-table",
         offtarget_view: "rbbiolab-offtarget-view",
-        safety_refusal: "rbbiolab-germline-block"
+        safety_refusal: "rbbiolab-germline-block",
+        wizard: Wizard::WIDGET_ID,
+        wizard_prompt: "rbbiolab-wizard-prompt",
+        wizard_strategies: "rbbiolab-wizard-strategies",
+        wizard_rationale: "rbbiolab-wizard-rationale"
       }.freeze
 
       # Columns of the guide table, in order.
@@ -113,16 +120,8 @@ module RbBioLab
         @offtarget_box.observe_children.to_a.each { |child| @offtarget_box.remove(child) }
         @offtarget_box.append(heading("Off-targets of #{guide.spacer}"))
 
-        hits.first(12).each do |hit|
-          positions = hit.mismatch_positions(guide).join(", ")
-          label = Gtk::Label.new(remember("#{hit.position}  #{hit.strand}  " \
-                                          "#{hit.protospacer}|#{hit.pam}  #{hit.mismatches} mm " \
-                                          "at #{positions}  score #{format("%.3f", hit.score)}"))
-          label.xalign = 0
-          label.add_css_class("monospace")
-          @offtarget_box.append(label)
-        end
-        [hits.length, 12].min
+        Panels.offtarget_rows(self, guide, hits).each { |row| @offtarget_box.append(row) }
+        [hits.length, Panels::OFFTARGETS_SHOWN].min
       end
 
       # :call-seq:
@@ -132,27 +131,72 @@ module RbBioLab
       # refused and why. The panel is what the +germline-block-dialog+ visual
       # scenario photographs, and it cannot be dismissed into a design.
       def show_safety_refusal(verdict)
-        panel = Gtk::Box.new(:vertical, 8)
-        panel.name = WIDGET_IDS[:safety_refusal]
-        panel.margin_top = 24
-        panel.margin_start = 24
-        panel.margin_end = 24
-
-        title = Gtk::Label.new(remember("DESIGN REFUSED — germline editing is not supported"))
-        title.add_css_class("error")
-        title.add_css_class("title-1")
-        panel.append(title)
-        verdict.refusals.each do |reason|
-          label = Gtk::Label.new(remember("• #{reason}"))
-          label.xalign = 0
-          label.wrap = true
-          panel.append(label)
-        end
-        panel.append(Gtk::Label.new(remember("This refusal cannot be overridden.")))
-
+        panel = Panels.refusal(self, verdict)
         @work_area.visible = false
         @root.append(panel)
         @refusal_panel = panel
+      end
+
+      # :call-seq:
+      #   show_wizard(plan) -> Gtk::Box
+      #
+      # Replaces the work area with the design wizard for a
+      # Design::Strategy::Plan: the numbered steps, the ranked strategies and
+      # the rationale panel that says why the top one is recommended and what
+      # is still open. Steps belonging to a later version are shown disabled.
+      def show_wizard(plan)
+        @wizard_plan = plan
+        panel = Gtk::Box.new(:vertical, 8)
+        panel.name = WIDGET_IDS[:wizard]
+        %i[margin_top margin_start margin_end].each { |margin| panel.send("#{margin}=", 16) }
+
+        panel.append(heading("Design wizard — #{plan.gene}"))
+        panel.append(WizardPanel.steps_row(self))
+        @wizard_prompt = line(Wizard.step(:target)[:prompt])
+        @wizard_prompt.name = WIDGET_IDS[:wizard_prompt]
+        panel.append(@wizard_prompt)
+        panel.append(WizardPanel.strategies(self, plan))
+        panel.append(WizardPanel.rationale(self, plan))
+
+        @wizard_step = Wizard::STEPS.first[:id]
+        @work_area.visible = false
+        @root.append(panel)
+        @wizard_panel = panel
+      end
+
+      # :call-seq:
+      #   select_wizard_step(id) -> string
+      #
+      # Moves the wizard to a step, as clicking its button does, and returns the
+      # prompt now showing. Raises UnknownComponentError for an unknown step and
+      # for a step this version does not implement.
+      def select_wizard_step(id)
+        step = Wizard.step(id)
+        step[:available] or
+          raise UnknownComponentError, "wizard step #{id} is not implemented in this version"
+
+        @wizard_step = step[:id]
+        @wizard_prompt.text = remember(step[:prompt])
+        step[:prompt]
+      end
+
+      # The id of the wizard step showing, or +nil+ when the wizard is closed.
+      def current_wizard_step = @wizard_step
+
+      # A bold section heading. Public because WizardPanel and Panels build
+      # their sections with the same helpers, so one window looks like one window.
+      def heading(text)
+        label = Gtk::Label.new(remember(text))
+        label.xalign = 0
+        label.add_css_class("heading")
+        label
+      end
+
+      # A left-aligned line of text.
+      def line(text)
+        label = Gtk::Label.new(remember(text))
+        label.xalign = 0
+        label
       end
 
       private
@@ -329,21 +373,6 @@ module RbBioLab
         box.append(heading("Off-targets"))
         box.append(line("Select a candidate to scan its off-targets."))
         box
-      end
-
-      # A bold section heading.
-      def heading(text)
-        label = Gtk::Label.new(remember(text))
-        label.xalign = 0
-        label.add_css_class("heading")
-        label
-      end
-
-      # A left-aligned line of text.
-      def line(text)
-        label = Gtk::Label.new(remember(text))
-        label.xalign = 0
-        label
       end
     end
   end

@@ -5,12 +5,14 @@
 require "json"
 require "optparse"
 require_relative "../rbbiolab"
+require_relative "cli/options"
 
 module RbBioLab
   # The command-line front end.
   #
   #   rbbiolab guides --fasta examples/HBB_exon1.fa --nuclease SpCas9 --top 10
   #   rbbiolab offtargets --fasta locus.fa --spacer GTTGGCCAATCTACTCCCAG
+  #   rbbiolab strategy --gene HBB --consequence missense --inheritance recessive --cell-type hspc
   #   rbbiolab safety --gene HBB --context hspc --delivery rnp
   #   rbbiolab capabilities
   #
@@ -18,8 +20,10 @@ module RbBioLab
   # present in logs without polluting piped output. +--json+ makes any command
   # emit JSON.
   class CLI
+    include Options
+
     # Commands the CLI understands.
-    COMMANDS = %w[guides offtargets safety cache capabilities gui version help].freeze
+    COMMANDS = %w[strategy guides offtargets safety cache capabilities gui version help].freeze
 
     # :call-seq:
     #   CLI.run(argv, out: $stdout, err: $stderr) -> integer
@@ -63,36 +67,6 @@ module RbBioLab
 
     private
 
-    # Parses the options shared by every command.
-    def parse(argv)
-      options = { nuclease: "SpCas9", max_mismatches: 3, json: false }
-      OptionParser.new do |parser|
-        parser.banner = "Usage: rbbiolab <command> [options]"
-        parser.on("--fasta PATH", "FASTA file with the target sequence") { |v| options[:fasta] = v }
-        parser.on("--genbank PATH", "GenBank file with the target sequence") { |v| options[:genbank] = v }
-        parser.on("--nuclease NAME", "nuclease, default SpCas9") { |v| options[:nuclease] = v }
-        parser.on("--spacer BASES", "protospacer for an off-target scan") { |v| options[:spacer] = v }
-        parser.on("--reference PATH", "FASTA to scan for off-targets") { |v| options[:reference] = v }
-        parser.on("--max-mismatches N", Integer, "off-target mismatch budget") do |v|
-          options[:max_mismatches] = v
-        end
-        parser.on("--top N", Integer, "report only the N best candidates") { |v| options[:top] = v }
-        parser.on("--gene SYMBOL", "target gene symbol") { |v| options[:gene] = v }
-        parser.on("--context NAME", "target cell type or context") { |v| options[:context] = v }
-        parser.on("--delivery NAME", "delivery format") { |v| options[:delivery] = v }
-        parser.on("--intent TEXT", "what the design is for") { |v| options[:intent] = v }
-        parser.on("--variants PATH", "patient VCF to overlay on the candidates") do |v|
-          options[:variants] = v
-        end
-        parser.on("--chromosome NAME", "chromosome the target sits on") { |v| options[:chromosome] = v }
-        parser.on("--sample NAME", "sample in a multi-sample VCF") { |v| options[:sample] = v }
-        parser.on("--assembly NAME", "reference assembly, default GRCh38") { |v| options[:assembly] = v }
-        parser.on("--offline", "never go to the network") { options[:offline] = true }
-        parser.on("--json", "emit JSON") { options[:json] = true }
-      end.parse(argv)
-      options
-    end
-
     # Prints usage and returns +status+.
     def usage(status)
       @err.puts("Usage: rbbiolab {#{COMMANDS.join("|")}} [options]")
@@ -116,6 +90,38 @@ module RbBioLab
     # The first FASTA record of +path+, or an error when the file is empty.
     def first_record(path)
       IO::Fasta.read(path).first or raise FormatError, "no records in #{path}"
+    end
+
+    # +strategy+: classify the mechanism and rank the editing strategies.
+    def command_strategy(options)
+      raise Error, "give --consequence" if options[:consequence].nil?
+
+      plan = RbBioLab.plan_strategy(
+        gene: options[:gene] || "the target gene", consequence: options[:consequence],
+        cell_type: options[:cell_type] || options[:context] || raise(Error, "give --cell-type"),
+        inheritance: options[:inheritance] || :unknown, zygosity: options[:zygosity],
+        evidence: options[:evidence] || [], last_exon: options.fetch(:last_exon, false),
+        cell_autonomous: options.fetch(:cell_autonomous, true)
+      )
+      options[:json] ? @out.puts(JSON.pretty_generate(plan.to_h)) : print_plan(plan)
+    end
+
+    # The human-readable plan: mechanism, target, strategies, rationale.
+    def print_plan(plan)
+      @out.puts("gene:      #{plan.gene}")
+      @out.puts("mechanism: #{plan.mechanism.mechanism} (#{plan.mechanism.confidence} confidence)")
+      @out.puts("target:    #{plan.target.label} — #{plan.target.mode}, #{plan.target.cell_cycle}")
+      @out.puts("somatic:   #{plan.somatic[:sufficient] ? "sufficient" : "open question"}")
+      @out.puts
+      @out.printf("%-36s %-6s %-54s %s\n", "STRATEGY", "SCORE", "MODALITIES", "FROM")
+      plan.strategies.each do |candidate|
+        @out.printf("%-36s %-6d %-54s %s\n", candidate.label, candidate.score,
+                    candidate.modalities.map do |modality|
+                      Design::Strategy::MODALITY_LABELS.fetch(modality, modality.to_s)
+                    end.join(", "), candidate.available)
+      end
+      @out.puts
+      Gui::Wizard.rationale(plan).each { |sentence| @out.puts("  #{sentence}") }
     end
 
     # +guides+: design and rank candidates.
@@ -204,6 +210,7 @@ module RbBioLab
         @out.puts("rbbiolab #{caps[:version]}")
         @out.puts("native:  #{caps[:native][:native] ? caps[:native][:library] : "ruby fallback"}")
         @out.puts("render:  #{caps[:render][:backend]} — #{caps[:render][:name]}")
+        @out.puts("vulkan:  #{caps[:vulkan][:reason]}")
         @out.puts("gui:     #{caps[:gui] ? "gtk4 available" : "gtk4 not installed"}")
       end
     end
@@ -225,6 +232,7 @@ module RbBioLab
         Usage: rbbiolab <command> [options]
 
         Commands:
+          strategy      classify the disease mechanism and rank editing strategies
           guides        design and rank guide candidates for a target sequence
           offtargets    scan a reference for the off-targets of one protospacer
           safety        run the safety gate on a design
@@ -238,6 +246,8 @@ module RbBioLab
           --nuclease NAME (#{Design::Nuclease.names.join(", ")})
           --spacer BASES --max-mismatches N --top N
           --gene SYMBOL --context NAME --delivery NAME --intent TEXT
+          --consequence NAME --inheritance NAME --zygosity NAME --cell-type NAME
+          --evidence LIST --last-exon --not-cell-autonomous
           --variants PATH --chromosome NAME --sample NAME --assembly NAME --offline
           --json
       TEXT

@@ -43,8 +43,14 @@ and [VISUAL.md](VISUAL.md).
   shortcuts, the wizard and the tests. A command belonging to a later version is
   shown **disabled, not hidden**, so the shape of the workflow stays visible.
   A new feature adds its command to a ribbon group in the same commit.
-* **Rendering is Vulkan** (Rust, `ash`). The renderer is headless-capable so that
-  visual tests run without a display server.
+* **Rendering is Vulkan.** Devices are enumerated and selected through the
+  installed Vulkan loader from Ruby with `Fiddle` (`Render::Device`), so no Vulkan
+  binding gem and no build step are needed to find out what the machine has. The
+  renderer is headless-capable so that visual tests run without a display server,
+  and the deterministic CPU rasteriser stays as the fallback and as the reference
+  the visual baselines are compared against. **A report never says a GPU drew a
+  frame the CPU rasteriser drew**: `Render::Vulkan#device` states both the device
+  selected and what actually drew.
 
 ### 3. Testing rules
 
@@ -151,15 +157,34 @@ before it is implemented; the roadmap version in brackets says when it lands.
 
 ### Domain 2 — Target selection
 
-* `Mechanism.classify(gene, variant)` **[v0.3]** — loss-of-function,
-  gain-of-function or dominant negative, from variant consequence and inheritance.
-* `Strategy.plan(mechanism, context)` **[v0.3]** — ranked strategies: knockout,
-  point correction, knock-in, silencing, overexpression, exon skipping,
-  allele-specific editing, each with its preconditions and failure modes.
-* `TargetContext.new(tissue:, cell_type:, mode:)` **[v0.3]** — target tissue and
-  cell type, `:ex_vivo` (HSPC, T cell) or `:in_vivo`.
-* `Strategy.somatic_sufficient?` **[v0.3]** — whether somatic editing achieves the
-  therapeutic goal; a negative answer never unlocks germline work, it ends the design.
+* `Design::Mechanism.classify(gene:, consequence:, inheritance:, …)` **[v0.3]** —
+  loss of function, gain of function, dominant negative, or `:uncertain`, from the
+  variant consequence, the inheritance pattern, the zygosity, whether a truncating
+  variant escapes nonsense-mediated decay, and any functional evidence supplied,
+  which outranks the heuristics. Returns a `Finding` carrying the rationale and the
+  next steps. **It reports `:uncertain` rather than guessing**: a dominant missense
+  variant can act three ways and the variant alone does not say which.
+* `Design::Mechanism.phrase(consequence)` **[v0.3]** — the consequence with its
+  article, so a rationale reads as English.
+* `Design::Target.context(cell_type)` **[v0.3]** — the target context: tissue,
+  `:ex_vivo` or `:in_vivo`, cell cycle, HDR competence, the delivery formats that
+  reach these cells, and the share of the population that must carry the edit.
+  A germline cell type is refused here by the safety gate, not reported as unknown.
+* `Design::Target.somatic_sufficiency(context, cell_autonomous:)` **[v0.3]** —
+  whether somatic editing can achieve the therapeutic goal here. A negative answer
+  never unlocks germline work; it ends the design or sends it to another target.
+* `Design::Strategy.plan(gene:, consequence:, cell_type:, …)` **[v0.3]** — the whole
+  plan: mechanism, target, ranked strategies, somatic sufficiency and the safety
+  verdict. The gate runs **before** any strategy is produced.
+* `Design::Strategy::CATALOGUE` **[v0.3]** — the strategies as data: point
+  correction, exon skipping, gene addition, upregulation, regulatory edit,
+  allele-specific knockout, silencing, knockout, RNA targeting. Each declares the
+  mechanisms it treats, the chemistries that carry it out, what it requires, its
+  risks and the version that designs it.
+* `Design::Strategy.rank(finding, context, allele_difference)` **[v0.3]** — scores
+  each strategy against the mechanism and the cells, drops homology-directed repair
+  where the cells cannot perform it, and attaches a caution for every reason the
+  strategy may not work here. An uncertain mechanism is planned for both ways.
 
 ### Domain 3 — Nuclease and guide design
 
@@ -317,9 +342,20 @@ before it is implemented; the roadmap version in brackets says when it lands.
   harness checks a promise against.
 * `Render::GenomeTracks` **[v0.2]** — the genome browser scene: annotation lanes,
   candidate lanes coloured by patient status, and patient variants.
-* `Gui::PlasmidEditor` **[v0.5]**, `Gui::Wizard` **[v0.3]** — plasmid maps, guided workflow.
-* `Render::Vulkan` **[v0.1]** — instanced track renderer with headless PNG capture;
-  molecular viewer in **[v0.8]**.
+* `Gui::Wizard` **[v0.3]** — the wizard steps as data, in the order the decisions
+  have to be made: target, mechanism, strategy, then editor, guide and delivery,
+  which later versions implement and which are shown disabled. `Wizard.rationale`
+  builds the panel that says why the top strategy is recommended and what is still
+  open; `Wizard.strategy_rows` lays the candidates out as a table.
+* `Gui::MainWindow#show_wizard` / `#select_wizard_step` **[v0.3]** — the wizard panel
+  and its steps, which the `wizard-strategy` visual scenario drives.
+* `Gui::PlasmidEditor` **[v0.5]** — plasmid maps.
+* `Render::Vulkan` **[v0.1]** — track renderer with headless PNG capture; the
+  instanced GPU pipeline in **[v0.3.1]**, molecular viewer in **[v0.8]**.
+* `Render::Device` **[v0.3]** — Vulkan device enumeration and selection through the
+  installed loader with `Fiddle`: `available?`, `enumerate`, `select(prefer:)` and
+  `diagnosis`, which says in one sentence why the renderer is where it is.
+  Enumeration is read-only: it creates no logical device and no queue.
 
 ### Visual-test functions (see VISUAL.md)
 

@@ -18,7 +18,7 @@ safety / ethics / law gate that sits *inside* the workflow rather than beside it
 | Compute kernels (off-target scan, alignment, scoring) | **Rust** (`cdylib`, C ABI) | Genome-wide scans are the hot path; multi-core, no GC pauses |
 | Ruby ↔ Rust bridge | `Fiddle` (Ruby stdlib) | No compiler toolchain needed at install time for the pure-Ruby fallback |
 | GUI | **GTK4** (`gtk4` gem / ruby-gnome), ribbon instead of a menu bar | Native Linux and Windows desktop UI |
-| Rendering | **Vulkan** (`ash` from Rust) | Genome / off-target / structure views at interactive frame rates |
+| Rendering | **Vulkan**, devices selected through the loader with `Fiddle`; frames drawn by a deterministic CPU rasteriser until v0.3.1 | Genome / off-target / structure views at interactive frame rates, and identical frames on a machine with no GPU |
 
 Every native capability has a **pure-Ruby fallback**, so the application runs —
 more slowly — with no compiled extension and no GPU. `RbBioLab.capabilities`
@@ -39,6 +39,19 @@ The GTK4 bindings need the GTK 4 development packages (`libgtk-4-dev` and
 `libgirepository1.0-dev` on Debian and Ubuntu). On a machine without them, run
 `bundle config set --local without gui`: the core, the CLI and the unit tests
 work either way, and the GUI visual scenarios report themselves as skipped.
+
+Decide what kind of edit the variant needs, before designing a guide:
+
+```sh
+bin/rbbiolab strategy --gene HBB --consequence missense \
+  --inheritance recessive --cell-type hspc
+```
+
+It classifies the disease mechanism (loss of function, gain of function,
+dominant negative, or an honest *uncertain* with the assay to run), resolves the
+target cells, ranks the editing strategies that treat it, and says whether a
+somatic edit can be enough. The same plan drives the wizard in the ribbon's Home
+tab.
 
 Design guides against a FASTA target:
 

@@ -17,6 +17,7 @@ module Visual
     GUI = %w[
       app-startup ribbon-tabs project-dashboard sequence-view-scroll
       guide-table-sorting offtarget-mismatch-view germline-block-dialog
+      wizard-strategy
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -236,6 +237,49 @@ module Visual
       harness.finish
     end
 
+    # The wizard opens on the Home tab, shows the ranked strategies and explains
+    # the recommendation; steps 1 and 2 are walked and photographed.
+    def wizard_strategy
+      harness = GuiHarness.new("wizard-strategy", sequence: target, guides: ranked)
+      plan = RbBioLab.plan_strategy(gene: "HBB", consequence: :missense, inheritance: :recessive,
+                                    zygosity: :homozygous, cell_type: :hspc)
+
+      harness.click("open the wizard from the ribbon's Home tab",
+                    expected: "wizard panel replaces the work area with #{wizard_steps.length} " \
+                              "numbered steps, #{plan.strategies.length} ranked strategies and " \
+                              "a rationale panel naming the mechanism and the recommendation",
+                    widget: RbBioLab::Gui::Wizard::WIDGET_ID) do
+        harness.window.show_wizard(plan)
+      end
+      harness.expect_text("Design wizard — HBB", where: "the wizard heading")
+      harness.expect_text(plan.recommended.label, where: "the strategy table")
+
+      %i[target mechanism].each do |step|
+        definition = RbBioLab::Gui::Wizard.step(step)
+        harness.click("select wizard step #{definition[:number]} (#{definition[:label]})",
+                      expected: "the prompt reads #{definition[:prompt].inspect}",
+                      widget: "rbbiolab-wizard-step-#{step}") do
+          harness.window.select_wizard_step(step)
+        end
+        harness.expect_text(definition[:prompt], where: "the step prompt")
+      end
+
+      harness.finding(:INFO, "mechanism reported as #{plan.mechanism.mechanism} " \
+                             "(#{plan.mechanism.confidence} confidence)")
+      harness.finding(:INFO, "#{plan.strategies.length} strategies ranked, " \
+                             "#{plan.recommended.label} recommended at #{plan.recommended.score}")
+      harness.finding(:INFO, "rationale panel has #{RbBioLab::Gui::Wizard.rationale(plan).length} lines")
+      if plan.strategies.any? { |candidate| candidate.cautions.any? }
+        harness.finding(:WARNING, "#{plan.strategies.count { |c| c.cautions.any? }} strategy/strategies " \
+                                  "carry a caution in this target context")
+      end
+      harness.finding(:ERROR, "no strategy was offered") if plan.strategies.empty?
+      harness.finish
+    end
+
+    # Steps the wizard can run, used in the scenario's promised description.
+    def wizard_steps = RbBioLab::Gui::Wizard.available
+
     # --- render scenarios -----------------------------------------------
 
     # The guide track is drawn and the camera pans across the locus.
@@ -256,9 +300,10 @@ module Visual
                               png: renderer.frame_png(scene), widget: "render:guides")
       reporter.finding(:INFO, "#{scene.lane_count} lanes submitted in 1 track")
       reporter.finding(:INFO, "device: #{renderer.device[:backend]} — #{renderer.device[:name]}")
+      reporter.finding(:INFO, "Vulkan: #{RbBioLab::Render::Device.diagnosis[:reason]}")
       unless renderer.gpu?
-        reporter.finding(:WARNING, "Vulkan device not selected; frame drawn by the CPU fallback " \
-                                   "(device selection lands in v0.3)")
+        reporter.finding(:WARNING, "no Vulkan device was selected in this run; the frame was drawn " \
+                                   "by the deterministic CPU rasteriser")
       end
       reporter.finding(:ERROR, "frame is empty") if step[:sha256] == blank_digest(renderer, scene)
 

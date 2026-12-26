@@ -23,6 +23,10 @@ Style/FormatStringToken:
 
 Metrics/MethodLength:
   Max: 30
+  Exclude:
+    # A visual scenario is a script of unit operations and findings; splitting
+    # one into helpers hides the sequence the reviewer is meant to read.
+    - "spec/visual/**/*"
 
 # RbBioLab::Data::Cache#fetch is not Hash#fetch: its second argument is a cache
 # key and the block is the fetcher, so "simplifying" the block into a default
@@ -43,6 +47,10 @@ Metrics/ClassLength:
 
 Metrics/ModuleLength:
   Max: 250
+  Exclude:
+    # Visual::Scenarios is the catalogue of every scenario in VISUAL.md §7; it
+    # grows by one method per scenario and splitting it by file would hide that.
+    - "spec/visual/**/*"
 
 # Keyword arguments are how the domain value objects are built; counting them
 # as a long parameter list does not make those constructors clearer.

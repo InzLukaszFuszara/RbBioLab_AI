@@ -107,6 +107,7 @@ These are mandatory from v0.1 and must never regress:
 | `guide-table-sorting` | GUI | sorting reorders the rows and changes nothing else |
 | `offtarget-mismatch-view` | GUI | off-targets listed with their mismatch positions |
 | `germline-block-dialog` | GUI | a germline design is refused and the refusal is visible and final |
+| `wizard-strategy` | GUI | the wizard opens from the ribbon, ranks the strategies and explains the recommendation |
 | `vulkan-track-render` | render | the guide track draws and the camera pans |
 | `genome-track-render` | render | annotations, candidates and patient variants draw in one view |
 
