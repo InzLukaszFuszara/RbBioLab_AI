@@ -27,7 +27,7 @@ reports what is active.
 ## Quick start
 
 ```sh
-bundle install                      # add RBBIOLAB_WITH_GUI=1 for the GTK4 bindings
+bundle install                      # see below if GTK 4 is not installed
 bundle exec rake native             # optional: build the Rust kernels
 bundle exec rake test               # unit tests (Ruby and Rust) + linters
 bundle exec rake cucumber           # behavioural tests
@@ -35,8 +35,10 @@ bundle exec rake visual             # visual scenarios (see VISUAL.md)
 bin/rbbiolab help
 ```
 
-The GTK4 bindings need the GTK 4 development packages, so they are installed
-only when `RBBIOLAB_WITH_GUI=1` is set; everything else works without them.
+The GTK4 bindings need the GTK 4 development packages (`libgtk-4-dev` and
+`libgirepository1.0-dev` on Debian and Ubuntu). On a machine without them, run
+`bundle config set --local without gui`: the core, the CLI and the unit tests
+work either way, and the GUI visual scenarios report themselves as skipped.
 
 Design guides against a FASTA target:
 
