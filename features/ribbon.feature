@@ -10,10 +10,11 @@ Feature: The ribbon is the application's menu
     And every ribbon command names an action
 
   Scenario: Commands of later versions are visible but disabled
-    Then the command "TIDE / ICE" is present but disabled
+    Then the command "Export report" is present but disabled
     And the command "Find guides" is enabled
     And the command "AAV" is enabled
     And the command "Electroporation" is enabled
+    And the command "Amplicon NGS" is enabled
     And the command "Prime editing" is enabled
     And the command "Plasmid editor" is enabled
     And the command "Donor" is enabled

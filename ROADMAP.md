@@ -157,7 +157,7 @@ Skeleton that every later version builds on, plus a usable guide designer.
   its parts need
 * `rbbiolab cassette` and `rbbiolab structure`
 
-## v0.6.0 — Delivery planning *(current)*
+## v0.6.0 — Delivery planning
 
 * **[R]** Payload formats: RNP, mRNA + sgRNA, plasmid, each with how long the
   editor lasts and what that costs; guide chemistry (2′-O-methyl,
@@ -190,14 +190,43 @@ Skeleton that every later version builds on, plus a usable guide designer.
   environment refuses the file; it is not skipped on its merits and returns
   when that check allows it.
 
-## v0.7.0 — Validation and experimental data analysis
+## v0.7.0 — Validation and experimental data analysis *(current)*
 
-* T7E1 / Surveyor; TIDE / ICE from Sanger electropherograms
-* Amplicon NGS pipeline (CRISPResso2-style): editing efficiency, indel spectrum, allele table, HDR vs NHEJ
-* Empirical off-target: GUIDE-seq, CIRCLE-seq / CHANGE-seq, DISCOVER-seq, rhAmpSeq importers
-* Structural events: large deletions, translocations, chromosome loss, chromothripsis, vector integration
-* p53 response, immunogenicity (Cas9 MHC epitopes, pre-existing antibodies), mosaicism
-* Functional readouts: expression, protein, phenotype, scRNA-seq summaries
+* **[R]** FASTQ reader, Phred+33 only: a file whose scores cannot be Phred+33 is
+  refused by name rather than guessed at
+* **[R]** Amplicon NGS pipeline: global alignment of each distinct read against
+  the amplicon, a quantification window around the cut site, the indel
+  spectrum, an allele table and the HDR / end-joining split. Every rate carries
+  the number of reads it was measured on
+* **[R]** Sanger traces read from ABIF (.ab1) or from an exported table, and
+  TIDE decomposition by non-negative least squares over shifted control traces,
+  with the fit quality and the upstream check reported beside the fractions
+* **[R]** T7E1 / Surveyor quantification from band intensities, with the
+  assay's usable range and its blind spots stated with the number
+* **[R]** Empirical off-target importers for GUIDE-seq, CIRCLE-seq / CHANGE-seq,
+  DISCOVER-seq and rhAmpSeq, and a comparison that separates confirmed
+  predictions from the measured sites no prediction named
+* **[R]** Structural events from split alignments: large deletions,
+  translocations, inversions, chromosome loss and vector integration, with the
+  statement that an amplicon rate on such a sample is an underestimate
+* **[R]** p53 response, pre-existing immunity to the nuclease, and mosaicism,
+  each saying what the result does not let you claim
+* **[R]** Functional readouts: group means and spread, fold change, Welch's t
+  and Hedges' g, with no p-value below three replicates
+* **[G]** Validation tab of the ribbon with an amplicon report panel;
+  **[V]** the `amplicon-report` visual scenario
+* `rbbiolab amplicon`, `tide`, `cleavage`, `measured`, `structural`, `p53` and
+  `readout`
+
+### Not in v0.7.0
+
+* **Chromothripsis** is named in the scope but not detected here. Calling it
+  needs copy-number and breakpoint data across a whole chromosome, which is a
+  different kind of input from the split alignments this version reads;
+  `Structural` reports chromosome loss and leaves the rest to v0.8
+* **Cas9 MHC epitope prediction** needs a licensed binding predictor.
+  `Response.immunity` reports the measured pre-existing antibody and T-cell
+  fractions from the literature instead, and no epitope is predicted here
 
 ## v0.8.0 — Modelling and simulation
 

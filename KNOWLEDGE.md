@@ -390,17 +390,64 @@ before it is implemented; the roadmap version in brackets says when it lands.
 
 ### Domain 7 — Validation and data analysis
 
-* `Assay::T7E1`, `Assay::TIDE` **[v0.7]** — mismatch-cleavage quantification and
-  TIDE/ICE deconvolution from Sanger electropherograms.
-* `Pipeline::AmpliconNGS` **[v0.7]** — CRISPResso2-style: editing efficiency, indel
-  spectrum, allele table, HDR versus NHEJ.
-* `OffTarget::Empirical.import(kind, path)` **[v0.7]** — GUIDE-seq, CIRCLE-seq /
-  CHANGE-seq, DISCOVER-seq, rhAmpSeq.
-* `Structural.detect(alignments)` **[v0.7]** — large deletions, translocations,
-  chromosome loss, chromothripsis, vector integration.
-* `Response.p53`, `Immunogenicity.epitopes` **[v0.7]** — p53 activation and Cas9 MHC
-  epitope / pre-existing antibody assessment; `Mosaicism.estimate`.
-* `Functional.summarise` **[v0.7]** — expression, protein, phenotype, scRNA-seq.
+* `IO::Fastq.read(path)` **[v0.7]** — reads of an amplicon, Phred+33 only. A file
+  whose scores cannot be Phred+33 is refused by name: guessing the encoding from
+  the score range is how a run is analysed against the wrong quality scale.
+* `Assay::Alignment.global(reference, query)` **[v0.7]** — Needleman–Wunsch with a
+  linear gap penalty, which keeps one long deletion whole rather than splitting
+  it into several short ones. It is not a genome read aligner; `Assay::Amplicon`
+  collapses identical reads first, so a large run is a few thousand alignments.
+* `Assay::Amplicon.analyse(reads, amplicon:, cut_site:)` **[v0.7]** — the editing
+  rate, the indel spectrum, the allele table and the HDR / end-joining split. A
+  change counts as editing only inside the quantification window around the cut
+  site, which is what keeps a sequencing error at the far end of the amplicon or
+  a natural variant from being read as editing. **Every rate carries the number
+  of analysed reads**, and a run too small to support one says it is a pilot.
+* `Assay::Sanger.read(path)` **[v0.7]** — an ABIF (.ab1) trace, or a
+  `scan,G,A,T,C` table for an instrument export or a fixture. The reader takes
+  the entries it needs and names the one a file does not carry, rather than
+  claiming to understand a format it only partly parses.
+* `Assay::Tide.decompose(control:, sample:, cut_base:)` **[v0.7]** — indel
+  fractions as the non-negative weights that best explain the sample trace from
+  the control shifted by each indel size (Brinkman et al. 2014). Two checks
+  travel with the numbers: the region **upstream** of the cut must be explained
+  by the control alone, or the traces are misaligned and no downstream fraction
+  means anything; and the fit quality is reported with the fractions, because a
+  decomposition that explains a third of the signal is not a measurement.
+* `Assay::MismatchCleavage.quantify(parent:, cleaved:)` **[v0.7]** — T7E1 or
+  Surveyor from band intensities, through the binomial reannealing model
+  (1 − √(1 − cleaved)). It is a yes-or-no bench check: it cannot see an indel
+  shared by every allele, saturates above about 40 %, and does not tell an
+  insertion from a deletion. Anything quantitative goes to `Assay::Amplicon` or
+  `Assay::Tide`.
+* `Assay::EmpiricalOffTarget.import(assay, path)` **[v0.7]** — GUIDE-seq,
+  CIRCLE-seq / CHANGE-seq, DISCOVER-seq and rhAmpSeq. A predicted site and a
+  measured one are different kinds of claim and are kept apart; `.compare` says
+  which predictions the assay confirmed, which it did not support, and **which
+  measured sites no prediction named** — the last being the ones that matter,
+  since design cannot see them.
+* `Assay::Structural.detect(alignments, cut_sites:)` **[v0.7]** — large deletions,
+  translocations, inversions, chromosome loss and vector integration from split
+  alignments. These are the events the usual readout hides: an amplicon of 250
+  bases cannot show a deletion of 5 kb, so **an amplicon rate measured on such a
+  sample is an underestimate**, and the report says so. Chromothripsis needs
+  copy-number data across a chromosome and is not called here.
+* `Assay::Response.p53(expression)` **[v0.7]** — whether the pathway answered the
+  cut. An intact pathway responds, so **no response in a pool that edited well is
+  the finding**: the cells that edit best can be the cells whose p53 is already
+  broken, and the report says to sequence TP53 before expanding the pool.
+* `Assay::Response.immunity(nuclease)` **[v0.7]** — the measured fractions of
+  adults with antibodies and with reactive T cells to each nuclease, and whether
+  the route makes it matter. No MHC epitope is predicted: that needs a licensed
+  binding predictor, and RbBioLab AI reports the measured fractions instead.
+* `Assay::Response.mosaicism(alleles)` **[v0.7]** — how mixed a pool or founder
+  is. Below 90 % of one genotype, a phenotype belongs to the mixture and not to
+  the edit, and the report says that rather than attributing it.
+* `Assay::Functional.summarise(edited:, control:)` **[v0.7]** — group means and
+  spread, fold change, Welch's t (the groups rarely share a variance) and
+  Hedges' g with the small-sample correction. Below three replicates no p-value
+  is reported and the effect size is what the summary points at. Editing
+  efficiency is not a result: a pool can be 90 % edited and change nothing.
 
 ### Domain 8 — Modelling and simulation
 

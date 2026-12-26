@@ -9,6 +9,67 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-26
+
+Reading the bench result back into the project. Every rate here is a
+measurement with its denominator attached, and every assay says what it could
+not have seen.
+
+### Added
+
+* **FASTQ reader** (`IO::Fastq`) — Phred+33 only. A file whose scores cannot be
+  Phred+33 is refused by name, because guessing the encoding from the score
+  range is how a run ends up analysed against the wrong quality scale.
+* **Amplicon pipeline** (`Assay::Amplicon`) — the CRISPResso2 method: distinct
+  reads aligned against the amplicon, a change counted as editing only inside a
+  quantification window around the cut site, an indel spectrum, an allele table
+  and the HDR / end-joining split. Identical reads are collapsed before
+  alignment, so a run of a hundred thousand reads is a few thousand alignments.
+  A run too small to carry a rate is reported as the pilot it is.
+* **Global aligner** (`Assay::Alignment`) — Needleman–Wunsch with a linear gap
+  penalty, which keeps one long deletion whole instead of splitting it into
+  several short ones.
+* **Sanger traces** (`Assay::Sanger`) — an ABIF (.ab1) reader for the channels,
+  base calls and peak positions, and a plain `scan,G,A,T,C` table for exports
+  and fixtures. An entry the file does not carry is named in the error.
+* **TIDE** (`Assay::Tide`) — indel fractions by non-negative least squares over
+  control traces shifted by each indel size (Brinkman et al. 2014). The fit
+  quality and the upstream aberrance are reported with the fractions, and a
+  sample whose trace disagrees upstream of the cut is refused as a measurement.
+* **T7E1 / Surveyor** (`Assay::MismatchCleavage`) — the indel fraction from the
+  binomial reannealing model, with the assay's usable range, and the plain
+  statement that it cannot see an indel shared by every allele.
+* **Empirical off-targets** (`Assay::EmpiricalOffTarget`) — importers for
+  GUIDE-seq, CIRCLE-seq / CHANGE-seq, DISCOVER-seq and rhAmpSeq, each carrying
+  what that assay cannot see, and `compare`, which separates confirmed
+  predictions from the measured sites no prediction named.
+* **Structural events** (`Assay::Structural`) — large deletions, translocations,
+  inversions, chromosome loss and vector integration from split alignments,
+  with the warning that an amplicon rate measured on such a sample is an
+  underestimate.
+* **Cell and immune response** (`Assay::Response`) — the p53 answer to a cut,
+  where no response in a pool that edited well is the finding and not its
+  absence; pre-existing antibody and T-cell fractions per nuclease; and
+  mosaicism, which says when a phenotype belongs to the mixture rather than to
+  the edit.
+* **Functional readouts** (`Assay::Functional`) — group means and spread, fold
+  change, Welch's t and Hedges' g, with no p-value below three replicates.
+* **Validation tab** of the ribbon, an amplicon report panel
+  (`Gui::AmpliconPanel`) that shows the rate with its denominator, and the
+  `amplicon-report` visual scenario.
+* `rbbiolab amplicon`, `tide`, `cleavage`, `measured`, `structural`, `p53` and
+  `readout`.
+
+### Changed
+
+* The window's widget names moved to `Gui::WidgetIds`, which the panels, the
+  visual harness and the Cucumber steps all read.
+
+### Not included
+
+* Chromothripsis detection and Cas9 MHC epitope prediction are named in the
+  scope and are not in this version; ROADMAP.md says why for each.
+
 ## [0.6.0] - 2026-12-26
 
 Delivery planning: what the editor is made of, what carries it, and what each

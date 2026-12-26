@@ -17,7 +17,7 @@ module Visual
     GUI = %w[
       app-startup ribbon-tabs project-dashboard sequence-view-scroll
       guide-table-sorting offtarget-mismatch-view germline-block-dialog
-      wizard-strategy plasmid-editor delivery-planner
+      wizard-strategy plasmid-editor delivery-planner amplicon-report
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -344,6 +344,50 @@ module Visual
       harness.finding(:ERROR, "a plan with warnings showed none") if
         (payload.warnings + vector.warnings).any? && harness.window.texts.grep(/WARNING/).empty?
       harness.finish
+    end
+
+    # The amplicon panel shows an editing rate with its denominator.
+    def amplicon_report
+      harness = GuiHarness.new("amplicon-report", sequence: target, guides: ranked)
+      report = amplicon_fixture
+
+      harness.click("select the ribbon's Validation tab",
+                    expected: "the Validation tab shows the Sanger, NGS and Response groups",
+                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:validation)
+      end
+      harness.click("open the amplicon report from the ribbon's Validation tab",
+                    expected: "a panel headed with the editing rate and the read count, " \
+                              "#{report.alleles.length} allele row(s) and " \
+                              "#{report.spectrum.length} spectrum row(s)",
+                    widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:amplicon]) do
+        harness.window.show_amplicon(report)
+      end
+      harness.expect_text("analysed read(s)", where: "the panel heading")
+      harness.expect_text("Indel spectrum", where: "the spectrum heading")
+      harness.expect_text("frameshift", where: "a spectrum row")
+
+      harness.finding(:INFO, "#{(report.efficiency * 100).round(2)} % of #{report.analysed} " \
+                             "analysed read(s) carry an edit in the window")
+      harness.finding(:INFO, "#{report.spectrum.length} distinct length change(s) in the spectrum")
+      if harness.window.texts.grep(/%/).none? { |line| line.include?("analysed read(s)") }
+        harness.finding(:ERROR, "a rate was shown without the reads behind it")
+      end
+      if report.warnings.any? && harness.window.texts.grep(/WARNING/).empty?
+        harness.finding(:ERROR, "the report carries warnings that the panel did not show")
+      end
+      harness.finish
+    end
+
+    # The amplicon report the scenario displays: a clean pool, a three base
+    # deletion and a one base insertion, all within the window.
+    def amplicon_fixture
+      bases = target.to_s[0, 120]
+      cut = 60
+      reads = Array.new(1_200) { bases } +
+              Array.new(400) { bases[0, cut - 2] + bases[(cut + 1)..] } +
+              Array.new(200) { "#{bases[0, cut]}T#{bases[cut..]}" }
+      RbBioLab::Assay::Amplicon.analyse(reads, amplicon: bases, cut_site: cut)
     end
 
     # Steps the wizard can run, used in the scenario's promised description.
