@@ -121,7 +121,7 @@ Skeleton that every later version builds on, plus a usable guide designer.
   so inDelphi or FORECasT can be installed locally without being reimplemented here
 * `rbbiolab offtargets --genome` and `--max-bulge`
 
-## v0.5.0 — Donors and in-silico cloning *(current)*
+## v0.5.0 — Donors and in-silico cloning *(released)*
 
 * **[R]** Donor design: ssODN, dsDNA, plasmid or AAV donor chosen by the size of
   the edit; asymmetric arms for an oligo and symmetric arms otherwise; silent
@@ -140,13 +140,22 @@ Skeleton that every later version builds on, plus a usable guide designer.
 * **[G]** Plasmid editor panel in the Construct tab of the ribbon; **[V]** the
   plasmid map drawn as tracks
 
-## v0.5.1 — Plasmid editor, second pass
+## v0.5.1 — Plasmid editor, second pass *(current)*
 
-* **[V]** GPU-drawn circular plasmid map, which needs the instanced pipeline
-* **[R]** Selection cassettes and the promoter library (U6, H1, tissue-specific,
-  inducible, polyA, WPRE, ITR) as annotated parts rather than motifs
-* **[R]** Secondary-structure prediction for synthesis checks, which needs a
-  folding model and is not a motif search
+* **[V]** Circular plasmid map: the rasteriser draws arcs, so a construct is
+  read as the ring it is, clockwise from twelve o'clock
+* **[R]** Synthesis checks: hairpins found by anchoring the loop and growing the
+  stem, maximal direct repeats, GC windows and homopolymer runs, scored as
+  easy, moderate or hard
+* **[R]** Parts catalogue: promoters, markers, linkers, terminators,
+  regulatory elements and recombinase sites, each with its length, its source
+  and its licence. **No part sequence ships with RbBioLab AI**: the bases come
+  from the file the user supplies, and a sequence of the wrong length is
+  refused
+* **[R]** Cassette builder: a selection or expression cassette planned from the
+  catalogue alone, with the payload budgets it fits and the attribution lines
+  its parts need
+* `rbbiolab cassette` and `rbbiolab structure`
 
 ## v0.6.0 — Delivery planning
 

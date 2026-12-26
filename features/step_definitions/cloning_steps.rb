@@ -162,3 +162,59 @@ Then("the sheet names the scale and the purification") do
   expect(header).to include("scale", "purification")
   expect(row).to include("sequence-verified").or include("standard")
 end
+
+When("I plan an excisable puromycin cassette") do
+  @cassette = Cloning::Cassette.selection(marker: :PuroR, excisable: true)
+end
+
+Then("the cassette is flanked by the same recombinase site at both ends") do
+  expect(@cassette.elements.first.part.name).to eq(@cassette.elements.last.part.name)
+  expect(@cassette.elements.first.part.kind).to eq("protein_bind")
+end
+
+Then("the plan says it fits an AAV payload") do
+  expect(@cassette.fits?(:aav)).to be(true)
+end
+
+Then("the plan says the bases are not loaded and names every part's source") do
+  expect(@cassette).not_to be_assembled
+  expect(@cassette.warnings.join).to include("planned but not assembled")
+  expect(@cassette.attribution.length).to eq(@cassette.elements.map { |e| e.part.name }.uniq.length)
+end
+
+When("I plan a cassette with a CAG promoter, a fluorescent protein and a marker") do
+  @cassette = Cloning::Cassette.build(promoter: :CAG, cds: :EGFP, linker: :T2A, marker: :NeoR,
+                                      terminator: :bGH_polyA)
+end
+
+Then("the plan says it does not fit an AAV payload but fits a lentiviral one") do
+  expect(@cassette.fits?(:aav)).to be(false)
+  expect(@cassette.fits?(:lentivirus)).to be(true)
+  expect(@cassette.warnings.join).to match(/an AAV payload leaves/)
+end
+
+When("I assess a sequence carrying a GC-rich hairpin") do
+  stem = "GGCGGCGGCGGC"
+  @report = Cloning::Structure.assess(
+    "#{"AT" * 20}#{stem}TTTT#{RbBioLab::Sequence.new(stem).reverse_complement}#{"AT" * 20}"
+  )
+end
+
+Then("the report calls it hard and names the hairpin") do
+  expect(@report.difficulty).to eq(:hard)
+  expect(@report.warnings.first).to match(/hairpin/)
+end
+
+Then("an ordinary coding sequence comes back clean") do
+  expect(Cloning::Structure.assess("ATGGCTGTGCTGACCGGCAAGTTCGAGCGTTACCATGGACTTACCAGAT")).to be_clean
+end
+
+When("I draw the construct as a circular map") do
+  @map = RbBioLab::Render::PlasmidMap.new(@plasmid, width: 400, height: 400).circular(min_codons: 100)
+  @png = @map.render
+end
+
+Then("the map has an arc for the backbone, the features and each unique cutter") do
+  expect(@map.arc_count).to be >= 1 + @plasmid.features.length + @plasmid.unique_cutters.length
+  expect(@png.byteslice(1, 3)).to eq("PNG")
+end

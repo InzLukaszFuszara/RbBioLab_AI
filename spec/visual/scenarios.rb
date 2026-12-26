@@ -394,20 +394,33 @@ module Visual
                               png: map.render, widget: "render:plasmid-map")
       reporter.finding(:INFO, "#{map.lane_count} lanes drawn for a #{construct.length} bp construct")
       reporter.finding(:INFO, "unique cutters: #{construct.unique_cutters.map(&:name).join(", ")}")
-      reporter.finding(:WARNING, "the map is drawn linearised at the origin; the circular ring " \
-                                 "view needs the instanced GPU pipeline of v0.5.1")
+      reporter.finding(:INFO, "the linear view is drawn as tracks; the ring view follows below")
       if step[:sha256] == blank_digest(RbBioLab::Render::Vulkan.new, map.scene)
         reporter.finding(:ERROR, "the plasmid map frame is empty")
       end
       digest_frames(reporter, map)
+      ring_frame(reporter)
       reporter.finish
+    end
+
+    # Captures the circular view, which is how a plasmid map is usually read.
+    def ring_frame(reporter)
+      ring = RbBioLab::Render::PlasmidMap.new(construct, width: 640, height: 640)
+      ring.circular(min_codons: 100)
+      reporter.capture(:render, "draw the construct as a ring",
+                       expected: "a backbone circle read clockwise from twelve o'clock, with " \
+                                 "#{ring.arc_count} arcs: features, reading frames, the sites " \
+                                 "of the unique cutters and the origin",
+                       png: ring.render, widget: "render:plasmid-ring")
+      reporter.finding(:INFO, "#{ring.arc_count} arcs drawn in the ring view",
+                       step: reporter.steps.length)
     end
 
     # Captures a frame per digest, so a reader can see which enzymes cut where.
     def digest_frames(reporter, _map)
       [[:EcoRI], [:BamHI], %i[EcoRI BamHI]].each_with_index do |enzymes, index|
         frame = RbBioLab::Render::PlasmidMap.new(construct, width: 1280, height: 320)
-        frame.features.sites(*enzymes)
+        frame.origin.features.sites(*enzymes)
         fragments = construct.digest(*enzymes)
         reporter.capture(:render, "digest with #{enzymes.join(" and ")}",
                          expected: "#{fragments.length} fragment(s), " \

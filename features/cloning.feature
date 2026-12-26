@@ -53,3 +53,23 @@ Feature: Donors and in-silico cloning
     Then the file reads back with the same sequence and the same features
     When I export the construct as an order sheet
     Then the sheet names the scale and the purification
+
+  Scenario: A selection cassette is planned before any part is downloaded
+    When I plan an excisable puromycin cassette
+    Then the cassette is flanked by the same recombinase site at both ends
+    And the plan says it fits an AAV payload
+    And the plan says the bases are not loaded and names every part's source
+
+  Scenario: A cassette too large for an AAV says so
+    When I plan a cassette with a CAG promoter, a fluorescent protein and a marker
+    Then the plan says it does not fit an AAV payload but fits a lentiviral one
+
+  Scenario: A sequence that will be hard to synthesise is flagged
+    When I assess a sequence carrying a GC-rich hairpin
+    Then the report calls it hard and names the hairpin
+    And an ordinary coding sequence comes back clean
+
+  Scenario: The construct is drawn as a ring
+    Given a plasmid carrying a promoter, a reading frame and two cloning sites
+    When I draw the construct as a circular map
+    Then the map has an arc for the backbone, the features and each unique cutter

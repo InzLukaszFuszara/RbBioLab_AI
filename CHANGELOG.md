@@ -9,6 +9,43 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-26
+
+The plasmid editor's second pass: the map people actually draw, the checks a
+vendor runs, and the parts a cassette is made of.
+
+### Added
+
+* **Circular plasmid map** — `Render::Vulkan::Scene#ring` and the arc rasteriser
+  behind it, so `Render::PlasmidMap#circular` draws the construct as a ring read
+  clockwise from twelve o'clock: backbone, features, reading frames, the sites of
+  the unique cutters and the origin. The linear track view stays, and both are
+  captured by the visual scenario.
+* **Synthesis checks** (`Cloning::Structure`) — hairpins found by anchoring the
+  loop and growing the stem outwards, so each is reported once at its longest;
+  maximal direct repeats, reported once rather than once per window; GC windows
+  and homopolymer runs. A sequence is scored easy, moderate or hard, and the
+  report says what made it so. This is a sequence-level check, not a folding
+  calculation, and the documentation says so rather than implying an energy.
+* **Parts catalogue** (`Cloning::Parts`) — promoters, selection markers, a
+  self-cleaving linker, terminators, a regulatory element and recombinase sites,
+  each with its catalogued length, its source and its licence. **No part sequence
+  ships with RbBioLab AI.** A promoter written from memory would look right and
+  be wrong, so the catalogue records what a part is and the bases come from the
+  user's own file; a sequence whose length is far from the catalogued one is
+  refused as a different part.
+* **Cassette builder** (`Cloning::Cassette`) — a selection or expression cassette
+  planned from the catalogue alone: its layout, its size, whether it fits an AAV,
+  a lentiviral or a plasmid payload, the linker a marker needs after a coding
+  sequence, and the attribution line of every part used. It assembles the bases
+  once the user has loaded them.
+* **Command line** — `rbbiolab cassette` and `rbbiolab structure`.
+
+### Changed
+
+* A visual step records the size of the image it captured rather than the
+  scenario's default, so a frame drawn at another size is reported honestly.
+
 ## [0.5.0] - 2026-12-26
 
 Repair templates, and the plasmid work that turns a design into something a
