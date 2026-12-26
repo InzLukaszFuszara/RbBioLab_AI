@@ -190,7 +190,7 @@ Skeleton that every later version builds on, plus a usable guide designer.
   environment refuses the file; it is not skipped on its merits and returns
   when that check allows it.
 
-## v0.7.0 — Validation and experimental data analysis *(current)*
+## v0.7.0 — Validation and experimental data analysis
 
 * **[R]** FASTQ reader, Phred+33 only: a file whose scores cannot be Phred+33 is
   refused by name rather than guessed at
@@ -228,12 +228,44 @@ Skeleton that every later version builds on, plus a usable guide designer.
   `Response.immunity` reports the measured pre-existing antibody and T-cell
   fractions from the literature instead, and no epitope is predicted here
 
-## v0.8.0 — Modelling and simulation
+## v0.8.0 — Modelling and simulation *(current)*
 
-* Structures from PDB and AlphaFold; Cas9–gRNA–DNA complex model
-* Hybridisation energetics and gRNA secondary structure; molecular-dynamics hand-off
-* PK/PD and QSP dose models; population-pharmacology models
-* **[V]** Vulkan molecular viewer
+* **[R]** PDB and mmCIF reader: atoms, residues, chains and per-residue
+  confidence. Secondary structure is taken from the file's own records and
+  never computed from coordinates
+* **[R]** Structure clients for the RCSB Protein Data Bank (CC0 coordinates)
+  and the AlphaFold database (CC BY 4.0), cache-first like every other source
+* **[R]** Cas9–guide–DNA complex: the chains sorted by composition, the
+  interface measured, the PAM-reading and catalytic residues named, and a
+  threaded spacer reported as the same geometry with different letters
+* **[R]** Hybridisation energy on the RNA:DNA table (Sugimoto et al. 1995),
+  which is the one a guide against its target needs, and guide folding on the
+  RNA:RNA table (Xia et al. 1998): the most stable single hairpin, stated as
+  that and not as an ensemble free energy
+* **[R]** Molecular-dynamics hand-off: coordinates, a run configuration and a
+  note for GROMACS or OpenMM. **Nothing is simulated**, the force field assumed
+  is written down, and the preparation the files still need is listed
+* **[R]** Kinetics for an animal study: a one-compartment vector curve and a
+  first-order product curve with the half-lives published studies measured,
+  for planning when to sample. **No curve for a person**: a human species is
+  refused, as it is throughout the delivery layer
+* **[V]** Molecular viewer in the rasteriser: an orthographic projection with
+  depth shading, coloured by chain, by element or by prediction confidence,
+  with the `molecular-viewer` visual scenario orbiting a structure
+* **[G]** Model tab of the ribbon
+* `rbbiolab structure`, `complex`, `duplex`, `folding`, `dynamics`, `kinetics`
+  and `view`
+
+### Not in v0.8.0
+
+* **QSP and population-pharmacology models** are named in the scope and are not
+  here. A population model needs a human parameter distribution, which is the
+  one thing this project will not build: `Kinetics` fits published animal
+  curves and refuses a person, and a quantitative-systems model of a human
+  patient would be that refusal undone by another name
+* **Secondary-structure assignment** from coordinates (DSSP-style) is a
+  separate piece of work; the reader uses the file's own HELIX and SHEET
+  records and says when a file has none
 
 ## v0.9.0 — ELN / LIMS and reproducibility
 

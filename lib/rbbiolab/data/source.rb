@@ -115,6 +115,17 @@ module RbBioLab
           licence: "HPO custom open licence",
           description: "Phenotype terms"
         ),
+        rcsb: new(
+          name: :rcsb, title: "RCSB Protein Data Bank", base_url: "https://files.rcsb.org",
+          licence: "CC0 1.0 for the coordinate data",
+          description: "Experimental structures of proteins and complexes"
+        ),
+        alphafold: new(
+          name: :alphafold, title: "AlphaFold Protein Structure Database",
+          base_url: "https://alphafold.ebi.ac.uk",
+          licence: "CC BY 4.0",
+          description: "Predicted structures with per-residue confidence"
+        ),
         mondo: new(
           name: :mondo, title: "MONDO", base_url: "https://mondo.monarchinitiative.org",
           licence: "CC BY 4.0",

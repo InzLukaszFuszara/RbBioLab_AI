@@ -231,5 +231,57 @@ module RbBioLab
         get_json("uniprotkb/search", { query: query, size: size, format: "json" })
       end
     end
+
+    # The RCSB Protein Data Bank: experimental coordinates.
+    #
+    #   RbBioLab::Data::Rcsb.new.structure("4OO8")
+    #
+    # Coordinates come back as mmCIF, which is what RCSB serves for every entry
+    # including the large ones a PDB file cannot hold.
+    class Rcsb < Client
+      # :call-seq:
+      #   Rcsb.new(cache: nil, transport: nil) -> client
+      #
+      # A cache-first RCSB client. +transport+ replaces the HTTP call in tests.
+      def initialize(cache: nil, transport: nil)
+        super(:rcsb, cache: cache, transport: transport)
+      end
+
+      # :call-seq:
+      #   structure(id) -> string
+      #
+      # The mmCIF text of a PDB entry, by its four-character id.
+      def structure(id)
+        get("download/#{id.to_s.upcase}.cif")
+      end
+    end
+
+    # The AlphaFold database: predicted coordinates with per-residue confidence.
+    #
+    #   RbBioLab::Data::AlphaFold.new.structure("P01308")
+    #
+    # A predicted model's B-factor column holds pLDDT, not a temperature factor,
+    # and RbBioLab AI reports it as confidence wherever it shows it.
+    class AlphaFold < Client
+      # The model version the database serves.
+      MODEL_VERSION = 4
+
+      # :call-seq:
+      #   AlphaFold.new(cache: nil, transport: nil) -> client
+      #
+      # A cache-first AlphaFold client. +transport+ replaces the HTTP call in
+      # tests.
+      def initialize(cache: nil, transport: nil)
+        super(:alphafold, cache: cache, transport: transport)
+      end
+
+      # :call-seq:
+      #   structure(accession, version: MODEL_VERSION) -> string
+      #
+      # The mmCIF text of the predicted model for a UniProt accession.
+      def structure(accession, version: MODEL_VERSION)
+        get("files/AF-#{accession.to_s.upcase}-F1-model_v#{version}.cif")
+      end
+    end
   end
 end

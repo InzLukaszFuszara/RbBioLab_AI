@@ -21,7 +21,8 @@ module Visual
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
-    RENDER = %w[vulkan-track-render genome-track-render plasmid-map-render].freeze
+    RENDER = %w[vulkan-track-render genome-track-render plasmid-map-render
+                molecular-viewer].freeze
 
     # Every mandatory scenario.
     ALL = (GUI + RENDER).freeze
@@ -509,6 +510,71 @@ module Visual
         reporter.finding(:INFO, "#{enzymes.join(" and ")} cut the construct into " \
                                 "#{fragments.length} fragment(s)", step: index + 2)
       end
+    end
+
+    # The molecular viewer orbits a structure and colours it three ways.
+    def molecular_viewer
+      reporter = RbBioLab::Visual::Reporter.new("molecular-viewer", size: [600, 600],
+                                                                    significant_frame_interval: 2)
+      renderer = RbBioLab::Render::Vulkan.new(prefer_gpu: false)
+      structure = viewer_structure
+      blank = blank_molecular_digest(renderer)
+
+      %i[chains confidence element].each_with_index do |mode, index|
+        scene = RbBioLab::Render::MolecularView.scene(structure, width: 600, height: 600,
+                                                                 mode: mode, rotation: index * 0.6)
+        png = renderer.frame_png(scene)
+        reporter.capture(:render, "draw the structure coloured by #{mode}",
+                         expected: "#{scene.atom_count} residue(s) drawn, " \
+                                   "#{legend_length(structure, mode)} legend line(s)",
+                         png: png, widget: "render:molecular-#{mode}")
+        reporter.finding(:INFO, "#{mode} view drawn at #{(index * 0.6).round(2)} rad",
+                         step: index + 1)
+        if Digest::SHA256.hexdigest(png) == blank
+          reporter.finding(:ERROR, "the #{mode} view is an empty frame", step: index + 1)
+        end
+      end
+
+      orbit(reporter, renderer, structure)
+      reporter.finish
+    end
+
+    # How many legend lines a view mode produces.
+    def legend_length(structure, mode)
+      RbBioLab::Render::MolecularView.legend(structure, mode: mode).length
+    end
+
+    # Turns the structure a quarter turn, frame by frame.
+    def orbit(reporter, renderer, structure)
+      8.times do |frame|
+        scene = RbBioLab::Render::MolecularView.scene(structure, width: 600, height: 600,
+                                                                 rotation: frame * (Math::PI / 16))
+        reporter.render_frame("orbit the structure",
+                              expected: "the structure turns by #{(180 / 16).round} degrees per frame",
+                              png: renderer.frame_png(scene), frame_index: frame + 1)
+      end
+      reporter.finding(:INFO, "orbit captured over #{reporter.steps.length} step(s)")
+    end
+
+    # The structure the viewer scenario draws: two chains of a helical trace,
+    # with confidence falling along the second, so every colour band appears.
+    def viewer_structure
+      lines = (0...80).map do |index|
+        angle = index * 0.4
+        format("ATOM  %5d  CA  ALA %1s%4d    %8.3f%8.3f%8.3f  1.00 %5.2f           C",
+               index + 1, index < 40 ? "A" : "B", index + 1,
+               12 * Math.cos(angle), (index * 0.6) - 24, 12 * Math.sin(angle),
+               95.0 - index)
+      end
+      RbBioLab::Model::Structure.parse(lines.join("\n"), id: "viewer")
+    end
+
+    # The digest of an empty frame of the viewer's size, to tell a drawn
+    # structure from a blank one.
+    def blank_molecular_digest(renderer)
+      require "digest"
+      empty = RbBioLab::Render::Vulkan::Scene.new(width: 600, height: 600, view: 0...1)
+      Digest::SHA256.hexdigest(renderer.frame_png(empty))
     end
 
     # Pans the camera, offering every frame so that only every nth is captured.

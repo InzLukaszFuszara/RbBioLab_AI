@@ -5,7 +5,7 @@ Feature: The ribbon is the application's menu
   So that the commands of the step I am on are in front of me
 
   Scenario: The ribbon covers the whole workflow
-    Then the ribbon has the tabs "Home, Reference data, Design, Construct, Delivery, Validation, Notebook, Safety"
+    Then the ribbon has the tabs "Home, Reference data, Design, Construct, Delivery, Validation, Model, Notebook, Safety"
     And every ribbon tab has at least one group of commands
     And every ribbon command names an action
 
@@ -15,6 +15,7 @@ Feature: The ribbon is the application's menu
     And the command "AAV" is enabled
     And the command "Electroporation" is enabled
     And the command "Amplicon NGS" is enabled
+    And the command "Duplex energy" is enabled
     And the command "Prime editing" is enabled
     And the command "Plasmid editor" is enabled
     And the command "Donor" is enabled

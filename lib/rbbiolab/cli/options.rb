@@ -27,6 +27,7 @@ module RbBioLab
           delivery_options(parser, options)
           validation_options(parser, options)
           readout_options(parser, options)
+          model_options(parser, options)
           parser.on("--json", "emit JSON") { options[:json] = true }
         end.parse(argv)
         options
@@ -189,6 +190,16 @@ module RbBioLab
         parser.on("--readout NAME", "expression, protein, phenotype or single_cell") do |v|
           options[:readout] = v
         end
+      end
+
+      # Structures, energetics and kinetics.
+      def model_options(parser, options)
+        parser.on("--file PATH", "a PDB or mmCIF file") { |v| options[:file] = v }
+        parser.on("--pdb ID", "fetch this PDB entry") { |v| options[:pdb] = v }
+        parser.on("--uniprot ID", "fetch this AlphaFold model") { |v| options[:uniprot] = v }
+        parser.on("--engine NAME", "gromacs or openmm") { |v| options[:engine] = v }
+        parser.on("--length NS", Integer, "simulation length in ns") { |v| options[:length] = v }
+        parser.on("--mode NAME", "chains, element or confidence") { |v| options[:mode] = v }
       end
 
       # Patient data, assemblies and the cache.

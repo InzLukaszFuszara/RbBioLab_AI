@@ -107,6 +107,29 @@ module RbBioLab
 
         # Total number of arcs across every ring.
         def arc_count = rings.sum { |entry| entry[:arcs].length }
+
+        # [Array<Hash>] the atom groups added so far.
+        def groups = (@groups ||= [])
+
+        # :call-seq:
+        #   atoms(name, spheres:, rotation: 0.0) -> hash
+        #
+        # Adds a group of atoms to draw as spheres. +spheres+ are
+        # <tt>[x, y, z, radius, rgba]</tt> in ångströms, and +rotation+ turns
+        # the group about the vertical axis, in radians, so a scenario can
+        # orbit a structure frame by frame.
+        #
+        # The projection is orthographic and the spheres are flat discs shaded
+        # by depth: this is a molecular view for reading a structure, not a ray
+        # tracer, and #device[:drawn_by] says which it was.
+        def atoms(name, spheres:, rotation: 0.0)
+          entry = { name: name.to_sym, spheres: spheres, rotation: Float(rotation) }
+          groups << entry
+          entry
+        end
+
+        # Total number of atoms across every group.
+        def atom_count = groups.sum { |entry| entry[:spheres].length }
       end
 
       # :call-seq:
@@ -167,6 +190,7 @@ module RbBioLab
           y += TRACK_GAP
         end
         scene.rings.each { |entry| draw_ring(pixels, scene, entry) }
+        scene.groups.each { |entry| draw_atoms(pixels, scene, entry) }
         pixels
       end
 
@@ -211,6 +235,79 @@ module RbBioLab
 
           pixels[((y * scene.width) + x) * 4, 4] = colour.pack("C4")
         end
+      end
+
+      # Draws one group of atoms: rotate, project orthographically, then paint
+      # the discs from the back forwards so a nearer atom covers a further one.
+      def draw_atoms(pixels, scene, entry)
+        projected = project(scene, entry)
+        return if projected.empty?
+
+        depths = projected.map { |sphere| sphere[:z] }
+        range = [depths.max - depths.min, 1e-6].max
+        projected.sort_by { |sphere| sphere[:z] }.each do |sphere|
+          shade = 0.45 + (0.55 * ((sphere[:z] - depths.min) / range))
+          draw_disc(pixels, scene, sphere, shade)
+        end
+      end
+
+      # Every sphere of a group, rotated about the vertical axis and scaled so
+      # that the whole group fits the frame with a margin.
+      def project(scene, entry)
+        spheres = entry[:spheres]
+        return [] if spheres.empty?
+
+        angle = entry[:rotation]
+        turned = spheres.map do |x, y, z, radius, rgba|
+          [(x * Math.cos(angle)) - (z * Math.sin(angle)), y,
+           (x * Math.sin(angle)) + (z * Math.cos(angle)), radius, rgba]
+        end
+        scale, offset = projection_fit(scene, turned)
+        turned.map do |x, y, z, radius, rgba|
+          { x: (x * scale) + offset[0], y: offset[1] - (y * scale), z: z,
+            radius: [radius * scale, 1.0].max, rgba: rgba || DEFAULT_LANE_COLOUR }
+        end
+      end
+
+      # The scale and the frame centre that fit a group into the frame.
+      def projection_fit(scene, spheres)
+        xs = spheres.map(&:first)
+        ys = spheres.map { |sphere| sphere[1] }
+        extent = [[xs.max - xs.min, ys.max - ys.min].max, 1e-6].max
+        scale = ([scene.width, scene.height].min * 0.86) / extent
+        centre = [(xs.max + xs.min) / 2.0, (ys.max + ys.min) / 2.0]
+        [scale, [(scene.width / 2.0) - (centre[0] * scale), (scene.height / 2.0) + (centre[1] * scale)]]
+      end
+
+      # One flat disc, shaded by depth.
+      def draw_disc(pixels, scene, sphere, shade)
+        packed = shaded(sphere[:rgba], shade).pack("C4")
+        disc_rows(scene, sphere).each do |y|
+          disc_columns(scene, sphere, y).each do |x|
+            pixels[((y * scene.width) + x) * 4, 4] = packed
+          end
+        end
+      end
+
+      # A colour darkened by its depth, with the alpha left alone.
+      def shaded(rgba, shade)
+        rgba.each_with_index.map { |value, index| index == 3 ? value : (value * shade).round }
+      end
+
+      # The rows of the frame a disc touches.
+      def disc_rows(scene, sphere)
+        low = (sphere[:y] - sphere[:radius]).floor.clamp(0, scene.height - 1)
+        high = (sphere[:y] + sphere[:radius]).ceil.clamp(0, scene.height - 1)
+        (low..high)
+      end
+
+      # The columns of one row that fall inside the disc.
+      def disc_columns(scene, sphere, row)
+        offset = (row + 0.5 - sphere[:y])**2
+        half = Math.sqrt([(sphere[:radius]**2) - offset, 0.0].max)
+        low = (sphere[:x] - half).ceil.clamp(0, scene.width - 1)
+        high = (sphere[:x] + half).floor.clamp(0, scene.width - 1)
+        low > high ? [] : (low..high)
       end
 
       # The pixels that could fall inside a ring of this radius.
