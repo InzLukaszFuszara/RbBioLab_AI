@@ -62,6 +62,21 @@ bin/rbbiolab cache
 bin/rbbiolab capabilities
 ```
 
+Design the editor the strategy calls for, not only a cut:
+
+```sh
+bin/rbbiolab editors  --fasta examples/HBB_exon1.fa --position 62 --to G
+bin/rbbiolab pegrna   --fasta examples/HBB_exon1.fa --position 70 --to T
+bin/rbbiolab modulate --fasta examples/HBB_exon1.fa --tss 150 --effector KRAB
+bin/rbbiolab insert   --fasta examples/HBB_exon1.fa --position 60 --cargo 4000
+bin/rbbiolab outcomes --fasta examples/HBB_exon1.fa --cut-site 41
+```
+
+A base-editor design is accepted or rejected on its **bystanders**, so they are
+listed with every plan; a pegRNA is reported with its primer binding site,
+reverse-transcriptase template and PE3 or PE3b nicking guide; and a cut is
+reported with the repair spectrum and the frameshift probability it implies.
+
 Check the candidates against one patient's genome, so a guide whose PAM or seed
 region carries a variant is rejected before it is ordered:
 

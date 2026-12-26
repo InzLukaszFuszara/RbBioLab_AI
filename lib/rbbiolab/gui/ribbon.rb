@@ -83,12 +83,15 @@ module RbBioLab
             { label: "Assessment",
               commands: [
                 { id: :scan_offtargets, label: "Off-targets", action: "app.design-offtargets" },
-                { id: :apply_variants, label: "Apply variants", action: "app.design-apply-variants" }
+                { id: :apply_variants, label: "Apply variants", action: "app.design-apply-variants" },
+                { id: :repair_outcomes, label: "Repair outcomes", action: "app.design-outcomes" }
               ] },
             { label: "Editors",
               commands: [
-                { id: :base_editor, label: "Base editor", action: "app.design-base-editor", enabled: false },
-                { id: :prime_editor, label: "Prime editing", action: "app.design-prime", enabled: false }
+                { id: :base_editor, label: "Base editor", action: "app.design-base-editor" },
+                { id: :prime_editor, label: "Prime editing", action: "app.design-prime" },
+                { id: :modulator, label: "CRISPRa / CRISPRi", action: "app.design-modulate" },
+                { id: :integrase, label: "Large insertion", action: "app.design-insert" }
               ] }
           ]
         },

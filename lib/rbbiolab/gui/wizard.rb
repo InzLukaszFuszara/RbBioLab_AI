@@ -50,7 +50,7 @@ module RbBioLab
         {
           id: :editor, number: 4, label: "Editor",
           prompt: "Which nuclease or editor carries the strategy out?",
-          fields: %i[nuclease modality], available: false
+          fields: %i[nuclease modality editor], available: true
         },
         {
           id: :guide, number: 5, label: "Guide",

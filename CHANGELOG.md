@@ -9,6 +9,54 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-26
+
+Editors, not only nucleases: base editing, prime editing, CRISPRa and CRISPRi,
+large insertions, and a prediction of what the cell does with a cut.
+
+### Added
+
+* **Base editors** — `Design::BaseEditor` registers ABE7.10, ABE8e, BE4max,
+  evoAPOBEC1-BE4max, YE1-BE4, CGBE1, ABE8e-NG and SaBE4 with their editing
+  windows, and plans an edit by asking which windows reach the target base and
+  which other bases ride along as **bystanders**. It resolves the strand itself,
+  so a T→C is planned as an adenine editor on the other strand, and it returns
+  nothing — not an approximation — for a change no editor can make.
+* **Prime editing** — `Design::PrimeEditor` designs pegRNAs for substitutions,
+  insertions and deletions: PBS tuned by the GC content before the nick, RT
+  template covering the edit plus homology, tevopreQ1 or mpknot 3' motif, and
+  the nicking guides. A nicking guide covering the edit is reported as **PE3b**
+  and offered first; the distance window applies only to plain PE3.
+* **CRISPRa, CRISPRi and epigenome editing** — `Design::Modulator` places VPR,
+  SAM, KRAB, KRAB-MeCP2, p300, DNMT3A and TET1 by their distance from the TSS,
+  along the gene's own direction of transcription, and `tiling_panel` spreads a
+  panel out instead of clustering it.
+* **Large insertions** — `Design::Integrase` describes the PASTE-style protocol
+  for Bxb1, Bxb1-GA and PhiC31: write the attB landing site with a prime editor,
+  recombine the cargo in, confirm both junctions. It scans for attP pseudo-sites,
+  because that is where an unwanted cassette lands.
+* **Repair-outcome prediction** — `Design::RepairOutcome` predicts the deletion
+  spectrum with the microhomology score of Bae et al. (2014) and the blunt
+  single-base insertion, and reports the **frameshift probability** over the
+  whole spectrum. Nested repeats that describe the same allele are counted once,
+  by left-normalising the junction.
+* **Scoring plug-ins** — `Scoring::Models` registers any callable as a named,
+  versioned on-target model, and `Scoring.cfd` accepts a supplied matrix. This is
+  how Rule Set 2/3, DeepSpCas9 or the published CFD matrix are used without
+  RbBioLab redistributing their weights.
+* **Command line** — `rbbiolab editors`, `pegrna`, `modulate`, `insert` and
+  `outcomes`, each with a table and a `--json` form.
+* **Ribbon** — the Editors group is live (Base editor, Prime editing,
+  CRISPRa / CRISPRi, Large insertion), Assessment gained Repair outcomes, and the
+  wizard's Editor step is reachable.
+
+### Changed
+
+* `Scoring.on_target` takes `model:`; the built-in heuristic is registered under
+  that name, alongside a position-weighted variant.
+* The genome-wide and bulge-tolerant off-target search moves to v0.4.1 in the
+  roadmap rather than being claimed here.
+
 ## [0.3.0] - 2026-12-26
 
 Target selection: what the variant does, which cells are edited, and which kind

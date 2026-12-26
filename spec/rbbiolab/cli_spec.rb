@@ -75,6 +75,65 @@ RSpec.describe RbBioLab::CLI do
     expect(output).to match(/^vulkan:/)
   end
 
+  it "designs base edits and names the editor" do
+    status, output = run("editors", "--fasta", fasta, "--position", "62", "--to", "G", "--top", "2")
+
+    expect(status).to eq(0)
+    expect(output.lines.first).to match(/EDITOR\s+SPACER/)
+    expect(output).to match(/ABE/)
+  end
+
+  it "sends a change no base editor can make to prime editing" do
+    status, _, errors = run("editors", "--fasta", fasta, "--position", "62", "--to", "T")
+
+    expect(status).to eq(1)
+    expect(errors).to include("rbbiolab pegrna")
+  end
+
+  it "designs pegRNAs with their PBS, template and nicking guide" do
+    status, output = run("pegrna", "--fasta", fasta, "--position", "70", "--to", "T", "--top", "2")
+
+    expect(status).to eq(0)
+    expect(output).to include("RT TEMPLATE")
+    expect(output).to include("3' extension:")
+    expect(output).to match(/nicking guide: (pe3|pe3b|none)/)
+  end
+
+  it "designs a deletion with a pegRNA" do
+    status, output = run("pegrna", "--fasta", fasta, "--position", "75", "--delete", "4",
+                         "--top", "1", "--json")
+    plan = JSON.parse(output).first
+
+    expect(status).to eq(0)
+    expect(plan["edit"]["kind"]).to eq("deletion")
+    expect(plan["rt_template"]).not_to be_empty
+  end
+
+  it "places effector guides against a TSS" do
+    status, output = run("modulate", "--fasta", fasta, "--tss", "150", "--effector", "VPR",
+                         "--top", "3")
+
+    expect(status).to eq(0)
+    expect(output).to include("TSS DIST")
+    expect(output).to include("Tile several guides")
+  end
+
+  it "plans a large insertion as a protocol with its risks" do
+    status, output = run("insert", "--fasta", fasta, "--position", "60", "--cargo", "60000")
+
+    expect(status).to eq(0)
+    expect(output).to include("system: Bxb1")
+    expect(output).to include("WARNING")
+  end
+
+  it "predicts repair outcomes with a frameshift probability" do
+    status, output = run("outcomes", "--fasta", fasta, "--cut-site", "41", "--top", "5")
+
+    expect(status).to eq(0)
+    expect(output).to match(/frameshift: \d+\.\d%/)
+    expect(output.scan(/frameshift|in frame/).length).to be >= 5
+  end
+
   it "designs guides from a FASTA file" do
     status, output = run("guides", "--fasta", fasta, "--top", "3")
     expect(status).to eq(0)
