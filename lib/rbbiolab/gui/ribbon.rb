@@ -135,10 +135,21 @@ module RbBioLab
           id: :validation, label: "Validation",
           groups: [
             { label: "Sanger",
-              commands: [{ id: :tide, label: "TIDE / ICE", action: "app.validation-tide", enabled: false }] },
+              commands: [
+                { id: :tide, label: "TIDE / ICE", action: "app.validation-tide" },
+                { id: :cleavage, label: "T7E1 gel", action: "app.validation-cleavage" }
+              ] },
             { label: "NGS",
-              commands: [{ id: :amplicon, label: "Amplicon NGS", action: "app.validation-amplicon",
-                           enabled: false }] }
+              commands: [
+                { id: :amplicon, label: "Amplicon NGS", action: "app.validation-amplicon" },
+                { id: :measured, label: "Measured off-targets", action: "app.validation-measured" },
+                { id: :structural, label: "Structural events", action: "app.validation-structural" }
+              ] },
+            { label: "Response",
+              commands: [
+                { id: :p53, label: "p53 response", action: "app.validation-p53" },
+                { id: :readout, label: "Functional readout", action: "app.validation-readout" }
+              ] }
           ]
         },
         {

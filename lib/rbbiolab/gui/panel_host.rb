@@ -35,6 +35,19 @@ module RbBioLab
         @root.append(panel)
         @delivery_panel = panel
       end
+
+      # :call-seq:
+      #   show_amplicon(report, structural: nil) -> Gtk::Box
+      #
+      # Shows an amplicon report in the work area: the editing rate with its
+      # denominator, the alleles behind it, the indel spectrum and the
+      # warnings. The panel is built by AmpliconPanel.
+      def show_amplicon(report, structural: nil)
+        panel = AmpliconPanel.build(self, report, structural: structural)
+        @work_area.visible = false
+        @root.append(panel)
+        @amplicon_panel = panel
+      end
     end
   end
 end

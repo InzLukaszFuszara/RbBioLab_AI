@@ -129,6 +129,24 @@ of that species used, and both a systemic dose and a human species are refused
 outright, because converting an animal dose per kilogram into a human one is
 what a toxicology package, a regulatory file and a physician are for.
 
+Read the bench result back in, and see what the measurement does not cover:
+
+```sh
+bin/rbbiolab amplicon --fastq edited_R1.fastq --fasta amplicon.fa --position 60
+bin/rbbiolab tide --control control.ab1 --sample edited.ab1 --position 180
+bin/rbbiolab cleavage --bands 1000,250,250
+bin/rbbiolab measured --assay guide_seq --table guide_seq_sites.csv
+bin/rbbiolab structural --table alignments.csv --position 5226050
+bin/rbbiolab p53 --expression CDKN1A=1.0,MDM2=1.05,GADD45A=0.95
+```
+
+An editing rate is reported with the number of reads behind it, a TIDE
+decomposition with its fit quality, and a gel with the range it can quantify.
+Where the data cannot support a claim, RbBioLab AI says so instead of printing
+a number: a run of forty reads is a pilot, a decomposition that explains a
+third of the signal is a failed fit, and a phenotype measured on a mosaic pool
+belongs to the mixture.
+
 Reference data is fetched into a local cache and everything works offline once
 it is there; `RBBIOLAB_OFFLINE=1` refuses a cache miss by name instead of going
 to the network.

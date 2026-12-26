@@ -25,6 +25,8 @@ module RbBioLab
           data_options(parser, options)
           cloning_options(parser, options)
           delivery_options(parser, options)
+          validation_options(parser, options)
+          readout_options(parser, options)
           parser.on("--json", "emit JSON") { options[:json] = true }
         end.parse(argv)
         options
@@ -154,6 +156,39 @@ module RbBioLab
         parser.on("--species NAME", "animal species for a vector dose") { |v| options[:species] = v }
         parser.on("--weight KG", Float, "one animal's weight") { |v| options[:weight] = v }
         parser.on("--level NAME", "low, mid or high in the published range") { |v| options[:level] = v }
+      end
+
+      # Measured data read back from the bench.
+      def validation_options(parser, options)
+        parser.on("--fastq PATH", "reads of an edited amplicon") { |v| options[:fastq] = v }
+        parser.on("--amplicon SEQ", "the amplicon's bases") { |v| options[:amplicon] = v }
+        parser.on("--window N", Integer, "quantification half-window") { |v| options[:window] = v }
+        parser.on("--control PATH", "control Sanger trace") { |v| options[:control] = v }
+        parser.on("--sample PATH", "edited Sanger trace") { |v| options[:sample] = v }
+        parser.on("--bands A,B,C", Array, "band intensities, parent first") do |v|
+          options[:bands] = v.map(&:to_f)
+        end
+        parser.on("--enzyme NAME", "t7e1 or surveyor") { |v| options[:enzyme] = v }
+        parser.on("--assay NAME", "off-target assay the table came from") { |v| options[:assay] = v }
+        parser.on("--table PATH", "assay table to import") { |v| options[:table] = v }
+      end
+
+      # The groups and readouts of a functional measurement.
+      def readout_options(parser, options)
+        parser.on("--expression LIST", "GENE=FOLD pairs") do |v|
+          options[:expression] = v.split(",").to_h { |pair| pair.split("=") }
+                                  .transform_values(&:to_f)
+        end
+        parser.on("--viability F", Float, "surviving fraction") { |v| options[:viability] = v }
+        parser.on("--edited LIST", Array, "edited group values") do |v|
+          options[:edited] = v.map(&:to_f)
+        end
+        parser.on("--control-values LIST", Array, "control group values") do |v|
+          options[:control_values] = v.map(&:to_f)
+        end
+        parser.on("--readout NAME", "expression, protein, phenotype or single_cell") do |v|
+          options[:readout] = v
+        end
       end
 
       # Patient data, assemblies and the cache.

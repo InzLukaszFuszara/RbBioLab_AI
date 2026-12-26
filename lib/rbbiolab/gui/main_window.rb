@@ -10,6 +10,8 @@ require_relative "wizard_panel"
 require_relative "panels"
 require_relative "plasmid_panel"
 require_relative "delivery_panel"
+require_relative "amplicon_panel"
+require_relative "widget_ids"
 require_relative "panel_host"
 
 module RbBioLab
@@ -29,26 +31,8 @@ module RbBioLab
       include PanelHost
 
       # Widget identifiers the visual tests refer to by name (VISUAL.md §4).
-      WIDGET_IDS = {
-        ribbon: Ribbon::WIDGET_ID,
-        banner: "rbbiolab-research-use-banner",
-        dashboard: "rbbiolab-project-dashboard",
-        sequence_view: "rbbiolab-sequence-view",
-        guide_table: "rbbiolab-guide-table",
-        offtarget_view: "rbbiolab-offtarget-view",
-        safety_refusal: "rbbiolab-germline-block",
-        wizard: Wizard::WIDGET_ID,
-        wizard_prompt: "rbbiolab-wizard-prompt",
-        wizard_strategies: "rbbiolab-wizard-strategies",
-        wizard_rationale: "rbbiolab-wizard-rationale",
-        plasmid: "rbbiolab-plasmid-map",
-        plasmid_features: "rbbiolab-plasmid-features",
-        plasmid_digest: "rbbiolab-plasmid-digest",
-        delivery: "rbbiolab-delivery-plan",
-        delivery_payload: "rbbiolab-delivery-payload",
-        delivery_vector: "rbbiolab-delivery-vector",
-        delivery_warnings: "rbbiolab-delivery-warnings"
-      }.freeze
+      # The names the visual harness looks the widgets up by.
+      WIDGET_IDS = WidgetIds::ALL
 
       # Columns of the guide table, in order.
       GUIDE_COLUMNS = ["Spacer", "PAM", "Strand", "Start", "On-target score",
