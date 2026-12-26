@@ -1,0 +1,15 @@
+/doc/
+/artifacts/
+/pkg/
+/tmp/
+/coverage/
+.bundle/
+vendor/bundle/
+Gemfile.lock
+native/rbbiolab_native/target/
+*.so
+*.dll
+*.dylib
+*.AppImage
+*.exe
+.rbbiolab-cache/

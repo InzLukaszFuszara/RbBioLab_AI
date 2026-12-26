@@ -1,0 +1,58 @@
+AllCops:
+  TargetRubyVersion: 3.1
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - "native/**/*"
+    - "vendor/**/*"
+    - "pkg/**/*"
+
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+Style/StringLiteralsInInterpolation:
+  EnforcedStyle: double_quotes
+
+Style/Documentation:
+  Enabled: true
+
+# The CLI and the visual reporter print fixed-width tables and review blocks,
+# where positional tokens read better than annotated ones.
+Style/FormatStringToken:
+  EnforcedStyle: unannotated
+
+Metrics/MethodLength:
+  Max: 30
+
+Metrics/AbcSize:
+  Max: 40
+
+Metrics/ClassLength:
+  Max: 250
+
+Metrics/ModuleLength:
+  Max: 250
+
+# Keyword arguments are how the domain value objects are built; counting them
+# as a long parameter list does not make those constructors clearer.
+Metrics/ParameterLists:
+  CountKeywordArgs: false
+
+Metrics/CyclomaticComplexity:
+  Max: 15
+
+Metrics/PerceivedComplexity:
+  Max: 15
+
+Metrics/BlockLength:
+  Exclude:
+    - "spec/**/*"
+    - "features/**/*"
+    - "Rakefile"
+    - "*.gemspec"
+
+Layout/LineLength:
+  Max: 110
+
+Naming/MethodParameterName:
+  AllowedNames: [n, i, x, y, z, a, b, bp, gc, to, id]

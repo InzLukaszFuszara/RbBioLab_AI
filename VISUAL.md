@@ -1,0 +1,120 @@
+# VISUAL.md — visual testing rules
+
+Visual tests capture **PNG screenshot sequences** and describe them to an AI
+reviewer as a list of findings with severity **INFO**, **WARNING**, or **ERROR**.
+They complement unit tests; they never replace them.
+
+## 1. When a frame is captured
+
+A frame is captured after every *unit operation*:
+
+1. **Mouse operation** — one click, double click, drag start, drag end, scroll step, hover that changes state.
+2. **Keyboard operation** — one key press that changes state, one committed text entry, one shortcut.
+3. **Render operation** — every *n* significant frames of a Vulkan render loop. A
+   frame is *significant* when the scene changed: camera moved, data reloaded,
+   selection changed, or an animation step ran. `RbBioLab::Visual::Reporter`
+   defaults to `n = 10` and the value is set per scenario with
+   `significant_frame_interval`.
+
+Each capture is one step in a sequence. A sequence belongs to one scenario and is
+ordered; the order is part of the artefact.
+
+## 2. File layout
+
+```
+artifacts/visual/<scenario-slug>/
+  0001_open-project.png
+  0002_click-guide-row.png
+  ...
+  sequence.json
+  report.md
+```
+
+* File name: `%04d_<operation-slug>.png`, numbered from 1, never renumbered.
+* `sequence.json` holds, per step: index, file, operation kind
+  (`mouse` | `keyboard` | `render`), operation description, widget or scene path,
+  capture timestamp (UTC, ISO 8601), image size, SHA-256, and the findings.
+* `report.md` is the human- and AI-readable rendering of the same data.
+
+## 3. Finding severities
+
+| Severity | Meaning | Effect on the test run |
+|---|---|---|
+| **INFO** | Expected, correct state worth recording: what should be visible, what the step proved. Every step has at least one INFO finding. | none |
+| **WARNING** | Cosmetic or tolerable deviation: minor layout shift, contrast below target, slow but completed frame, placeholder content, non-blocking truncation. | run continues, exit code 0, warnings summarised |
+| **ERROR** | The screenshot contradicts the intended state: missing or wrong widget, unreadable text, wrong colours for a semantic state, render artefact, blank or black frame, crash dialog, or a safety banner that is absent when it is required. | the scenario fails, exit code 1 |
+
+A step with no ERROR and no WARNING is a pass.
+
+## 4. How a step is described to the AI reviewer
+
+Each step is handed over as one block:
+
+```
+STEP 0007  kind=mouse  scenario=guide-table-sorting
+operation: click column header "Off-target score"
+expected:  rows sorted ascending by off-target score; sort arrow on that header;
+           selection preserved; row count unchanged (128)
+image:     0007_click-offtarget-header.png (1280x800)
+findings:
+  INFO    sort indicator rendered on "Off-target score", ascending
+  INFO    row count 128 unchanged
+  WARNING header label truncated to "Off-target sc..." at 1280 px width
+```
+
+Rules for the description:
+
+* State the **expected** state before the findings, in the same words the test
+  author used; the reviewer judges the image against that text.
+* One finding per observation. Never merge two observations into one line.
+* Name widgets by their accessibility name or GTK widget id, never by position
+  alone ("the second button" is not an acceptable reference).
+* Quote text that must be visible exactly, including units and thousands separators.
+* For render steps, state the frame index, the camera state and the expected
+  primitive counts.
+* Never describe what is *not* in the image unless its absence is the finding.
+
+## 5. Baselines and diffs
+
+* A scenario may carry a baseline sequence under `spec/visual/baselines/<slug>/`.
+* Comparison is perceptual, not bit-exact: per-pixel difference above 2 % of the
+  image area is a **WARNING**; above 10 %, or any difference inside a region
+  marked `critical` in the scenario, is an **ERROR**.
+* Regions are declared per scenario (`critical_regions`), e.g. the safety banner,
+  the germline-block dialog, numeric score columns.
+* Baselines are updated only in a commit that says why, and the old baseline stays
+  in history.
+
+## 6. Determinism
+
+Visual runs set: fixed window size (default 1280×800), fixed scale factor 1,
+disabled animations unless the scenario tests one, a fixed clock
+(`RBBIOLAB_FAKE_CLOCK`), a fixed random seed (`RBBIOLAB_SEED`), the bundled test
+font, and the software Vulkan device when `RBBIOLAB_VK_SOFTWARE=1`. A run that
+cannot set these records an ERROR finding `non-deterministic environment`.
+
+## 7. Required scenarios
+
+Every GUI feature in [ROADMAP.md](ROADMAP.md) ships with at least one scenario.
+These are mandatory from v0.1 and must never regress:
+
+| Slug | What it proves |
+|---|---|
+| `app-startup` | shell opens, research-use-only banner visible |
+| `project-dashboard` | project cards render, counts correct |
+| `sequence-view-scroll` | sequence scrolls, coordinates track the viewport |
+| `guide-table-sorting` | sort, filter and selection behave |
+| `offtarget-mismatch-view` | mismatches highlighted at the right positions |
+| `germline-block-dialog` | germline request is refused and the refusal is visible |
+| `vulkan-track-render` | GPU track view draws the expected primitives |
+
+## 8. Running
+
+```sh
+rake visual                       # all scenarios
+rake visual SCENARIO=guide-table-sorting
+RBBIOLAB_VK_SOFTWARE=1 rake visual
+```
+
+Artefacts are written under `artifacts/visual/` and are not committed. CI uploads
+them and fails the job on any ERROR finding.

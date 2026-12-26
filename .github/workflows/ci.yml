@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Unit tests, linters, behaviour and visual scenarios
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Build the native extension
+        run: bundle exec rake native
+
+      - name: Unit tests (Ruby and Rust) and linters
+        run: bundle exec rake test
+
+      - name: Behavioural tests
+        run: bundle exec rake cucumber
+
+      - name: Visual scenarios
+        run: RBBIOLAB_VK_SOFTWARE=1 bundle exec rake visual
+
+      - name: Upload visual artefacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-artifacts
+          path: artifacts/visual
+          if-no-files-found: ignore
+
+      - name: API reference builds without warnings
+        run: bundle exec rake rdoc

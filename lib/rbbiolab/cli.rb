@@ -1,0 +1,239 @@
+# frozen_string_literal: true
+
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+require "json"
+require "optparse"
+require_relative "../rbbiolab"
+
+module RbBioLab
+  # The command-line front end.
+  #
+  #   rbbiolab guides --fasta examples/HBB_exon1.fa --nuclease SpCas9 --top 10
+  #   rbbiolab offtargets --fasta locus.fa --spacer GTTGGCCAATCTACTCCCAG
+  #   rbbiolab safety --gene HBB --context hspc --delivery rnp
+  #   rbbiolab capabilities
+  #
+  # Every command prints the research-use-only statement on stderr, so it is
+  # present in logs without polluting piped output. +--json+ makes any command
+  # emit JSON.
+  class CLI
+    # Commands the CLI understands.
+    COMMANDS = %w[guides offtargets safety capabilities gui version help].freeze
+
+    # :call-seq:
+    #   CLI.run(argv, out: $stdout, err: $stderr) -> integer
+    #
+    # Runs one command and returns the process exit status.
+    def self.run(argv, out: $stdout, err: $stderr)
+      new(out: out, err: err).run(argv)
+    end
+
+    # :call-seq:
+    #   CLI.new(out: $stdout, err: $stderr) -> cli
+    #
+    # Builds a CLI that writes results to +out+ and diagnostics, including the
+    # research-use-only statement, to +err+. The streams are injectable so the
+    # unit tests and the Cucumber steps can read what a command printed.
+    def initialize(out: $stdout, err: $stderr)
+      @out = out
+      @err = err
+    end
+
+    # :call-seq:
+    #   run(argv) -> integer
+    #
+    # Dispatches +argv+. Returns 0 on success, 1 on a handled error and 2 on a
+    # usage error.
+    def run(argv)
+      command = argv.first
+      return usage(2) if command.nil? || !COMMANDS.include?(command)
+
+      options = parse(argv.drop(1))
+      @err.puts(Safety::RESEARCH_USE_ONLY) unless command == "version"
+      send("command_#{command}", options)
+      0
+    rescue SafetyRefusal => e
+      @err.puts("REFUSED: #{e.message}")
+      1
+    rescue Error, Errno::ENOENT => e
+      @err.puts("error: #{e.message}")
+      1
+    end
+
+    private
+
+    # Parses the options shared by every command.
+    def parse(argv)
+      options = { nuclease: "SpCas9", max_mismatches: 3, json: false }
+      OptionParser.new do |parser|
+        parser.banner = "Usage: rbbiolab <command> [options]"
+        parser.on("--fasta PATH", "FASTA file with the target sequence") { |v| options[:fasta] = v }
+        parser.on("--genbank PATH", "GenBank file with the target sequence") { |v| options[:genbank] = v }
+        parser.on("--nuclease NAME", "nuclease, default SpCas9") { |v| options[:nuclease] = v }
+        parser.on("--spacer BASES", "protospacer for an off-target scan") { |v| options[:spacer] = v }
+        parser.on("--reference PATH", "FASTA to scan for off-targets") { |v| options[:reference] = v }
+        parser.on("--max-mismatches N", Integer, "off-target mismatch budget") do |v|
+          options[:max_mismatches] = v
+        end
+        parser.on("--top N", Integer, "report only the N best candidates") { |v| options[:top] = v }
+        parser.on("--gene SYMBOL", "target gene symbol") { |v| options[:gene] = v }
+        parser.on("--context NAME", "target cell type or context") { |v| options[:context] = v }
+        parser.on("--delivery NAME", "delivery format") { |v| options[:delivery] = v }
+        parser.on("--intent TEXT", "what the design is for") { |v| options[:intent] = v }
+        parser.on("--json", "emit JSON") { options[:json] = true }
+      end.parse(argv)
+      options
+    end
+
+    # Prints usage and returns +status+.
+    def usage(status)
+      @err.puts("Usage: rbbiolab {#{COMMANDS.join("|")}} [options]")
+      @err.puts("Try 'rbbiolab help' for the options of each command.")
+      status
+    end
+
+    # Loads the target sequence named by +--fasta+ or +--genbank+.
+    def sequence_from(options, key = :fasta)
+      if key == :reference
+        path = options[:reference] or raise Error, "give --reference"
+        return first_record(path)
+      end
+
+      return IO::Genbank.read(options[:genbank]).sequence if options[:genbank]
+
+      path = options[:fasta] or raise Error, "give --fasta or --genbank"
+      first_record(path)
+    end
+
+    # The first FASTA record of +path+, or an error when the file is empty.
+    def first_record(path)
+      IO::Fasta.read(path).first or raise FormatError, "no records in #{path}"
+    end
+
+    # +guides+: design and rank candidates.
+    def command_guides(options)
+      sequence = sequence_from(options)
+      reference = options[:reference] ? IO::Fasta.read(options[:reference]).first.to_s : nil
+      design = { gene: options[:gene], context: options[:context],
+                 delivery: options[:delivery], intent: options[:intent] }.compact
+
+      ranked = RbBioLab.design_guides(sequence, nuclease: options[:nuclease], top: options[:top],
+                                                reference: reference,
+                                                max_mismatches: options[:max_mismatches],
+                                                design: design.empty? ? nil : design)
+      if options[:json]
+        @out.puts JSON.pretty_generate(ranked.map { |e| guide_hash(e) })
+      else
+        print_guide_table(ranked)
+      end
+    end
+
+    # +offtargets+: scan a reference for one protospacer.
+    def command_offtargets(options)
+      raise Error, "give --spacer" if options[:spacer].nil?
+
+      reference = sequence_from(options, :reference).to_s
+      guide = Design::Guide.new(spacer: options[:spacer], pam: "NGG", start: 0,
+                                stop: options[:spacer].length, strand: :plus,
+                                nuclease: options[:nuclease])
+      hits = Design::OffTarget.scan(guide, reference, max_mismatches: options[:max_mismatches])
+
+      if options[:json]
+        @out.puts JSON.pretty_generate(hits.map(&:to_h))
+      else
+        @out.printf("%-10s %-6s %-4s %-26s %-6s\n", "POSITION", "STRAND", "MM", "PROTOSPACER", "SCORE")
+        hits.each do |hit|
+          @out.printf("%-10d %-6s %-4d %-26s %.4f\n", hit.position, hit.strand, hit.mismatches,
+                      hit.protospacer, hit.score)
+        end
+      end
+    end
+
+    # +safety+: run the gate on a design described by the options.
+    def command_safety(options)
+      design = { gene: options[:gene], context: options[:context],
+                 delivery: options[:delivery], intent: options[:intent] }.compact
+      verdict = Safety::Gate.evaluate(design)
+
+      if options[:json]
+        @out.puts JSON.pretty_generate(verdict.to_h)
+      else
+        @out.puts("status: #{verdict.status}")
+        verdict.refusals.each { |r| @out.puts("  REFUSED  #{r}") }
+        verdict.flags.each { |f| @out.puts("  FLAGGED  #{f}") }
+        verdict.notes.each { |n| @out.puts("  NOTE     #{n}") }
+        @out.puts("  containment: #{verdict.biosafety[:containment]}")
+      end
+      raise SafetyRefusal, verdict.refusals unless verdict.allowed?
+    end
+
+    # +capabilities+: what this installation can do.
+    def command_capabilities(options)
+      caps = RbBioLab.capabilities
+      if options[:json]
+        @out.puts JSON.pretty_generate(caps)
+      else
+        @out.puts("rbbiolab #{caps[:version]}")
+        @out.puts("native:  #{caps[:native][:native] ? caps[:native][:library] : "ruby fallback"}")
+        @out.puts("render:  #{caps[:render][:backend]} — #{caps[:render][:name]}")
+        @out.puts("gui:     #{caps[:gui] ? "gtk4 available" : "gtk4 not installed"}")
+      end
+    end
+
+    # +gui+: start the GTK4 application.
+    def command_gui(_options)
+      require_relative "gui/application"
+      Gui::Application.new.run
+    rescue LoadError => e
+      raise Error, "GTK4 bindings are not installed (#{e.message}); install the gem group 'gui'"
+    end
+
+    # +version+: print the version.
+    def command_version(_options) = @out.puts(RbBioLab::VERSION)
+
+    # +help+: print the option summary.
+    def command_help(_options)
+      @out.puts(<<~TEXT)
+        Usage: rbbiolab <command> [options]
+
+        Commands:
+          guides        design and rank guide candidates for a target sequence
+          offtargets    scan a reference for the off-targets of one protospacer
+          safety        run the safety gate on a design
+          capabilities  report native, render and GUI capabilities
+          gui           start the GTK4 application
+          version       print the version
+
+        Options:
+          --fasta PATH --genbank PATH --reference PATH
+          --nuclease NAME (#{Design::Nuclease.names.join(", ")})
+          --spacer BASES --max-mismatches N --top N
+          --gene SYMBOL --context NAME --delivery NAME --intent TEXT
+          --json
+      TEXT
+    end
+
+    # One ranked entry as a hash, for +--json+.
+    def guide_hash(entry)
+      entry[:guide].to_h.merge(
+        on_target: entry[:on_target].round(4),
+        specificity: entry[:specificity].round(4),
+        rank_score: entry[:rank_score].round(4),
+        off_targets: entry[:off_targets].first(20).map(&:to_h)
+      )
+    end
+
+    # The human-readable candidate table.
+    def print_guide_table(ranked)
+      @out.printf("%-26s %-8s %-6s %-9s %-7s %-7s %s\n",
+                  "SPACER", "PAM", "STRAND", "START", "ON-TGT", "SPEC", "OFF")
+      ranked.each do |entry|
+        guide = entry[:guide]
+        @out.printf("%-26s %-8s %-6s %-9d %-7.3f %-7.3f %d\n",
+                    guide.spacer, guide.pam, guide.strand, guide.start,
+                    entry[:on_target], entry[:specificity], entry[:off_targets].length)
+      end
+    end
+  end
+end

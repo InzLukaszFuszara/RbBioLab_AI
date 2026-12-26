@@ -1,0 +1,303 @@
+# KNOWLEDGE.md — project rules and function reference
+
+The single source of truth for how RbBioLab AI is built. It records the rules the
+project follows and describes every function named in [ROADMAP.md](ROADMAP.md)
+and [VISUAL.md](VISUAL.md).
+
+---
+
+## Part I — Project rules
+
+### 1. Language and documentation
+
+* Everything inside the project is written in **English**: code, identifiers,
+  comments, documentation, commit messages, issue text, UI strings.
+* Public API is documented with **RDoc**. Every public class, module and method
+  carries a description, `:call-seq:` where the signature is not obvious,
+  parameter and return documentation, and at least one example for anything a user
+  calls directly. `rake rdoc` must produce no warnings.
+* The five maintained documents are **KNOWLEDGE.md** (this file), **ROADMAP.md**,
+  **VISUAL.md**, **CHANGELOG.md** and **README.md**. A change that adds or alters
+  a function updates the roadmap entry and the function description here in the
+  same commit.
+* CHANGELOG follows *Keep a Changelog* with Semantic Versioning.
+
+### 2. Technology rules
+
+* The **main program is Ruby** (3.3+). Domain logic, workflow, persistence, CLI
+  and GUI orchestration live in Ruby.
+* **Rust** holds the compute kernels only: scans, alignment, scoring inner loops,
+  and the Vulkan renderer. It is built as a `cdylib` with a flat C ABI and loaded
+  through Ruby's `Fiddle`, so no Ruby C-extension build is required at install
+  time.
+* **Every native function has a pure-Ruby fallback** with identical semantics.
+  The pair is covered by the same unit tests, run against both implementations.
+* The **GUI is GTK4** through the `gtk4` gem. No GUI logic in the domain layer;
+  the GUI calls the domain layer and never the other way round.
+* **Rendering is Vulkan** (Rust, `ash`). The renderer is headless-capable so that
+  visual tests run without a display server.
+
+### 3. Testing rules
+
+* **Unit tests (RSpec)** and **linters (RuboCop for Ruby, Clippy + rustfmt for
+  Rust)** run **once per function increment** — that is, once per added or changed
+  function, not once per file and not once per commit batch. The increment is not
+  finished until both are green.
+* **Behavioural tests** are written in **Gherkin** and executed with **Cucumber**.
+  Every user-visible capability has a scenario in `features/`. Scenarios are
+  written from the user's point of view and name no implementation detail.
+* **Visual tests** follow [VISUAL.md](VISUAL.md).
+* A failing run is re-run narrowly: only the failing examples, until they pass.
+* Scientific functions are tested against published, cited reference cases; the
+  citation goes in the spec file.
+
+### 4. Licensing rules
+
+* **Code: GPL-3.0-or-later.** Every source file carries an SPDX header
+  `SPDX-License-Identifier: GPL-3.0-or-later`.
+* **Documentation and content: CC BY-SA 4.0** (`SPDX-License-Identifier:
+  CC-BY-SA-4.0` in the document's front matter or footer).
+* Third-party libraries are fetched through the normal package managers
+  (`bundler`, `cargo`, system packages) and are **never vendored** into this
+  repository. Each dependency is recorded in `THIRD_PARTY_LICENSES.md` with its
+  licence and GPL-3 compatibility note. A dependency whose licence is incompatible
+  with GPL-3 is not used.
+* Reference datasets (Ensembl, RefSeq, ClinVar, gnomAD, GTEx, HPA, DepMap, OMIM,
+  PDB, AlphaFold, Addgene) are **downloaded at runtime into the user's cache** and
+  not redistributed. Each has a licence record and an attribution string shown in
+  the report that uses it. Datasets with research-use-only or non-commercial terms
+  are marked and the restriction is surfaced in the UI.
+
+### 5. Safety rules
+
+* The safety module is a **gate inside the workflow**: a design cannot advance to
+  construct design, delivery planning or export without passing it.
+* **Germline (heritable) editing is a hard conceptual block.** A target context of
+  zygote, embryo, gamete, germ cell, or any design declared heritable is refused;
+  the refusal cannot be overridden by configuration, CLI flag, or project file.
+  It is refused in the domain layer, so the CLI, the GUI and the API all refuse it.
+* Enhancement and heritable-trait gene lists are curated; a hit flags the design
+  for oversight and records the flag in the audit trail.
+* Every report, export and GUI window carries the research-use-only statement.
+* Genetic data is treated as GDPR special-category data: patient variant files
+  stay in the local project store, are never sent to a network service, and are
+  excluded from crash reports and telemetry.
+
+### 6. Release rules
+
+* Releases are **AppImage** (Linux x86_64) and **`.exe`** (Windows x86_64, MSVC
+  toolchain). Both bundle Ruby, the native library, GTK4 and the Vulkan loader.
+* A release is cut only when unit tests, linters, Cucumber and the mandatory
+  visual scenarios are green on both platforms, and CHANGELOG has a dated entry.
+* Project files carry a schema version and an upgrade path.
+
+### 7. Code rules
+
+* Immutable value objects for biological entities (`Sequence`, `Guide`,
+  `OffTarget`); mutable state only in project, GUI and cache layers.
+* Coordinates are **0-based, half-open** internally and rendered 1-based inclusive;
+  every function that takes or returns coordinates says which.
+* Strand is `:plus` / `:minus`, never `+1`/`-1`.
+* No network access in the domain layer: data arrives through the cache layer.
+* Errors are typed (`RbBioLab::Error` subclasses); the GUI never shows a raw backtrace.
+
+---
+
+## Part II — Function reference
+
+Descriptions of the functions named in ROADMAP.md. A function is listed here
+before it is implemented; the roadmap version in brackets says when it lands.
+
+### Domain 1 — Reference data and knowledge base
+
+* `Assembly.registry` **[v0.2]** — known assemblies (GRCh38, T2T-CHM13) with
+  chromosome names, lengths and alias maps; resolves a user's chromosome spelling.
+* `Cache.fetch(resource, key)` **[v0.2]** — on-disk cache keyed by resource and
+  accession; returns cached bytes, fetches on miss, respects per-source rate
+  limits, works fully offline when the entry is present.
+* `Ensembl::Client`, `NCBI::EUtils`, `UniProt::Client` **[v0.2]** — thin REST
+  clients; the only network callers in the project. Each declares its licence and
+  attribution string.
+* `GFF3.load(path)` **[v0.2]** — genes, transcripts, isoforms, exons, UTRs,
+  regulatory elements into the annotation store.
+* `VCF.load(path)` **[v0.2]** — patient variants; used by
+  `GuideFinder#apply_variants`.
+* `Annotation.expression(gene)` / `.essentiality(gene)` **[v0.2]** — GTEx and HPA
+  tissue expression; DepMap essentiality, used to warn when a knockout target is
+  pan-essential.
+* `Variant.pathogenicity(id)` **[v0.2]** — ClinVar significance, gnomAD allele
+  frequency (population-stratified, the figure that decides whether a patient's
+  own variant invalidates a guide), OMIM and HPO/MONDO disease terms.
+
+### Domain 2 — Target selection
+
+* `Mechanism.classify(gene, variant)` **[v0.3]** — loss-of-function,
+  gain-of-function or dominant negative, from variant consequence and inheritance.
+* `Strategy.plan(mechanism, context)` **[v0.3]** — ranked strategies: knockout,
+  point correction, knock-in, silencing, overexpression, exon skipping,
+  allele-specific editing, each with its preconditions and failure modes.
+* `TargetContext.new(tissue:, cell_type:, mode:)` **[v0.3]** — target tissue and
+  cell type, `:ex_vivo` (HSPC, T cell) or `:in_vivo`.
+* `Strategy.somatic_sufficient?` **[v0.3]** — whether somatic editing achieves the
+  therapeutic goal; a negative answer never unlocks germline work, it ends the design.
+
+### Domain 3 — Nuclease and guide design
+
+* `Nuclease.registry` **[v0.1]** — SpCas9 (`NGG`), VQR (`NGA`), VRER (`NGCG`),
+  SpRY (near-PAMless), SaCas9 (`NNGRRT`, AAV-sized), Cas12a (`TTTV`, staggered
+  cut, multiplexing from one transcript), Cas13 (RNA), high-fidelity variants and
+  nickases. Each entry carries PAM grammar, PAM side, spacer length, cut offset,
+  end chemistry and a literature reference.
+* `GuideFinder#candidates(sequence, nuclease:)` **[v0.1]** — scans both strands for
+  PAM matches, extracts spacers, returns `Guide` values with 0-based half-open
+  coordinates, strand, PAM, cut site and GC content.
+* `Scoring.on_target(guide)` **[v0.1]** — heuristic composite from GC window,
+  homopolymer runs, poly-T terminator, position-specific nucleotide preferences;
+  replaced by Rule Set 2/3 and DeepSpCas9 in **[v0.4]**.
+* `Scoring.cfd(guide, offtarget)` **[v0.1]** — CFD-style mismatch penalty,
+  position- and substitution-weighted, with a PAM factor.
+* `OffTarget.scan(guide, reference, max_mismatches:)` **[v0.1]** — mismatch-tolerant
+  search over a reference slice; native kernel when available, identical pure-Ruby
+  fallback otherwise; genome-wide and GPU-accelerated in **[v0.4]**.
+* `GuideFinder#apply_variants(guides, variants)` **[v0.2]** — overlays the
+  patient's own variants; a SNP in the PAM or the seed region invalidates a
+  candidate and the candidate is reported as invalidated, not silently dropped.
+* `BaseEditor.window(editor, guide)` **[v0.4]** — ABE/CBE editing window, bystander
+  edits in that window, predicted off-target deamination.
+* `PrimeEditor.design(target, edit)` **[v0.4]** — pegRNA: primer binding site,
+  reverse-transcriptase template, epegRNA 3′ stabilising motif, and the PE3/PE5
+  nicking guide.
+* `Epigenome.place(tss, effector)` **[v0.4]** — dCas9-VPR / KRAB placement relative
+  to the transcription start site for CRISPRa / CRISPRi.
+* `LargeInsert.plan(site, cargo)` **[v0.4]** — PASTE, Bxb1 attachment sites, prime
+  editing plus recombinase.
+* `Repair.predict(guide)` **[v0.4]** — inDelphi / FORECasT-style indel spectrum and
+  the frameshift probability that decides whether a knockout actually knocks out.
+
+### Domain 4 — Donors and repair templates
+
+* `Donor.design(edit, format:)` **[v0.5]** — ssODN, dsDNA or AAV donor; homology
+  arm length and asymmetry, strand choice, silent re-cut blocking mutations,
+  selection cassette, reading frame and splice-site safety.
+
+### Domain 5 — Constructs and in-silico cloning
+
+* `Plasmid` **[v0.5]** — circular or linear construct with features, restriction
+  sites and ORFs.
+* `Promoter.registry` **[v0.5]** — U6, H1, tissue-specific and inducible promoters,
+  polyA, WPRE, ITR elements.
+* `Codon.optimise(orf, organism:)` **[v0.5]** — codon optimisation with GC control,
+  secondary-structure avoidance and removal of critical restriction sites.
+* `Cloning.golden_gate` / `.gibson` / `.restriction` **[v0.5]** — virtual assembly
+  with junction checking.
+* `Primer.design(target, assay:)` **[v0.5]** — PCR, qPCR, Sanger and NGS-amplicon
+  primers.
+* `Export.genbank` / `.sbol` / `.synthesis_order` **[v0.5]** — construct export and
+  oligo / gBlock order sheets.
+
+### Domain 6 — Delivery
+
+* `Payload.new(format:)` **[v0.6]** — RNP, mRNA + sgRNA with chemical modifications
+  (2′-O-methyl, phosphorothioate), or plasmid.
+* `LNP.compose(payload)` **[v0.6]** — lipid composition, N/P ratio, hepatic tropism,
+  repeat-dosing behaviour.
+* `AAV.plan(cargo, serotype:)` **[v0.6]** — serotype tropism, the ~4.7 kb packaging
+  limit, split-intein strategies, pre-existing anti-AAV immunity.
+* `Lentivirus.risk(cargo)` **[v0.6]** — integration profile and genotoxicity risk.
+* `Electroporation.dose(cell_type, payload)` **[v0.6]** — ex vivo dose calculator.
+* `Biodistribution.model(route, payload)` **[v0.6]** — organ distribution estimate.
+
+### Domain 7 — Validation and data analysis
+
+* `Assay::T7E1`, `Assay::TIDE` **[v0.7]** — mismatch-cleavage quantification and
+  TIDE/ICE deconvolution from Sanger electropherograms.
+* `Pipeline::AmpliconNGS` **[v0.7]** — CRISPResso2-style: editing efficiency, indel
+  spectrum, allele table, HDR versus NHEJ.
+* `OffTarget::Empirical.import(kind, path)` **[v0.7]** — GUIDE-seq, CIRCLE-seq /
+  CHANGE-seq, DISCOVER-seq, rhAmpSeq.
+* `Structural.detect(alignments)` **[v0.7]** — large deletions, translocations,
+  chromosome loss, chromothripsis, vector integration.
+* `Response.p53`, `Immunogenicity.epitopes` **[v0.7]** — p53 activation and Cas9 MHC
+  epitope / pre-existing antibody assessment; `Mosaicism.estimate`.
+* `Functional.summarise` **[v0.7]** — expression, protein, phenotype, scRNA-seq.
+
+### Domain 8 — Modelling and simulation
+
+* `Structure.fetch(id)` **[v0.8]** — PDB and AlphaFold models.
+* `Complex.model(cas, grna, dna)` **[v0.8]** — Cas9–gRNA–DNA complex assembly.
+* `Energetics.hybridisation(guide)` / `Rna.fold(grna)` **[v0.8]** — duplex energy
+  and guide secondary structure.
+* `PKPD.simulate(dose, model)` / `QSP.simulate` **[v0.8]** — dose prediction and
+  population pharmacology.
+
+### Domain 9 — Laboratory layer (ELN / LIMS)
+
+* `Protocol` **[v0.9]** — versioned protocols with diffs.
+* `Inventory` **[v0.9]** — plasmids, cell lines, oligos, strains; sample and
+  passage tracking.
+* `Experiment` **[v0.9]** — register linking project → construct → experiment →
+  raw data → conclusion.
+* `Pipeline.export(:nextflow | :snakemake)` **[v0.9]** — reproducible pipeline and
+  container specification.
+* `Audit.trail` **[v0.1, extended v0.9]** — append-only record of every decision,
+  gate result and export.
+
+### Domain 10 — Safety, ethics and law
+
+* `Safety::Gate.evaluate(design)` **[v0.1]** — the gate. Returns `:pass`,
+  `:flagged` or `:refused` with reasons; `:refused` stops the workflow.
+* `Safety::Germline.refuse?(context)` **[v0.1]** — detects germline context and
+  heritable intent; always refuses, never configurable.
+* `Safety::SensitiveGenes.flag(gene)` **[v0.1, curated v0.10]** — enhancement and
+  heritable-trait lists; flags for oversight.
+* `Safety::Biosafety.classify(design)` **[v0.1]** — BSL-1/2 classification and GMO
+  obligations; committee submission packets in **[v0.10]**.
+* `Safety::DataProtection.check(project)` **[v0.10]** — GDPR special-category
+  handling of genetic data, consent records, retention.
+* `Regulatory.path(programme)` **[v0.10]** — EU/EMA ATMP, FDA IND / RMAT, GLP
+  toxicology, GMP manufacturing, CMC documentation, batch-release specifications.
+
+### Domain 11 — Translational path
+
+* `Milestone.plan(programme)` **[v0.11]** — target selection to clinical trial.
+* `Model.animal(programme)` **[v0.11]** — humanised mice, non-human primates.
+* `Tox.plan`, `GoNoGo.evaluate`, `Cost.estimate` **[v0.11]** — toxicology and
+  tumorigenicity studies, go / no-go criteria, cost and time.
+
+### Domain 12 — Technical architecture
+
+* `RbBioLab.capabilities` **[v0.1]** — which native kernels, GPU devices and
+  optional gems are active.
+* `Native.bind(symbol, signature)` **[v0.1]** — Fiddle binding with a pure-Ruby
+  fallback registry.
+* `Plugin.register(kind, name, callable)` **[v0.4]** — plug-ins for editing systems
+  and scoring models.
+* `Format::*` **[v0.1 → v0.7]** — FASTA, GenBank, SBOL, VCF, BAM/CRAM, GFF3, FASTQ.
+* `Report.render(project, format:)` **[v0.9]** — PDF / HTML reports for
+  documentation and publication.
+
+### Domain 13 — User interface
+
+* `Gui::Application` **[v0.1]** — GTK4 application, window, research-use-only banner.
+* `Gui::ProjectDashboard` **[v0.1]** — project cards, counts, recent activity.
+* `Gui::SequenceView` **[v0.1]** — annotated sequence browser with coordinates.
+* `Gui::GuideTable` **[v0.1]** — candidate table with filtering and sorting.
+* `Gui::OffTargetView` **[v0.1]** — off-targets with per-position mismatches.
+* `Gui::GenomeBrowser` **[v0.2]**, `Gui::PlasmidEditor` **[v0.5]**,
+  `Gui::Wizard` **[v0.3]** — genome tracks, plasmid maps, guided workflow.
+* `Render::Vulkan` **[v0.1]** — instanced track renderer with headless PNG capture;
+  molecular viewer in **[v0.8]**.
+
+### Visual-test functions (see VISUAL.md)
+
+* `Visual::Reporter#capture(kind, description, expected:)` — records one step of a
+  sequence: writes the PNG, appends the entry to `sequence.json`.
+* `Visual::Reporter#finding(severity, text)` — attaches an INFO / WARNING / ERROR
+  finding to the current step.
+* `Visual::Reporter#significant_frame_interval=` — *n* for render steps.
+* `Visual::Reporter#describe_for_ai(step)` — renders the step as the review block
+  specified in VISUAL.md §4.
+* `Visual::Reporter#finish` — writes `report.md` and returns the run status; any
+  ERROR makes the status `:failed`.
+* `Visual::Diff.compare(baseline, actual, critical_regions:)` — perceptual
+  comparison with the thresholds in VISUAL.md §5.

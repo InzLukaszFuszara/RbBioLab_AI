@@ -1,0 +1,71 @@
+# RbBioLab AI
+
+A desktop workbench for **in-silico genome-editing design**: reference data, target
+selection, nuclease and guide design, repair donors, in-silico cloning, delivery
+planning, validation pipelines, modelling, an electronic lab notebook, and a
+safety / ethics / law gate that sits *inside* the workflow rather than beside it.
+
+> **Research use only.** RbBioLab AI is a design and analysis tool. Nothing it
+> produces is approved, validated, or intended for use in humans. Germline
+> (heritable) editing is **not supported** and is blocked by design — see
+> [Safety gate](#safety-gate).
+
+## Architecture
+
+| Layer | Technology | Why |
+|---|---|---|
+| Main program, domain logic, CLI | **Ruby 3.3+** | Expressive modelling of the biology domain; fast iteration |
+| Compute kernels (off-target scan, alignment, scoring) | **Rust** (`cdylib`, C ABI) | Genome-wide scans are the hot path; multi-core, no GC pauses |
+| Ruby ↔ Rust bridge | `Fiddle` (Ruby stdlib) | No compiler toolchain needed at install time for the pure-Ruby fallback |
+| GUI | **GTK4** (`gtk4` gem / ruby-gnome) | Native Linux and Windows desktop UI |
+| Rendering | **Vulkan** (`ash` from Rust) | Genome / off-target / structure views at interactive frame rates |
+
+Every native capability has a **pure-Ruby fallback**, so the application runs —
+more slowly — with no compiled extension and no GPU. `RbBioLab.capabilities`
+reports what is active.
+
+## Quick start
+
+```sh
+bundle install                      # add RBBIOLAB_WITH_GUI=1 for the GTK4 bindings
+bundle exec rake native             # optional: build the Rust kernels
+bundle exec rake test               # unit tests (Ruby and Rust) + linters
+bundle exec rake cucumber           # behavioural tests
+bundle exec rake visual             # visual scenarios (see VISUAL.md)
+bin/rbbiolab help
+```
+
+The GTK4 bindings need the GTK 4 development packages, so they are installed
+only when `RBBIOLAB_WITH_GUI=1` is set; everything else works without them.
+
+Design guides against a FASTA target:
+
+```sh
+bin/rbbiolab guides --fasta examples/HBB_exon1.fa --nuclease SpCas9 --top 20
+bin/rbbiolab safety --gene HBB --context hspc --delivery rnp
+bin/rbbiolab capabilities
+```
+
+## Documentation
+
+* [KNOWLEDGE.md](KNOWLEDGE.md) — project rules and the description of every function in the roadmap and the visual-test system
+* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v1.0 with growing feature coverage
+* [VISUAL.md](VISUAL.md) — visual-test rules (PNG sequences, INFO / WARNING / ERROR)
+* [CHANGELOG.md](CHANGELOG.md) — what changed, per release
+* API reference: `rake rdoc` → `doc/index.html`
+
+## Safety gate
+
+The safety module is a gate, not a report. Any design that targets a germline
+context (zygote, embryo, gamete, germline cell type) is rejected before it can
+reach construct design, and designs touching curated sensitive-gene lists are
+flagged for oversight. See `lib/rbbiolab/safety/` and KNOWLEDGE.md §10.
+
+## Licensing
+
+* **Code** — GNU General Public License v3.0 or later ([LICENSE](LICENSE))
+* **Documentation and content** — Creative Commons Attribution-ShareAlike 4.0 International ([LICENSES/CC-BY-SA-4.0.txt](LICENSES/CC-BY-SA-4.0.txt))
+
+Third-party libraries and reference datasets keep their own licences; they are
+recorded in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) and no dataset is
+redistributed inside this repository.

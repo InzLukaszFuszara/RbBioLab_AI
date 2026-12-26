@@ -1,0 +1,21 @@
+[package]
+name = "rbbiolab_native"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+license = "GPL-3.0-or-later"
+description = "Compute kernels for RbBioLab AI: PAM scanning, off-target search, reverse complement"
+repository = "https://github.com/InzLukaszFuszara/RbBioLab_AI"
+publish = false
+
+[lib]
+name = "rbbiolab_native"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
