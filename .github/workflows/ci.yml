@@ -20,15 +20,17 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            libgtk-4-dev xvfb x11-apps imagemagick
+            libgtk-4-dev xvfb x11-apps imagemagick pkg-config
+          # The gobject-introspection gem builds against the GIR development
+          # package, whose name changed between Ubuntu releases.
+          sudo apt-get install -y --no-install-recommends libgirepository1.0-dev \
+            || sudo apt-get install -y --no-install-recommends libgirepository-2.0-dev
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"
           bundler-cache: true
-        env:
-          RBBIOLAB_WITH_GUI: "1"
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable

@@ -30,6 +30,10 @@ module Visual
     # Standard deviation below which a screenshot counts as blank.
     BLANK_STDDEV = 1.0
 
+    # ImageMagick 7 renamed the tools: +magick+ where it exists, the version 6
+    # names otherwise. Resolved once, because every capture shells out.
+    IMAGEMAGICK = system("command -v magick > /dev/null 2>&1") ? ["magick"] : [].freeze
+
     # [RbBioLab::Gui::MainWindow] the window contents under test.
     attr_reader :window
     # [RbBioLab::Visual::Reporter] the reporter collecting the sequence.
@@ -142,7 +146,8 @@ module Visual
 
     # A PNG of the current display, or <tt>[nil, reason]</tt>.
     def screenshot
-      png, status = Open3.capture2("sh", "-c", "xwd -root -silent | convert xwd:- png:-",
+      converter = (IMAGEMAGICK + ["convert"]).join(" ")
+      png, status = Open3.capture2("sh", "-c", "xwd -root -silent | #{converter} xwd:- png:-",
                                    binmode: true)
       return [nil, "xwd/convert exited #{status.exitstatus}"] unless status.success?
       return [nil, "empty screenshot"] if png.empty?
@@ -152,8 +157,8 @@ module Visual
 
     # Whether a frame carries no visible content.
     def blank?(png)
-      out, status = Open3.capture2("identify", "-format", "%[standard-deviation]", "png:-",
-                                   stdin_data: png, binmode: true)
+      out, status = Open3.capture2(*IMAGEMAGICK, "identify", "-format", "%[standard-deviation]",
+                                   "png:-", stdin_data: png, binmode: true)
       return false unless status.success?
 
       out.to_f < BLANK_STDDEV
