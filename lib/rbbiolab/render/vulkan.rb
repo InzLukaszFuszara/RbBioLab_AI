@@ -86,6 +86,27 @@ module RbBioLab
 
         # Total number of lanes across every track.
         def lane_count = @tracks.sum { |t| t[:lanes].length }
+
+        # [Array<Hash>] the rings added so far.
+        def rings = (@rings ||= [])
+
+        # :call-seq:
+        #   ring(name, radius:, thickness:, arcs:) -> hash
+        #
+        # Adds a ring: a circular band of arcs, for a plasmid map. +arcs+ are
+        # <tt>[start, stop, rgba]</tt> triples in scene coordinates, which are
+        # wrapped onto the circle by #view, so the whole construct is one full
+        # turn. The ring is drawn clockwise from twelve o'clock, as plasmid
+        # maps are.
+        def ring(name, radius:, thickness:, arcs:)
+          entry = { name: name.to_sym, radius: Float(radius), thickness: Float(thickness),
+                    arcs: arcs }
+          rings << entry
+          entry
+        end
+
+        # Total number of arcs across every ring.
+        def arc_count = rings.sum { |entry| entry[:arcs].length }
       end
 
       # :call-seq:
@@ -145,6 +166,7 @@ module RbBioLab
           end
           y += TRACK_GAP
         end
+        scene.rings.each { |entry| draw_ring(pixels, scene, entry) }
         pixels
       end
 
@@ -170,6 +192,48 @@ module RbBioLab
 
           pixels[((y * scene.width) + x0) * 4, (x1 - x0) * 4] = colour
         end
+      end
+
+      # Fills one ring into the RGBA buffer. Each pixel inside the band is
+      # tested once: its angle round the centre gives a scene coordinate, and
+      # the arc covering that coordinate gives the colour.
+      def draw_ring(pixels, scene, entry)
+        centre = [scene.width / 2.0, scene.height / 2.0]
+        inner = entry[:radius] - (entry[:thickness] / 2)
+        outer = entry[:radius] + (entry[:thickness] / 2)
+        box = ring_box(scene, centre, outer)
+        box.each do |x, y|
+          distance = Math.hypot(x + 0.5 - centre[0], y + 0.5 - centre[1])
+          next if distance < inner || distance > outer
+
+          colour = arc_colour(scene, entry[:arcs], angle_coordinate(scene, centre, x, y))
+          next if colour.nil?
+
+          pixels[((y * scene.width) + x) * 4, 4] = colour.pack("C4")
+        end
+      end
+
+      # The pixels that could fall inside a ring of this radius.
+      def ring_box(scene, centre, outer)
+        xs = ([(centre[0] - outer).floor, 0].max..[(centre[0] + outer).ceil, scene.width - 1].min)
+        ys = ([(centre[1] - outer).floor, 0].max..[(centre[1] + outer).ceil, scene.height - 1].min)
+        ys.to_a.product(xs.to_a).map { |y, x| [x, y] }
+      end
+
+      # The scene coordinate a pixel's angle stands for, measured clockwise
+      # from twelve o'clock, as a plasmid map is read.
+      def angle_coordinate(scene, centre, x, y)
+        angle = Math.atan2(x + 0.5 - centre[0], centre[1] - (y + 0.5))
+        angle += 2 * Math::PI if angle.negative?
+        view = scene.view || (0...1)
+        span = [view.last - view.first, 1].max.to_f
+        view.first + ((angle / (2 * Math::PI)) * span)
+      end
+
+      # The colour of the arc covering +coordinate+, or +nil+ where none does.
+      def arc_colour(_scene, arcs, coordinate)
+        arc = arcs.find { |start, stop, _| coordinate >= start && coordinate < stop }
+        arc&.last || nil
       end
 
       # The pixel columns <tt>[x0, x1)</tt> that a coordinate range maps to.

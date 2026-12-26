@@ -103,6 +103,12 @@ module RbBioLab
 
       # Donors, plasmids and cloning.
       def cloning_options(parser, options)
+        donor_options(parser, options)
+        part_options(parser, options)
+      end
+
+      # Donor design, digests and assembly.
+      def donor_options(parser, options)
         parser.on("--format NAME", "donor or export format") { |v| options[:format] = v }
         parser.on("--cds FROM-TO", "coding sequence range, 0-based half-open") { |v| options[:cds] = v }
         parser.on("--splice-sites LIST", Array, "exon boundary positions") do |v|
@@ -120,6 +126,20 @@ module RbBioLab
         parser.on("--name TEXT", "name for the construct") { |v| options[:name] = v }
         parser.on("--linear", "the construct is linear, not circular") { options[:linear] = true }
         parser.on("--output PATH", "file to write") { |v| options[:output] = v }
+      end
+
+      # The parts catalogue and the cassette builder.
+      def part_options(parser, options)
+        parser.on("--marker NAME", "selection marker, e.g. PuroR") { |v| options[:marker] = v }
+        parser.on("--part NAME", "catalogued part to express") { |v| options[:part] = v }
+        parser.on("--promoter NAME", "promoter part, default EFS") { |v| options[:promoter] = v }
+        parser.on("--terminator NAME", "polyA part, default SV40_polyA") do |v|
+          options[:terminator] = v
+        end
+        parser.on("--linker NAME", "linker part between a gene and a marker") do |v|
+          options[:linker] = v
+        end
+        parser.on("--excisable", "flank the cassette with loxP") { options[:excisable] = true }
       end
 
       # Patient data, assemblies and the cache.

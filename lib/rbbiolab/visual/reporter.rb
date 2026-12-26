@@ -76,7 +76,7 @@ module RbBioLab
         step = {
           index: index, kind: kind.to_sym, operation: operation.to_s,
           expected: expected.to_s, widget: widget, file: file,
-          size: @size, sha256: Digest::SHA256.hexdigest(png),
+          size: png_size(png) || @size, sha256: Digest::SHA256.hexdigest(png),
           captured_at: Time.now.utc.iso8601, findings: []
         }
         @steps << step
@@ -193,6 +193,15 @@ module RbBioLab
       private
 
       # Turns an operation description into a file-name slug.
+      # The width and height written in a PNG's header, so a step records the
+      # size of the image it captured rather than the scenario's default. A
+      # buffer that is not a PNG gives +nil+, and the default stands.
+      def png_size(png)
+        return nil unless png.to_s.byteslice(1, 3) == "PNG"
+
+        png.to_s.byteslice(16, 8).unpack("N2")
+      end
+
       def slug(text)
         text.to_s.downcase.gsub(/[^a-z0-9]+/, "-").gsub(/\A-|-\z/, "")[0, 48]
       end

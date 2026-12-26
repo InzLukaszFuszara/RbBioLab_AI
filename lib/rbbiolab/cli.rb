@@ -28,7 +28,7 @@ module RbBioLab
 
     # Commands the CLI understands.
     COMMANDS = %w[strategy guides editors pegrna modulate insert outcomes offtargets donor \
-                  plasmid digest optimise primers assemble export safety \
+                  plasmid digest optimise primers assemble cassette structure export safety \
                   cache capabilities gui version help].freeze
 
     # :call-seq:

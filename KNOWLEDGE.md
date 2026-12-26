@@ -317,9 +317,27 @@ before it is implemented; the roadmap version in brackets says when it lands.
   sheet a vendor is sent. Nothing is uploaded: the sheet is written to the
   project store and the person sends it.
 * `Render::PlasmidMap` **[v0.5]** — the construct drawn as tracks: origin,
-  features, reading frames, restriction sites and the GC-rich stretches. The map
-  is linearised at the origin; the circular ring view needs the instanced GPU
-  pipeline and is a v0.5.1 item, and the visual report says so on every run.
+  features, reading frames, restriction sites and the GC-rich stretches, cut at
+  the origin. `#circular` **[v0.5.1]** draws the ring a plasmid map usually is,
+  read clockwise from twelve o'clock, which `Scene#ring` and the arc rasteriser
+  behind it make possible.
+* `Cloning::Structure.assess` **[v0.5.1]** — what will make a sequence hard to
+  synthesise: hairpins (the loop is anchored and the stem grown outwards, so each
+  is reported once at its longest), maximal direct repeats, GC windows and
+  homopolymer runs, scored easy, moderate or hard. An inverted repeat is a
+  hairpin and is reported there, with the loop that decides whether it forms.
+  This is a sequence-level check; it computes no free energy, because that needs
+  a folding model RbBioLab AI does not have.
+* `Cloning::Parts` **[v0.5.1]** — the catalogue of construct parts: what each is,
+  how long it should be, where it comes from and what its licence says. **No part
+  sequence ships with RbBioLab AI**: a promoter written from memory would look
+  right and be wrong, so the bases come from the user's own file and a sequence
+  of the wrong length is refused as a different part. `Parts.attribution` gives
+  the lines that go out with a construct.
+* `Cloning::Cassette.build` / `.selection` **[v0.5.1]** — a cassette planned from
+  the catalogue alone: layout, size, which payload it fits (an AAV budget counts
+  both ITRs and both homology arms), the linker a marker needs after a coding
+  sequence, and what it will cost to synthesise once assembled.
 
 ### Domain 6 — Delivery
 

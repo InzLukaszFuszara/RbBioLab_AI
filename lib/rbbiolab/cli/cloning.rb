@@ -209,6 +209,53 @@ module RbBioLab
         IO::OrderSheet.write(path, [item])
       end
 
+      # +cassette+: plan an expression or selection cassette from the parts
+      # catalogue.
+      def command_cassette(options)
+        plan = cassette_plan(options)
+        @out.puts("LAYOUT      #{plan.layout}")
+        @out.puts("LENGTH      #{plan.length} bp")
+        RbBioLab::Cloning::Cassette::BUDGETS.each_key do |payload|
+          @out.puts(format("FITS        %-12s %s", payload, plan.fits?(payload) ? "yes" : "no"))
+        end
+        @out.puts("SEQUENCE    #{plan.sequence}") if plan.assembled?
+        plan.warnings.each { |warning| @out.puts("WARNING     #{warning}") }
+        plan.attribution.each { |line| @out.puts("SOURCE      #{line}") }
+      end
+
+      # The cassette the flags asked for.
+      def cassette_plan(options)
+        marker = options[:marker]
+        if marker
+          return RbBioLab::Cloning::Cassette.selection(marker: marker.to_sym,
+                                                       excisable: options[:excisable])
+        end
+
+        cds = options[:part] or raise Error, "give --marker or --part"
+        RbBioLab::Cloning::Cassette.build(promoter: (options[:promoter] || "EFS").to_sym,
+                                          cds: cds.to_sym,
+                                          terminator: (options[:terminator] || "SV40_polyA").to_sym,
+                                          linker: options[:linker]&.to_sym,
+                                          flank: options[:excisable] ? :loxP : nil)
+      end
+
+      # +structure+: report what will make a sequence hard to synthesise.
+      def command_structure(options)
+        sequence = sequence_from(options)
+        report = RbBioLab::Cloning::Structure.assess(sequence)
+        @out.puts("DIFFICULTY  #{report.difficulty}")
+        @out.puts("GC          #{(report.gc_content * 100).round(1)} %")
+        @out.puts("LONGEST RUN #{report.longest_run}")
+        report.hairpins.first(5).each do |hairpin|
+          @out.puts("HAIRPIN     #{hairpin.length} bp stem at #{hairpin.start + 1}, " \
+                    "#{hairpin.loop_length} base loop, #{(hairpin.gc * 100).round} % GC")
+        end
+        report.repeats.first(5).each do |repeat|
+          @out.puts("REPEAT      #{repeat.length} bp at #{repeat.first + 1} and #{repeat.second + 1}")
+        end
+        report.warnings.each { |warning| @out.puts("WARNING     #{warning}") }
+      end
+
       # The construct a cloning command works on.
       def construct_from(options)
         if options[:genbank]
