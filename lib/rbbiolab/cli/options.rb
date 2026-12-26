@@ -1,0 +1,86 @@
+# frozen_string_literal: true
+
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+require "optparse"
+
+module RbBioLab
+  class CLI
+    # The command line's flags, grouped by the part of the workflow they belong
+    # to. They live apart from the commands because every command shares them:
+    # a flag is declared once and means the same thing wherever it is given.
+    module Options
+      private
+
+      # Parses the options shared by every command. The flags are grouped by the
+      # part of the workflow they belong to, one declaration per flag.
+      def parse(argv)
+        options = { nuclease: "SpCas9", max_mismatches: 3, json: false }
+        OptionParser.new do |parser|
+          parser.banner = "Usage: rbbiolab <command> [options]"
+          sequence_options(parser, options)
+          design_options(parser, options)
+          target_options(parser, options)
+          data_options(parser, options)
+          parser.on("--json", "emit JSON") { options[:json] = true }
+        end.parse(argv)
+        options
+      end
+
+      # Where the target sequence comes from.
+      def sequence_options(parser, options)
+        parser.on("--fasta PATH", "FASTA file with the target sequence") { |v| options[:fasta] = v }
+        parser.on("--genbank PATH", "GenBank file with the target sequence") { |v| options[:genbank] = v }
+        parser.on("--reference PATH", "FASTA to scan for off-targets") { |v| options[:reference] = v }
+      end
+
+      # Nuclease, spacer and off-target flags.
+      def design_options(parser, options)
+        parser.on("--nuclease NAME", "nuclease, default SpCas9") { |v| options[:nuclease] = v }
+        parser.on("--spacer BASES", "protospacer for an off-target scan") { |v| options[:spacer] = v }
+        parser.on("--max-mismatches N", Integer, "off-target mismatch budget") do |v|
+          options[:max_mismatches] = v
+        end
+        parser.on("--top N", Integer, "report only the N best candidates") { |v| options[:top] = v }
+      end
+
+      # What is being treated, in which cells, and how.
+      def target_options(parser, options)
+        parser.on("--gene SYMBOL", "target gene symbol") { |v| options[:gene] = v }
+        parser.on("--context NAME", "target cell type or context") { |v| options[:context] = v }
+        parser.on("--delivery NAME", "delivery format") { |v| options[:delivery] = v }
+        parser.on("--intent TEXT", "what the design is for") { |v| options[:intent] = v }
+        parser.on("--consequence NAME", "variant consequence, e.g. missense") do |v|
+          options[:consequence] = v
+        end
+        parser.on("--inheritance NAME", "inheritance pattern, e.g. recessive") do |v|
+          options[:inheritance] = v
+        end
+        parser.on("--zygosity NAME", "heterozygous, homozygous or compound_heterozygous") do |v|
+          options[:zygosity] = v
+        end
+        parser.on("--cell-type NAME", "target cell type for the strategy") { |v| options[:cell_type] = v }
+        parser.on("--evidence LIST", Array, "functional evidence, comma separated") do |v|
+          options[:evidence] = v
+        end
+        parser.on("--last-exon", "the variant escapes nonsense-mediated decay") do
+          options[:last_exon] = true
+        end
+        parser.on("--not-cell-autonomous", "the gene product acts outside the edited cell") do
+          options[:cell_autonomous] = false
+        end
+      end
+
+      # Patient data, assemblies and the cache.
+      def data_options(parser, options)
+        parser.on("--variants PATH", "patient VCF to overlay on the candidates") do |v|
+          options[:variants] = v
+        end
+        parser.on("--chromosome NAME", "chromosome the target sits on") { |v| options[:chromosome] = v }
+        parser.on("--sample NAME", "sample in a multi-sample VCF") { |v| options[:sample] = v }
+        parser.on("--assembly NAME", "reference assembly, default GRCh38") { |v| options[:assembly] = v }
+        parser.on("--offline", "never go to the network") { options[:offline] = true }
+      end
+    end
+  end
+end

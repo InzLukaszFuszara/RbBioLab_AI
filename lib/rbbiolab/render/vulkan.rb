@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 require_relative "png"
+require_relative "device"
 require_relative "../native"
 
 module RbBioLab
@@ -15,11 +16,13 @@ module RbBioLab
     # frame; the renderer returns an RGBA buffer, which Png.encode turns into the
     # artefact a visual test needs.
     #
-    # In v0.1 the Rust side enumerates Vulkan devices and the scene is
-    # rasterised by the **CPU fallback** in this file, so that headless visual
-    # tests run on machines with no GPU and no display server. The Vulkan
-    # pipeline that replaces the fallback is instanced — one draw call per track,
-    # one instance per lane — and lands with the genome browser in v0.2.
+    # From v0.3 the Vulkan device is enumerated and selected for real through
+    # the installed loader (Render::Device), and #device reports which device
+    # was chosen. The scene itself is still rasterised by the **CPU fallback**
+    # in this file, so that headless visual tests produce identical frames on a
+    # machine with no GPU and no display server; the instanced Vulkan pipeline
+    # that replaces it — one draw call per track, one instance per lane — lands
+    # in v0.8 with the structure viewer.
     #
     #   scene = RbBioLab::Render::Vulkan::Scene.new(width: 640, height: 200)
     #   scene.track(:guides, lanes: guides.map { |g| [g.start, g.stop, [60, 160, 230, 255]] })
@@ -31,6 +34,9 @@ module RbBioLab
 
       # Colour used for a lane that was given none, RGBA.
       DEFAULT_LANE_COLOUR = [90, 170, 240, 255].freeze
+
+      # Name reported when no Vulkan device is selected.
+      CPU_BACKEND_NAME = "software rasteriser (RbBioLab CPU fallback)"
 
       # Height in pixels of one track lane.
       LANE_HEIGHT = 14
@@ -87,28 +93,43 @@ module RbBioLab
       #
       # +prefer_gpu+ false forces the CPU fallback, which is what
       # <tt>RBBIOLAB_VK_SOFTWARE=1</tt> sets for deterministic visual runs.
-      def initialize(prefer_gpu: ENV["RBBIOLAB_VK_SOFTWARE"] != "1")
+      def initialize(prefer_gpu: ENV["RBBIOLAB_VK_SOFTWARE"] != "1",
+                     prefer_device: ENV.fetch("RBBIOLAB_VK_DEVICE", nil))
         @prefer_gpu = prefer_gpu
+        @prefer_device = prefer_device
       end
 
       # :call-seq:
       #   device -> hash
       #
-      # The device a frame would be drawn on: the Vulkan device reported by the
-      # native layer, or the CPU fallback.
+      # What a frame would be drawn on. From v0.3 the Vulkan device is selected
+      # for real, through the installed loader (Render::Device), and reported
+      # with its kind and API version; the frames themselves are still drawn by
+      # the deterministic CPU rasteriser in this file, because the instanced GPU
+      # pipeline lands in v0.8. The report says which of the two it is, so a user
+      # is never told that a GPU drew a frame it did not draw.
       def device
-        return { backend: :cpu, name: "software rasteriser (RbBioLab CPU fallback)" } unless gpu?
+        selected = vulkan_device
+        return { backend: :cpu, name: CPU_BACKEND_NAME, drawn_by: :cpu_rasteriser } unless selected
 
-        { backend: :vulkan, name: Native.capabilities[:version] }
+        { backend: :vulkan, name: selected.name, kind: selected.kind, api: selected.api,
+          hardware: selected.hardware?, drawn_by: :cpu_rasteriser }
       end
 
-      # True when a Vulkan device is available and wanted.
-      def gpu? = @prefer_gpu && vulkan_device_available?
+      # True when a Vulkan device was selected and wanted.
+      def gpu? = !vulkan_device.nil?
 
-      # Whether the native layer reports a usable Vulkan device. Device
-      # selection through +ash+ lands with the genome browser in v0.2; until
-      # then every frame is rasterised by the CPU fallback.
-      def vulkan_device_available? = false
+      # :call-seq:
+      #   vulkan_device -> Render::Device::Physical or nil
+      #
+      # The Vulkan device this renderer selected, or +nil+ when the loader, the
+      # driver or the hardware is missing, or when the GPU was not wanted. The
+      # answer is worked out once per renderer.
+      def vulkan_device
+        return @vulkan_device if defined?(@vulkan_device)
+
+        @vulkan_device = @prefer_gpu ? Device.select(prefer: @prefer_device) : nil
+      end
 
       # :call-seq:
       #   frame(scene) -> string

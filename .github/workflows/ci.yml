@@ -20,7 +20,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            libgtk-4-dev xvfb x11-apps imagemagick pkg-config
+            libgtk-4-dev xvfb x11-apps imagemagick pkg-config \
+            libvulkan1 mesa-vulkan-drivers
           # The gobject-introspection gem builds against the GIR development
           # package, whose name changed between Ubuntu releases.
           sudo apt-get install -y --no-install-recommends libgirepository1.0-dev \

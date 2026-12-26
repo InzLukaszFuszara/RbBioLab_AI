@@ -16,6 +16,9 @@ require_relative "rbbiolab/design/guide_finder"
 require_relative "rbbiolab/design/scoring"
 require_relative "rbbiolab/design/off_target"
 require_relative "rbbiolab/design/variant_overlay"
+require_relative "rbbiolab/design/mechanism"
+require_relative "rbbiolab/design/target"
+require_relative "rbbiolab/design/strategy"
 require_relative "rbbiolab/data/source"
 require_relative "rbbiolab/data/cache"
 require_relative "rbbiolab/data/assembly"
@@ -26,7 +29,9 @@ require_relative "rbbiolab/safety/gate"
 require_relative "rbbiolab/project"
 require_relative "rbbiolab/gui"
 require_relative "rbbiolab/gui/ribbon"
+require_relative "rbbiolab/gui/wizard"
 require_relative "rbbiolab/render/png"
+require_relative "rbbiolab/render/device"
 require_relative "rbbiolab/render/vulkan"
 require_relative "rbbiolab/render/genome_tracks"
 require_relative "rbbiolab/visual/reporter"
@@ -64,6 +69,7 @@ module RbBioLab
       ruby: RUBY_DESCRIPTION,
       native: Native.capabilities,
       render: Render::Vulkan.new.device,
+      vulkan: Render::Device.diagnosis,
       gui: gui_available?
     }
   end
@@ -80,6 +86,23 @@ module RbBioLab
     true
   rescue LoadError, StandardError
     false
+  end
+
+  # :call-seq:
+  #   RbBioLab.plan_strategy(gene:, consequence:, cell_type:, **options) -> Strategy::Plan
+  #
+  # The step before guide design: classify the disease mechanism, resolve the
+  # target cell context and rank the editing strategies that treat it. The
+  # options are those of Design::Strategy.plan.
+  #
+  #   plan = RbBioLab.plan_strategy(gene: "HBB", consequence: :missense,
+  #                                 inheritance: :recessive, cell_type: :hspc)
+  #   plan.recommended.label   # => "Point correction"
+  #
+  # Raises SafetyRefusal for a germline target: the gate runs before any
+  # strategy is produced, so no plan exists for an edit that is refused.
+  def plan_strategy(gene:, consequence:, cell_type:, **options)
+    Design::Strategy.plan(gene: gene, consequence: consequence, cell_type: cell_type, **options)
   end
 
   # :call-seq:

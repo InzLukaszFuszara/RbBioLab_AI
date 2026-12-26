@@ -9,6 +9,52 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-26
+
+Target selection: what the variant does, which cells are edited, and which kind
+of edit treats it — decided and explained before any guide is designed.
+
+### Added
+
+* **Disease-mechanism classifier** — `Design::Mechanism.classify` reads the
+  variant consequence, the inheritance pattern, the zygosity and any functional
+  evidence, and reports loss of function, gain of function, a dominant negative,
+  or `uncertain`. A dominant missense variant returns `uncertain` with the assay
+  to run, because a confident wrong mechanism sends the user to the bench with
+  the wrong construct.
+* **Target model** — `Design::Target` declares eight cell types (HSPC, T cell,
+  iPSC, hepatocyte, CNS neuron, RPE, airway epithelium, skeletal muscle) with
+  tissue, ex vivo or in vivo mode, cell cycle, HDR competence, delivery formats
+  and the share of the population that has to carry the edit.
+  `Target.somatic_sufficiency` says whether a somatic edit can be enough here.
+* **Strategy planner** — `Design::Strategy.plan` ranks nine strategies against
+  the mechanism and the target cells, dropping homology-directed repair where
+  the cells cannot perform it, cautioning when an allele-specific plan has no
+  difference to aim at, and planning for both mechanisms while the mechanism is
+  uncertain. Every candidate carries its risks and the version that designs it.
+* **Wizard** — `Gui::Wizard` declares the steps as data, like the ribbon, and
+  `MainWindow#show_wizard` builds the panel: numbered steps, the ranked
+  strategies and a rationale panel. The ribbon's Home tab gained a Target group
+  (Target cells, Mechanism, Strategy) and its Wizard command is now live.
+* **Vulkan device selection** — `Render::Device` enumerates and selects physical
+  devices through the installed Vulkan loader with Fiddle: no binding gem, no
+  build step, and enumeration never creates a logical device.
+  `RbBioLab.capabilities` and `rbbiolab capabilities` report what was found.
+* **`rbbiolab strategy`** — the whole plan on the command line, as a table with
+  its rationale or as JSON, with `--consequence`, `--inheritance`, `--zygosity`,
+  `--cell-type`, `--evidence`, `--last-exon` and `--not-cell-autonomous`.
+* **`wizard-strategy` visual scenario** — opens the wizard, walks steps 1 and 2
+  and photographs each; it caught a column-alignment defect in the strategy
+  table, which is fixed.
+
+### Changed
+
+* `Render::Vulkan#device` now reports the real device, its kind and its API
+  version, and states in `drawn_by` that the CPU rasteriser drew the frame. The
+  instanced GPU pipeline moves to v0.3.1; the roadmap says so rather than
+  implying this version draws on the GPU.
+* The renderer accepts `RBBIOLAB_VK_DEVICE` to prefer a device by name.
+
 ## [0.2.0] - 2026-12-26
 
 Reference data with an offline cache, the patient-variant overlay, the ribbon,

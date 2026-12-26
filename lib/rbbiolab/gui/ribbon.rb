@@ -45,8 +45,14 @@ module RbBioLab
                 { id: :open_fasta, label: "Open FASTA", action: "app.sequence-open-fasta" },
                 { id: :open_genbank, label: "Open GenBank", action: "app.sequence-open-genbank" }
               ] },
+            { label: "Target",
+              commands: [
+                { id: :target_context, label: "Target cells", action: "app.target-context" },
+                { id: :mechanism, label: "Mechanism", action: "app.target-mechanism" },
+                { id: :strategy, label: "Strategy", action: "app.target-strategy" }
+              ] },
             { label: "Workflow",
-              commands: [{ id: :wizard, label: "Wizard", action: "app.wizard", enabled: false }] }
+              commands: [{ id: :wizard, label: "Wizard", action: "app.wizard" }] }
           ]
         },
         {

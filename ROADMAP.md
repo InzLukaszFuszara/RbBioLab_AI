@@ -23,12 +23,12 @@ Skeleton that every later version builds on, plus a usable guide designer.
 * **[R]** Project model: project → construct → experiment → data → conclusion links, JSON persistence
 * **[G]** GTK4 shell: project dashboard, sequence view, guide candidate table with sort/filter
 * **[V]** Render layer behind `Render::Vulkan`: track scene model, headless PNG capture
-  through a deterministic CPU rasteriser; Vulkan device selection and the
-  instanced GPU pipeline land in v0.3
+  through a deterministic CPU rasteriser; Vulkan device selection lands in v0.3
+  and the instanced GPU pipeline in v0.3.1
 * **[R]** Visual-test reporter: PNG sequences with INFO / WARNING / ERROR findings
 * CLI (`bin/rbbiolab`), RSpec unit tests, RuboCop + Clippy, Cucumber features, RDoc, AppImage and MSVC packaging scripts, CI
 
-## v0.2.0 — Reference data, offline cache and the ribbon *(current)*
+## v0.2.0 — Reference data, offline cache and the ribbon *(released)*
 
 * **[R]** Source registry: every external dataset with its licence, attribution and
   restricted flag; nothing is redistributed, everything is fetched into the user's cache
@@ -59,14 +59,32 @@ Skeleton that every later version builds on, plus a usable guide designer.
 * ClinVar / gnomAD / OMIM / HPO / MONDO lookup layer; GTEx, HPA and DepMap annotation
 * 2-bit style local genome store **[N]**; **[V]** GPU-drawn coverage tracks
 
-## v0.3.0 — Target selection and strategy
+## v0.3.0 — Target selection and strategy *(current)*
 
-* Disease-mechanism classifier: loss-of-function, gain-of-function, dominant negative
-* Strategy planner: knockout, point correction, knock-in, silencing, overexpression, exon skipping, allele-specific editing
-* Target tissue / cell type model; ex vivo (HSPC, T cell) vs in vivo mode
-* Somatic-sufficiency analysis; germline block enforced at strategy level
-* **[G]** Wizard step 1–2 with rationale panel, reached from the ribbon's Home tab
-* **[V]** Vulkan device selection and the instanced GPU pipeline replacing the CPU rasteriser
+* **[R]** Disease-mechanism classifier (`Design::Mechanism`): loss of function, gain of
+  function, dominant negative, and an honest `uncertain` with the assay to run next;
+  supplied functional evidence outranks the heuristics
+* **[R]** Target model (`Design::Target`): eight cell types with tissue, ex vivo or
+  in vivo mode, cell cycle, HDR competence, delivery formats and the share of the
+  population that has to carry the edit
+* **[R]** Strategy planner (`Design::Strategy`): point correction, exon skipping, gene
+  addition, upregulation, regulatory edit, allele-specific knockout, silencing,
+  knockout and RNA targeting, scored against the mechanism and the target cells, each
+  with its cautions, risks and the version that designs it
+* **[R]** Somatic-sufficiency analysis; the germline block runs before any strategy is
+  produced, so a germline target yields no plan at all
+* **[G]** Wizard steps 1–3 with the rationale panel, reached from the ribbon's Home tab;
+  later steps are listed and disabled
+* **[V]** Vulkan device enumeration and selection for real (`Render::Device`) through the
+  installed loader with no binding gem; frames are still drawn by the deterministic CPU
+  rasteriser, and the report says so
+* `rbbiolab strategy` on the command line
+
+## v0.3.1 — The instanced Vulkan pipeline
+
+* **[V]** Instanced GPU pipeline — one draw call per track, one instance per lane —
+  replacing the CPU rasteriser where a device was selected, with the rasteriser kept as
+  the fallback and as the reference the visual baselines are compared against
 
 ## v0.4.0 — Full nuclease and editor design
 
