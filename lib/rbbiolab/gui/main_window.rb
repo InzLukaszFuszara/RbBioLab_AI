@@ -8,6 +8,7 @@ require_relative "ribbon"
 require_relative "wizard"
 require_relative "wizard_panel"
 require_relative "panels"
+require_relative "plasmid_panel"
 
 module RbBioLab
   module Gui
@@ -35,7 +36,10 @@ module RbBioLab
         wizard: Wizard::WIDGET_ID,
         wizard_prompt: "rbbiolab-wizard-prompt",
         wizard_strategies: "rbbiolab-wizard-strategies",
-        wizard_rationale: "rbbiolab-wizard-rationale"
+        wizard_rationale: "rbbiolab-wizard-rationale",
+        plasmid: "rbbiolab-plasmid-map",
+        plasmid_features: "rbbiolab-plasmid-features",
+        plasmid_digest: "rbbiolab-plasmid-digest"
       }.freeze
 
       # Columns of the guide table, in order.
@@ -162,6 +166,19 @@ module RbBioLab
         @work_area.visible = false
         @root.append(panel)
         @wizard_panel = panel
+      end
+
+      # :call-seq:
+      #   show_plasmid(construct, enzymes: []) -> Gtk::Box
+      #
+      # Shows a construct's map in the work area: a summary line, the features
+      # annotated on it, and the fragments the named enzymes would cut it into.
+      # The panel itself is built by PlasmidPanel.
+      def show_plasmid(construct, enzymes: [])
+        panel = PlasmidPanel.build(self, construct, enzymes)
+        @work_area.visible = false
+        @root.append(panel)
+        @plasmid_panel = panel
       end
 
       # :call-seq:

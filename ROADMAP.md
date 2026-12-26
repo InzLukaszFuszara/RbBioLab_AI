@@ -107,7 +107,7 @@ Skeleton that every later version builds on, plus a usable guide designer.
 * **[G]** Ribbon: the Editors group is live and the wizard reaches its Editor step
 * `rbbiolab editors`, `pegrna`, `modulate`, `insert` and `outcomes`
 
-## v0.4.1 — Genome-wide and bulge-tolerant off-target search *(current)*
+## v0.4.1 — Genome-wide and bulge-tolerant off-target search *(released)*
 
 * **[N]** Bulge-tolerant Rust kernel: DNA bulges (the site has bases the guide does
   not) and RNA bulges (the guide has bases the site does not), best alignment per
@@ -121,14 +121,32 @@ Skeleton that every later version builds on, plus a usable guide designer.
   so inDelphi or FORECasT can be installed locally without being reimplemented here
 * `rbbiolab offtargets --genome` and `--max-bulge`
 
-## v0.5.0 — Donors and in-silico cloning
+## v0.5.0 — Donors and in-silico cloning *(current)*
 
-* Donor design: ssODN vs dsDNA vs AAV donor, homology-arm length and asymmetry, silent re-cut blocking mutations, selection cassettes, frame and splice-site awareness
-* Plasmid editor: maps, restriction sites, ORFs, promoters (U6, H1, tissue-specific, inducible), polyA, WPRE, ITR
-* Codon optimisation, restriction-site removal, GC and secondary-structure control
-* Virtual Golden Gate / Gibson / restriction cloning; primer design (PCR, qPCR, Sanger, NGS amplicon)
-* Export: GenBank, SBOL, synthesis order sheets (oligo, gBlocks)
-* **[G]** Circular and linear plasmid editor; **[V]** GPU-drawn plasmid map
+* **[R]** Donor design: ssODN, dsDNA, plasmid or AAV donor chosen by the size of
+  the edit; asymmetric arms for an oligo and symmetric arms otherwise; silent
+  re-cut blocking at the PAM first and the seed second; frame and splice-site
+  checks; a vendor order line
+* **[R]** Plasmid editor: sites on both strands and across the origin, digests
+  with the ends each fragment carries, reading frames, and the short signatures
+  a construct is recognised by
+* **[R]** Codon optimisation with restriction-site removal, GC windows and
+  homopolymer control, the protein held invariant
+* **[R]** Virtual Golden Gate, Gibson and restriction cloning with junction
+  checking; primer design for PCR, qPCR, Sanger and NGS amplicons from the
+  nearest-neighbour model
+* **[R]** Export: GenBank that reads back unchanged, SBOL 3, synthesis order
+  sheets
+* **[G]** Plasmid editor panel in the Construct tab of the ribbon; **[V]** the
+  plasmid map drawn as tracks
+
+## v0.5.1 — Plasmid editor, second pass
+
+* **[V]** GPU-drawn circular plasmid map, which needs the instanced pipeline
+* **[R]** Selection cassettes and the promoter library (U6, H1, tissue-specific,
+  inducible, polyA, WPRE, ITR) as annotated parts rather than motifs
+* **[R]** Secondary-structure prediction for synthesis checks, which needs a
+  folding model and is not a motif search
 
 ## v0.6.0 — Delivery planning
 

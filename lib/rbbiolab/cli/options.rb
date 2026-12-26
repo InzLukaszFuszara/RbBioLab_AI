@@ -23,6 +23,7 @@ module RbBioLab
           target_options(parser, options)
           editor_options(parser, options)
           data_options(parser, options)
+          cloning_options(parser, options)
           parser.on("--json", "emit JSON") { options[:json] = true }
         end.parse(argv)
         options
@@ -98,6 +99,27 @@ module RbBioLab
         parser.on("--cargo N", Integer, "cargo length in base pairs") { |v| options[:cargo] = v }
         parser.on("--system NAME", "integrase system, default Bxb1") { |v| options[:system] = v }
         parser.on("--model NAME", "on-target scoring model") { |v| options[:model] = v }
+      end
+
+      # Donors, plasmids and cloning.
+      def cloning_options(parser, options)
+        parser.on("--format NAME", "donor or export format") { |v| options[:format] = v }
+        parser.on("--cds FROM-TO", "coding sequence range, 0-based half-open") { |v| options[:cds] = v }
+        parser.on("--splice-sites LIST", Array, "exon boundary positions") do |v|
+          options[:splice_sites] = v.map { |value| Integer(value) }
+        end
+        parser.on("--insert PATH", "FASTA with the insert") { |v| options[:insert] = v }
+        parser.on("--insert-sequence BASES", "bases to insert") { |v| options[:insert_sequence] = v }
+        parser.on("--enzymes LIST", Array, "restriction enzymes") { |v| options[:enzymes] = v }
+        parser.on("--route NAME", "restriction, golden_gate or gibson") { |v| options[:route] = v }
+        parser.on("--purpose NAME", "pcr, qpcr, sanger or ngs") { |v| options[:purpose] = v }
+        parser.on("--keep LIST", Array, "codon indices to leave alone") { |v| options[:keep] = v }
+        parser.on("--min-codons N", Integer, "shortest reading frame to report") do |v|
+          options[:min_codons] = v
+        end
+        parser.on("--name TEXT", "name for the construct") { |v| options[:name] = v }
+        parser.on("--linear", "the construct is linear, not circular") { options[:linear] = true }
+        parser.on("--output PATH", "file to write") { |v| options[:output] = v }
       end
 
       # Patient data, assemblies and the cache.

@@ -9,9 +9,11 @@ module RbBioLab
   module IO
     # Minimal GenBank flat-file reader: LOCUS, DEFINITION, FEATURES and ORIGIN.
     #
-    # It reads enough to open a construct or an annotated region; the full
-    # round-trip writer, qualifiers with line continuations and the +join()+
-    # location grammar arrive with the plasmid editor in v0.5.
+    # It reads enough to open a construct or an annotated region, and since
+    # v0.5 writes a record back out with its features. The +join()+ location
+    # grammar is still read as a single span; a feature that uses it round-trips
+    # as the span it covers, which the writer marks with a +/note+ rather than
+    # losing quietly.
     module Genbank
       # One annotated feature of a GenBank record.
       #
@@ -115,6 +117,74 @@ module RbBioLab
       end
 
       private_class_method :definition_of, :origin_of, :features_of, :feature_for
+
+      # Bases per line in the ORIGIN block, as GenBank writes them.
+      ORIGIN_WIDTH = 60
+
+      # Bases per group within an ORIGIN line.
+      ORIGIN_GROUP = 10
+
+      # :call-seq:
+      #   Genbank.write(path, record) -> integer
+      #
+      # Writes +record+ to +path+ and returns the number of bytes written.
+      def write(path, record)
+        File.write(path, dump(record))
+      end
+
+      # :call-seq:
+      #   Genbank.dump(record) -> string
+      #
+      # The record as a GenBank flat file: LOCUS, DEFINITION, the FEATURES
+      # table and ORIGIN. Coordinates go back to 1-based inclusive, which is
+      # what the format uses.
+      def dump(record)
+        sequence = record.sequence
+        definition = (record.definition || record.locus.to_s).sub(/\.\z/, "")
+        [locus_line(record, sequence), "DEFINITION  #{definition}.",
+         "FEATURES             Location/Qualifiers",
+         *Array(record.features).map { |feature| feature_lines(feature) },
+         "ORIGIN", *origin_lines(sequence.to_s), "//", ""].join("\n")
+      end
+
+      # The LOCUS line, with today's date, as GenBank dates a record.
+      def locus_line(record, sequence)
+        shape = record.circular? ? "circular" : "linear"
+        format("LOCUS       %-16s %d bp    DNA     %-8s SYN %s",
+               record.locus || "CONSTRUCT", sequence.length, shape,
+               Time.now.strftime("%d-%b-%Y").upcase)
+      end
+
+      # One feature as its location line and its qualifier lines.
+      def feature_lines(feature)
+        location = "#{feature.start + 1}..#{feature.stop}"
+        location = "complement(#{location})" if feature.strand == :minus
+        lines = [format("     %-15s %s", feature.kind, location)]
+        feature.qualifiers.each do |key, value|
+          lines << format("                     /%s=\"%s\"", key, value)
+        end
+        lines.join("\n")
+      end
+
+      # The ORIGIN block: 60 bases a line, in groups of ten, numbered from 1.
+      def origin_lines(text)
+        text.chars.each_slice(ORIGIN_WIDTH).map.with_index do |slice, index|
+          groups = slice.each_slice(ORIGIN_GROUP).map(&:join).join(" ")
+          format("%9d %s", (index * ORIGIN_WIDTH) + 1, groups.downcase)
+        end
+      end
+
+      # :call-seq:
+      #   Genbank.record_for(plasmid, definition: nil) -> Record
+      #
+      # A Record built from a Cloning::Plasmid, so a construct designed here
+      # can be written out without the caller assembling the struct.
+      def record_for(plasmid, definition: nil)
+        Record.new(locus: plasmid.name || "CONSTRUCT",
+                   definition: definition || "Designed with RbBioLab AI.",
+                   sequence: plasmid.sequence, features: plasmid.features,
+                   circular: plasmid.circular?)
+      end
     end
   end
 end

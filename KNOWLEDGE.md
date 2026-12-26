@@ -256,24 +256,70 @@ before it is implemented; the roadmap version in brackets says when it lands.
 
 ### Domain 4 — Donors and repair templates
 
-* `Donor.design(edit, format:)` **[v0.5]** — ssODN, dsDNA or AAV donor; homology
-  arm length and asymmetry, strand choice, silent re-cut blocking mutations,
-  selection cassette, reading frame and splice-site safety.
+* `Donor.design(locus, guide:, edit:, format:, cds:, splice_sites:, arm:)` **[v0.5]** —
+  a repair template for one edit at one cut site. The format is picked from the
+  size of the edit unless the caller names one: `:ssodn`, `:dsdna`, `:plasmid` or
+  `:aav`, each with the homology arm length and the synthesis ceiling its
+  literature supports. An oligo gets the asymmetric arms of Richardson et al.
+  2016 (36 bases PAM-distal, 91 PAM-proximal) and is ordered in the sense that
+  anneals to the non-target strand; every other format gets symmetric arms.
+* `Donor.substitution` / `.insertion` / `.deletion` **[v0.5]** — the edit to
+  install, as a half-open span of the locus and what replaces it.
+* `Donor::Blocking` **[v0.5]** — how the repaired allele is kept from being cut
+  again: the PAM first, because a changed PAM abolishes binding, and otherwise
+  the six PAM-proximal seed bases, which only slow re-cutting and are reported
+  as the weaker block they are. Inside a coding sequence only changes that leave
+  the protein untouched are offered; an edit that already destroys the site asks
+  for no block at all.
+* `Donor::Plan#warnings` **[v0.5]** — a frameshift inside the coding sequence, an
+  edit within three bases of an exon boundary, a donor past the format's
+  synthesis ceiling, arms the locus is too short for, and a GC content that will
+  make synthesis hard. A selection cassette is still a v0.5.1 item: the donor
+  carries an insert of any sequence, but the cassette library is not written yet.
 
 ### Domain 5 — Constructs and in-silico cloning
 
-* `Plasmid` **[v0.5]** — circular or linear construct with features, restriction
-  sites and ORFs.
-* `Promoter.registry` **[v0.5]** — U6, H1, tissue-specific and inducible promoters,
-  polyA, WPRE, ITR elements.
-* `Codon.optimise(orf, organism:)` **[v0.5]** — codon optimisation with GC control,
-  secondary-structure avoidance and removal of critical restriction sites.
-* `Cloning.golden_gate` / `.gibson` / `.restriction` **[v0.5]** — virtual assembly
-  with junction checking.
-* `Primer.design(target, assay:)` **[v0.5]** — PCR, qPCR, Sanger and NGS-amplicon
-  primers.
-* `Export.genbank` / `.sbol` / `.synthesis_order` **[v0.5]** — construct export and
-  oligo / gBlock order sheets.
+* `Cloning::Enzyme` **[v0.5]** — 26 restriction enzymes with their cut offsets on
+  both strands, end chemistry, and whether they cut outside their site. IUPAC
+  codes are matched, so a degenerate recogniser needs no expansion.
+* `Cloning::Plasmid` **[v0.5]** — a circular or linear construct. Sites are found
+  on both strands and across the origin, which matters for a Type IIS enzyme
+  whose site is not palindromic; `#digest` returns fragments with the ends they
+  carry, `#orfs` reports the longest frame per stop codon rather than one per
+  internal ATG, and `#rotate` moves the origin with the features.
+* `Cloning::Elements.annotate` **[v0.5]** — the short, unambiguous signatures a
+  construct can be recognised by: T7, SP6 and T3 promoters, the lac operator, M13
+  priming sites, loxP and FRT, a Kozak sequence, the polyA signal, the TATA box,
+  the U6 transcription start and the sgRNA scaffold. A signature under eight
+  bases is marked as one that may be chance. Long elements — a WPRE, an AAV ITR,
+  a tissue-specific promoter — are annotated from the GenBank record they came
+  with, never guessed from a motif.
+* `Cloning::CodonOptimiser.optimise(cds, avoid:, usage:, keep:)` **[v0.5]** — moves
+  codons towards human usage, removes named restriction sites, and breaks up
+  homopolymer runs. The protein is the invariant: a rewrite that would change it
+  is rejected, and a site no synonym can remove is reported rather than left
+  silently. `keep:` protects codons a caller chose deliberately.
+* `Cloning::Primer` **[v0.5]** — melting temperatures from the unified
+  nearest-neighbour model (SantaLucia 1998) with the salt correction, and primer
+  pairs for `:pcr`, `:qpcr`, `:sanger` and `:ngs`, each with its own length,
+  temperature and product window. Each primer is picked from the 40 bases either
+  side of its ideal start, because moving a primer a little is what turns a poor
+  one into a good one.
+* `Cloning::Assembly.restriction` / `.golden_gate` / `.gibson` **[v0.5]** — virtual
+  cloning on the real sequences. Junctions are checked end by end; a fragment
+  whose ends only match the other way round is flipped, and the flip uses the
+  bottom strand, because the two strands' ends sit four bases apart and ignoring
+  that loses the overhang. An assembly that cannot work returns no product and
+  says why.
+* `IO::Genbank.dump` / `IO::Sbol.dump` / `IO::OrderSheet.dump` **[v0.5]** — export
+  as a GenBank flat file that reads back unchanged, as SBOL 3 with Sequence
+  Ontology roles where the mapping is unambiguous, and as the synthesis order
+  sheet a vendor is sent. Nothing is uploaded: the sheet is written to the
+  project store and the person sends it.
+* `Render::PlasmidMap` **[v0.5]** — the construct drawn as tracks: origin,
+  features, reading frames, restriction sites and the GC-rich stretches. The map
+  is linearised at the origin; the circular ring view needs the instanced GPU
+  pipeline and is a v0.5.1 item, and the visual report says so on every run.
 
 ### Domain 6 — Delivery
 

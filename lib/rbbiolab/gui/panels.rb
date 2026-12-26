@@ -72,6 +72,46 @@ module RbBioLab
         label.wrap = true
         label
       end
+
+      # :call-seq:
+      #   Panels.plasmid_rows(window, construct) -> array of Gtk::Label
+      #
+      # One row per feature on a construct's map: what it is, where it sits in
+      # 1-based inclusive coordinates, which strand it is on and what it is
+      # called.
+      def plasmid_rows(window, construct)
+        construct.features.map do |feature|
+          label = Gtk::Label.new(window.remember(
+                                   format("%-14s %7d %7d %-6s %s", feature.kind,
+                                          feature.start + 1, feature.stop, feature.strand,
+                                          feature.name)
+                                 ))
+          label.xalign = 0
+          label.add_css_class("monospace")
+          label
+        end
+      end
+
+      # :call-seq:
+      #   Panels.digest_rows(window, construct, enzymes) -> array of Gtk::Label
+      #
+      # One row per fragment of a digest, with the ends each fragment carries,
+      # which is what decides whether it can be ligated anywhere.
+      def digest_rows(window, construct, enzymes)
+        construct.digest(*enzymes).each_with_index.map do |fragment, index|
+          label = Gtk::Label.new(window.remember(
+                                   format("fragment %d  %7d bp  %s / %s", index + 1,
+                                          fragment.length, end_label(fragment.left),
+                                          end_label(fragment.right))
+                                 ))
+          label.xalign = 0
+          label.add_css_class("monospace")
+          label
+        end
+      end
+
+      # How a fragment end reads in the digest panel.
+      def end_label(entry) = entry.blunt? ? "blunt" : "#{entry.sequence} #{entry.kind}"
     end
   end
 end

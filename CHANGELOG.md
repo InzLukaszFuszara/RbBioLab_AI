@@ -9,6 +9,56 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-26
+
+Repair templates, and the plasmid work that turns a design into something a
+vendor can make.
+
+### Added
+
+* **Donor design** (`Design::Donor`) — a repair template for one edit at one cut
+  site. The format follows the size of the edit: a single-stranded oligo with the
+  asymmetric arms of Richardson et al. 2016, a double-stranded fragment, a
+  plasmid, or an AAV donor with the arms each needs. The plan carries the arms,
+  the strand it is ordered in, the vendor order line, and the warnings a human
+  has to answer: a frameshift inside the coding sequence, an edit on an exon
+  boundary, a donor past the synthesis ceiling, arms the locus is too short for.
+* **Re-cut blocking** (`Design::Donor::Blocking`) — the repaired allele is kept
+  from being cut again by changing the PAM, or the PAM-proximal seed when the PAM
+  cannot be changed silently. Inside a coding sequence every change leaves the
+  protein untouched, and the plan says which codon each belongs to. A seed-only
+  block is reported as the weaker block it is.
+* **Plasmid editor** (`Cloning::Plasmid`, `Cloning::Enzyme`, `Cloning::Elements`)
+  — 26 restriction enzymes, sites found on both strands and across the origin,
+  digests that carry the ends each fragment has, reading frames reported once per
+  stop codon, and the short signatures a construct is recognised by.
+* **Codon optimisation** (`Cloning::CodonOptimiser`) — human codon usage,
+  restriction-site removal and homopolymer control, with the protein as the
+  invariant and anything that cannot be fixed reported rather than left silent.
+* **Primer design** (`Cloning::Primer`) — nearest-neighbour melting temperatures
+  (SantaLucia 1998) and pairs for PCR, qPCR, Sanger and NGS amplicons, each
+  chosen from a window of starts so the pair comes out usable.
+* **Virtual cloning** (`Cloning::Assembly`) — restriction, Golden Gate and Gibson
+  assembly checked on the real sequences, with the bench protocol, and no product
+  at all when the junctions cannot work.
+* **Export** — a GenBank writer whose output reads back unchanged, SBOL 3 with
+  Sequence Ontology roles, and synthesis order sheets with the scale and
+  purification each molecule needs. Nothing is uploaded anywhere.
+* **Genetic code** (`CodonTable`) — the standard code with human codon usage.
+* **GUI** — the ribbon's Construct tab is live (Donor, Plasmid editor, Digest,
+  Assembly, Primers, Codon optimise, Export) and the plasmid panel shows a
+  construct's map and a digest of it.
+* **Rendering** (`Render::PlasmidMap`) — the construct drawn as tracks: origin,
+  features, frames, sites and GC-rich stretches, linearised at the origin.
+* **Command line** — `donor`, `plasmid`, `digest`, `optimise`, `primers`,
+  `assemble` and `export`.
+
+### Changed
+
+* `IO::Genbank` writes as well as reads.
+* The ribbon marks AAV, not the plasmid editor, as the example of a command a
+  later version will fill in.
+
 ## [0.4.1] - 2026-12-26
 
 Off-target search that covers a genome, and the sites a mismatch-only scan

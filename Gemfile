@@ -10,6 +10,10 @@ group :development, :test do
   gem "cucumber", "~> 12.0"
   gem "rake", "~> 13.0"
   gem "rdoc", ">= 6.6"
+  # Used by the exporter specs to check that the SBOL document parses. REXML is
+  # a Ruby standard library gem under the BSD-2-Clause licence, which GPL-3
+  # permits; nothing in the library itself depends on it.
+  gem "rexml", "~> 3.3"
   gem "rspec", "~> 3.13"
   gem "rubocop", "~> 1.69"
 end
