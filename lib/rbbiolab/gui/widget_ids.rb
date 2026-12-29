@@ -18,6 +18,7 @@ module RbBioLab
         ribbon: Ribbon::WIDGET_ID,
         banner: "rbbiolab-research-use-banner",
         status: "rbbiolab-status-line",
+        search: "rbbiolab-command-search",
         report: "rbbiolab-report-panel",
         form: "rbbiolab-command-form",
         result: "rbbiolab-command-result",

@@ -129,13 +129,27 @@ module RbBioLab
           help: "run the milestones one after another" }
       ].freeze
 
+      # The project's own record: the constructs and experiments it holds, and
+      # where the reference cache sits.
+      RECORD = [
+        { key: :construct, flag: "--construct", arg: "NAME", kind: :text,
+          help: "a construct in the project, by name or id" },
+        { key: :title, flag: "--title", arg: "TEXT", kind: :text,
+          help: "an experiment's title" },
+        { key: :notes, flag: "--notes", arg: "TEXT", kind: :text,
+          help: "a note kept with the record" },
+        { key: :cache_dir, flag: "--cache-dir", arg: "PATH", kind: :text,
+          help: "where reference data is cached" }
+      ].freeze
+
       # How a command's answer is printed.
       OUTPUT = [
         { key: :json, flag: "--json", kind: :flag, default: false, preset: true, help: "emit JSON" }
       ].freeze
 
       # Every parameter declared here.
-      ALL = (VALIDATION + READOUT + MODEL + LAB + LAB_ITEM + TRANSLATIONAL + OUTPUT).freeze
+      ALL = (VALIDATION + READOUT + MODEL + LAB + LAB_ITEM + TRANSLATIONAL + RECORD +
+             OUTPUT).freeze
     end
   end
 end

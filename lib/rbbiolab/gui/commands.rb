@@ -30,21 +30,11 @@ module RbBioLab
 
       # Commands that need something before they can run, with the command
       # line that does the same work now. The text is what the window shows.
-      NEEDS = {
-        apply_variants: ["a patient VCF and a guide set", "rbbiolab guides --vcf patient.vcf"],
-        add_construct: ["a project and a construct", nil],
-        add_experiment: ["a project and an experiment", nil],
-        run_gate: ["a design to put through the gate",
-                   "rbbiolab legal --gene HBB --context hspc --delivery lnp"],
-        show_flags: ["a design with flags to show", nil],
-        audit_trail: ["a project with an audit trail", nil],
-        committee: ["a project to assemble a submission from", nil],
-        packet: ["a project and a verdict", nil],
-        privacy: ["a consent record to check", nil],
-        gate: ["a programme with recorded evidence", "rbbiolab gate --milestone safety_studies"],
-        estimate: ["the stages you want estimated", "rbbiolab estimate --parallel"],
-        dossier: ["a design to assemble a dossier for", "rbbiolab dossier --gene HBB"]
-      }.freeze
+      # Since v2.0.0 every command of the ribbon has a window, so nothing is
+      # listed here. The table stays, and the code that reads it stays, because
+      # a command added to the ribbon before its window is written belongs here
+      # rather than in a button that answers nothing.
+      NEEDS = {}.freeze
 
       module_function
 
@@ -89,7 +79,11 @@ module RbBioLab
                 tide cleavage amplicon measured structural p53 readout
                 fetch_structure complex viewer hybridisation folding mfe secondary
                 dynamics kinetics
-                protocol inventory passages register pipeline trail export_report].freeze
+                protocol inventory passages register pipeline trail export_report
+                run_gate show_flags gmo consent privacy committee packet programme
+                milestones gate animal_models safety_studies estimate dossier
+                cache_status preferences capabilities about apply_variants add_construct
+                add_experiment audit_trail].freeze
 
       # Ids of the commands that ask the user for something first.
       def asks = ASKS
@@ -120,7 +114,11 @@ module RbBioLab
                    tide cleavage amplicon measured structural p53 readout
                    fetch_structure complex viewer hybridisation folding mfe secondary
                    dynamics kinetics
-                   protocol inventory passages register pipeline trail export_report].freeze
+                   protocol inventory passages register pipeline trail export_report
+                   run_gate show_flags gmo consent privacy committee packet programme
+                   milestones gate animal_models safety_studies estimate dossier
+                   cache_status preferences capabilities about apply_variants add_construct
+                   add_experiment audit_trail].freeze
 
       WINDOWS.each { |id| define_method("do_#{id}") { |window| window.ask_command(id) } }
       module_function(*WINDOWS.map { |id| "do_#{id}" })
@@ -167,96 +165,6 @@ module RbBioLab
         Response.new(id: :new_project,
                      text: "New project \"#{project.name}\", held in memory. " \
                            "Save writes it to a file.",
-                     kind: :shown)
-      end
-
-      # Every reference source with its licence, restricted ones marked.
-      def do_cache_status(window)
-        sources = Data::Source.all
-        window.show_sources(sources)
-        Response.new(id: :cache_status,
-                     text: "#{sources.length} reference source(s), " \
-                           "#{sources.count(&:restricted?)} restricted by their terms.",
-                     kind: :shown)
-      end
-
-      # The vector, route and species combinations a published study measured.
-      def do_biodistribution(window)
-        lines = Delivery::Biodistribution.studied.map do |study|
-          pattern = Delivery::Biodistribution.report(study[:vector], route: study[:route],
-                                                                     species: study[:species])
-          "#{study[:vector]} by #{study[:route]} in #{study[:species]}: " \
-            "#{pattern.tissues.map(&:name).join(" > ")} (#{pattern.reference})"
-        end
-        window.show_report("Animal biodistribution — what has been measured", lines)
-        Response.new(id: :biodistribution,
-                     text: "#{lines.length} published vector, route and species combination(s). " \
-                           "No human figure is given, by design.",
-                     kind: :shown)
-      end
-
-      # The milestones from target selection to a first-in-human application.
-      def do_milestones(window)
-        lines = Translate::Milestone.path.map do |step|
-          needs = step.needs.empty? ? "nothing before it" : step.needs.join(", ")
-          "#{step.order}. #{step.label} — after #{needs}"
-        end
-        window.show_report("Programme milestones", lines)
-        Response.new(id: :milestones,
-                     text: "#{lines.length} milestone(s). RbBioLab AI does not calculate a human " \
-                           "starting dose at the last one.",
-                     kind: :shown)
-      end
-
-      # The Safety tab's view of the programme: the same milestones the
-      # Programme tab shows, because there is one programme.
-      def do_programme(window) = do_milestones(window)
-
-      # Each animal model, and what it cannot answer.
-      def do_animal_models(window)
-        lines = Translate::AnimalModel::MODELS.map do |_name, model|
-          "#{model[:label]}: answers #{model[:answers].first}; " \
-            "cannot answer #{model[:cannot_answer].first}"
-        end
-        window.show_report("Animal models", lines)
-        Response.new(id: :animal_models,
-                     text: "#{lines.length} model(s), each with what it cannot answer.",
-                     kind: :shown)
-      end
-
-      # The toxicology studies a programme is expected to carry out.
-      def do_safety_studies(window)
-        lines = Translate::Toxicology::STUDIES.map do |name, study|
-          "#{name}: #{study[:label]} — #{study[:question]}"
-        end
-        window.show_report("Toxicology studies", lines)
-        Response.new(id: :safety_studies,
-                     text: "#{lines.length} study type(s). RbBioLab AI does not say when enough " \
-                           "has been done; the regulator does.",
-                     kind: :shown)
-      end
-
-      # What a consent record has to contain, element by element.
-      def do_consent(window)
-        lines = Safety::Consent::ELEMENTS.map { |name, requirement| "#{name}: #{requirement}" }
-        window.show_report("Consent — the elements checked", lines)
-        Response.new(id: :consent,
-                     text: "#{lines.length} element(s) checked one by one, because " \
-                           "\"consent on file\" is the sentence under which elements go missing.",
-                     kind: :shown)
-      end
-
-      # Which deliveries make a modified organism and which do not.
-      def do_gmo(window)
-        organism = Safety::Gmo::ORGANISM_DELIVERY.keys.join(", ")
-        other = Safety::Gmo::NON_ORGANISM_DELIVERY.keys.join(", ")
-        window.show_report("Contained use — what counts as a modified organism",
-                           ["A modified organism: #{organism}",
-                            "Not a modified organism: #{other}",
-                            "The clinical-trial regime applies either way."])
-        Response.new(id: :gmo,
-                     text: "A viral vector is a modified organism; an RNP, an LNP or a gold " \
-                           "particle is not. The clinical-trial regime applies either way.",
                      kind: :shown)
       end
     end

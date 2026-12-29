@@ -6,6 +6,7 @@ require "rbbiolab/gui/commands"
 require "rbbiolab/gui/document"
 require "rbbiolab/gui/form"
 require "rbbiolab/gui/windows"
+require "rbbiolab/gui/system_windows"
 
 Then("the ribbon has the tabs {string}") do |titles|
   labels = RbBioLab::Gui::Ribbon::TABS.map { |tab| tab[:label] }
@@ -77,8 +78,21 @@ class RecordingWindow
   # The design windows ask for their parameters the same way; without a display
   # there is no form to fill in, so the stand-in records what was asked for.
   def ask_command(id)
-    form = RbBioLab::Gui::Windows.for(id).form(id, @document)
+    windows = RbBioLab::Gui::Windows.for(id)
+    form = windows.form(id, @document)
     @forms << form
+    # A window that asks for nothing answers at once, as it does on screen.
+    if form.fields.empty?
+      text = begin
+        windows.run(id, @document, {}).summary
+      rescue RbBioLab::Error => e
+        # The window shows the sentence the domain layer wrote, which says
+        # what to open next; the stand-in answers the same way.
+        e.message
+      end
+      return RbBioLab::Gui::Commands::Response.new(id: id, kind: :shown, text: text)
+    end
+
     answer(id, "#{id}: #{form.needs || "press Run"}.")
   end
 
@@ -129,13 +143,20 @@ When("I press the command {string}") do |label|
 end
 
 Then("it lists every reference source with its licence") do
-  expect(@window.sources).to eq(RbBioLab::Data::Source.all)
-  expect(@response.text).to include("restricted by their terms")
+  result = RbBioLab::Gui::SystemWindows.run(:cache_status, @window.document, {})
+  expect(result.notes.join(" ")).to include("restricted by their terms")
+  listed = result.rows.flatten.map(&:to_s)
+  RbBioLab::Data::Source.all.each do |source|
+    expect(listed).to include(source.title, source.licence)
+  end
 end
 
-Then("it shows only what a published study measured, and nothing for a person") do
-  _title, lines = @window.reports.last
-  expect(lines).not_to be_empty
-  expect(lines.join(" ")).not_to match(/human|patient/i)
-  expect(@response.text).to include("No human figure is given")
+Then("it asks which serotype, route and species, and answers only for an animal") do
+  expect(@window.forms.last.fields.map { |field| field[:key] }).to include(:serotype, :route, :species)
+  result = RbBioLab::Gui::DeliveryWindows.run(:biodistribution, @window.document,
+                                              serotype: "aav9", route: "intravenous",
+                                              species: "mouse")
+  rendered = (result.lines + result.notes + Array(result.rows).flatten).join(" ")
+  expect(rendered).not_to be_empty
+  expect(rendered).not_to match(/human|patient/i)
 end

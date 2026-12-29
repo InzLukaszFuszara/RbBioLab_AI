@@ -8,6 +8,8 @@ require_relative "delivery_windows"
 require_relative "validation_windows"
 require_relative "model_windows"
 require_relative "notebook_windows"
+require_relative "safety_windows"
+require_relative "system_windows"
 
 module RbBioLab
   module Gui
@@ -20,7 +22,44 @@ module RbBioLab
     module Windows
       # The groups, in the order they are asked.
       GROUPS = [DesignWindows, ConstructWindows, DeliveryWindows, ValidationWindows,
-                ModelWindows, NotebookWindows].freeze
+                ModelWindows, NotebookWindows, SafetyWindows,
+                SystemWindows].freeze
+
+      # Which command of the command line each window carries out. This is the
+      # parity contract of v2.0.0: every command in +CLI::COMMANDS+ appears
+      # here exactly once, apart from +gui+, which is how the window starts,
+      # and +help+, which is the command line's own summary. A command added
+      # to the CLI without a window fails a spec, the way a ribbon command
+      # that answered nothing used to.
+      COVERS = {
+        strategy: %w[strategy], find_guides: %w[guides], base_editor: %w[editors],
+        prime_editor: %w[pegrna], modulator: %w[modulate], integrase: %w[insert],
+        repair_outcomes: %w[outcomes], scan_offtargets: %w[offtargets],
+        donor: %w[donor], plasmid: %w[plasmid], digest: %w[digest], optimise: %w[optimise],
+        primers: %w[primers], assemble: %w[assemble], cassette: %w[cassette],
+        synthesis: %w[synthesis], export: %w[export],
+        payload: %w[payload], aav: %w[aav], lnp: %w[lnp], gold: %w[gold],
+        integrating: %w[vector], electroporation: %w[electroporation],
+        animal_dose: %w[animal], biodistribution: %w[biodistribution],
+        regulatory_path: %w[legal],
+        amplicon: %w[amplicon], tide: %w[tide], cleavage: %w[cleavage],
+        measured: %w[measured], structural: %w[structural], p53: %w[p53], readout: %w[readout],
+        fetch_structure: %w[structure], complex: %w[complex], hybridisation: %w[duplex],
+        folding: %w[folding], mfe: %w[mfe], secondary: %w[secondary], dynamics: %w[dynamics],
+        kinetics: %w[kinetics], viewer: %w[view],
+        protocol: %w[protocol], inventory: %w[inventory], passages: %w[passages],
+        register: %w[register], pipeline: %w[pipeline], trail: %w[trail],
+        export_report: %w[report],
+        run_gate: %w[safety], gmo: %w[gmo], consent: %w[consent], privacy: %w[privacy],
+        committee: %w[committee], programme: %w[programme], packet: %w[packet],
+        milestones: %w[milestones], gate: %w[gate], animal_models: %w[models],
+        safety_studies: %w[studies], estimate: %w[estimate], dossier: %w[dossier],
+        cache_status: %w[cache], capabilities: %w[capabilities], about: %w[version]
+      }.freeze
+
+      # The commands of the command line that are the front end itself rather
+      # than work a window could do.
+      FRONT_END_ONLY = %w[gui help].freeze
 
       module_function
 

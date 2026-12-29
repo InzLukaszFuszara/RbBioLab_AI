@@ -9,6 +9,106 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-29
+
+Parity. Every command the command line understands has a window, every
+command of the ribbon carries out its work, and every one of them can be
+reached from the keyboard. This is the last version of the GUI plan written in
+ROADMAP.md.
+
+### Added
+
+* `Gui::SystemWindows`: the windows that belong to the application itself —
+  the reference-data cache, the capabilities report, the preferences and
+  About — and the four that write the project's own record: applying a
+  patient's variants to a guide set, adding a construct, adding an experiment,
+  and reading the audit trail.
+* `Gui::Windows::COVERS`: which command of the command line each window
+  carries out. `spec/rbbiolab/gui_parity_spec.rb` holds it against
+  `CLI::COMMANDS`, against the ribbon and against the roadmap, so a command
+  added to the CLI without a window fails a test.
+* `Gui::Shortcuts` and a command search: eleven named accelerators for the
+  commands used all day, and Ctrl+K for everything else. The search matches a
+  command's label, its id, or the name the command line uses for it, and Enter
+  presses the button a mouse would press.
+* Four parameters that only the window used to know about, now declared with
+  the rest: `--construct`, `--title`, `--notes` and `--cache-dir`.
+* `features/parity.feature` and the visual scenarios `keyboard-access` and
+  `application-windows`, which press the accelerator and type into the search
+  rather than calling the method behind them.
+
+### Changed
+
+* A window that asks for nothing — Capabilities, About — answers at once
+  instead of showing an empty form with a Run button.
+* The cache window lists every reference source with its licence and whether
+  its terms restrict it, which is the part of that answer worth keeping on
+  screen.
+* `Gui::Commands::NEEDS` is empty. The table and the code that reads it stay,
+  so a command added to the ribbon before its window is written says what it
+  needs rather than answering nothing.
+
+### Kept
+
+* Adding a construct goes through `Project#add_construct`, so the safety gate
+  refuses a germline design here as everywhere.
+* Preferences change this session and the project, and nothing else.
+* The audit window reads a trail and seals one; a seal still shows that a
+  trail was changed without saying who changed it.
+* Capabilities reports what this installation found when it looked, not what
+  it supports in principle.
+
+## [1.9.0] - 2026-12-29
+
+The safety, law and programme commands have windows. Seventy-seven of the
+ribbon's eighty-one commands carry out their work now, where sixty-nine did in
+1.8.0. Four are left: applying variants, adding a construct, adding an
+experiment and the audit trail, all of which need a project record the window
+cannot yet build.
+
+### Added
+
+* `Gui::SafetyWindows`: fourteen windows across the Safety and Programme tabs —
+  the gate and its flags, GMO classification, consent, data protection, the
+  ethics committee, the submission packet, the development programme, the
+  milestones, the gate on recorded evidence, the animal models, the toxicology
+  studies, the estimate and the dossier. Each runs the same domain code the
+  command line runs.
+* `spec/rbbiolab/gui_safety_windows_spec.rb`, `features/safety_windows.feature`
+  and the visual scenarios `safety-gate-window` and `safety-compliance`, which
+  press the real buttons and read the real answers.
+
+### Kept, and now tested in the window
+
+* A germline design is refused by `Safety::Gate` and shown as a refusal. No
+  field in any of these windows could turn that refusal off, which a spec and a
+  Cucumber scenario both check by reading the fields.
+* No window gives a compliance opinion, a legal opinion or an assurance that a
+  package suffices, and none files anything with anyone. A missing document is
+  named; the investigator writes it.
+* The genetic record stays in the local project store. The data-protection
+  window says so and offers nowhere to send it.
+* Silence is never a pass: a milestone with no evidence recorded answers
+  `insufficient_evidence`.
+* The estimate answers in a range and shows no cost that was not quoted; the
+  dossier states that no human starting dose is calculated.
+
+### Fixed
+
+* Seven commands opened no window at all. `Gui::Commands` defines a
+  `do_<id>` for every command that has a window, then defined
+  `do_biodistribution`, `do_gmo`, `do_consent`, `do_milestones`,
+  `do_programme`, `do_animal_models` and `do_safety_studies` again further down
+  the same file as the short descriptions they had before their windows
+  existed. The later definition wins in Ruby, so pressing those buttons printed
+  a paragraph instead of opening the form — `biodistribution` had been shadowed
+  since 1.5.0. The descriptions are gone and a spec now fails if a hand-written
+  handler shadows a command that has a window.
+* The GMO window says on every answer that it answers the GMO question alone
+  and the clinical-trial regime applies in addition. The domain layer says this
+  only where the delivery is not a modified organism, so an AAV answer of
+  "contained use, category 1" could be read as the whole duty.
+
 ## [1.8.0] - 2026-12-29
 
 The notebook commands have windows. Sixty-nine of the ribbon's commands carry

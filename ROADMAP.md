@@ -911,7 +911,7 @@ carry out their work.
   does not have, and a window that implied otherwise would be worse than no
   window
 
-## v1.9.0 — Safety, law and programme windows
+## v1.9.0 — Safety, law and programme windows (released)
 
 Covers `safety`, `gmo`, `consent`, `privacy`, `committee`, `packet`,
 `programme`, `milestones`, `gate`, `models`, `studies`, `estimate`, `dossier`.
@@ -932,9 +932,9 @@ take the project's own record and say what is missing from it.
   the sponsor can write left outstanding)
 * **[G]** None of these windows gives a compliance opinion, a legal opinion or
   an assurance that a package suffices, and none files anything with anyone
-* **[V]** `gui-safety-gate`, `gui-compliance`
+* **[V]** `safety-gate-window`, `safety-compliance`
 
-## v2.0.0 — Parity
+## v2.0.0 — Parity (released)
 
 * **[G]** Every command in `COMMANDS` has a window. A command added to the CLI
   without a window fails a spec, the way a ribbon command without an answer
@@ -944,13 +944,16 @@ take the project's own record and say what is missing from it.
   the flags belong to the front end itself
 * **[G]** Keyboard access to every command, and a preferences window for the
   offline mode, the cache directory and the plug-in registries
-* **[V]** The whole visual suite re-run with each window driven through its own
-  controls
+* **[V]** `keyboard-access`, `application-windows`, and the whole visual suite
+  re-run with each window driven through its own controls
 
 ### Window inventory
 
-One row per window, with the commands it covers. Sixty-six commands, thirty-one
-windows.
+One row per window, with the commands it covers. Sixty-six commands, sixty-five
+windows: the plan began by grouping commands behind shared windows, and the
+build mostly gave each its own, which is why `Gui::Windows::COVERS` rather than
+this table is what the parity spec reads. The two agree, and a spec checks
+that too.
 
 | Window | Version | Commands |
 | --- | --- | --- |
@@ -985,7 +988,9 @@ windows.
 | Report | v1.8.0 | `report` |
 | Safety and compliance | v1.9.0 | `safety`, `gmo`, `consent`, `privacy`, `committee`, `packet` |
 | Programme | v1.9.0 | `programme`, `milestones`, `gate`, `models`, `studies`, `estimate`, `dossier` |
-| Reference data / Capabilities / About | v2.0.0 | `cache`, `capabilities`, `version` |
+| Reference data | v2.0.0 | `cache` |
+| Capabilities | v2.0.0 | `capabilities` |
+| About | v2.0.0 | `version` |
 
 `gui` and `help` have no window of their own: the first is how the window
 starts and the second is the command line's own summary.

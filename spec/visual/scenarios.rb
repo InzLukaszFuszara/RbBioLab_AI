@@ -27,6 +27,8 @@ module Visual
       validation-amplicon validation-sanger
       model-structure-window model-folding-window
       notebook-inventory notebook-trail
+      safety-gate-window safety-compliance
+      keyboard-access application-windows
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -876,6 +878,143 @@ module Visual
                       "the window says a seal is not a signature")
       harness.expect_text("does not say who wrote the file", where: "the result pane")
       harness.finish
+    end
+
+    # The gate window on a germline design and on a somatic one: the refusal
+    # has to be in the window itself, not in a dialog a user can dismiss, and
+    # a somatic design has to get through, or the gate is a wall and not a
+    # judgement.
+    def safety_gate_window
+      harness = GuiHarness.new("safety-gate-window")
+      open_example(harness)
+      harness.click("select the ribbon's Safety tab",
+                    expected: "the Safety tab shows its groups",
+                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:safety)
+      end
+      run_window(harness, :run_gate,
+                 { gene: "HBB", context: "zygote", delivery: "rnp" }, "Run gate")
+      refusal = harness.window.result
+      harness.finding(refusal&.kind == :refusal ? :INFO : :ERROR,
+                      "a germline design is refused in the window: #{refusal&.title.inspect}")
+      reasons = Array(refusal&.lines).join(" ")
+      harness.finding(reasons.match?(/[a-z]{4,}\s[a-z]{4,}/) ? :INFO : :WARNING,
+                      "the refusal is written for a person to read")
+      harness.expect_text(refusal&.title.to_s, where: "the result pane")
+      run_window(harness, :run_gate,
+                 { gene: "HBB", context: "hspc", delivery: "rnp" }, "Run gate")
+      passed = harness.window.result
+      harness.finding(passed&.kind == :refusal ? :ERROR : :INFO,
+                      "a somatic design gets through: #{passed&.title.inspect}")
+      harness.finish
+    end
+
+    # The law and programme windows, read for what they do not claim: no
+    # compliance opinion, no document written for the investigator, no
+    # unquoted cost, and nothing filed with anyone.
+    def safety_compliance
+      harness = GuiHarness.new("safety-compliance")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:safety)
+      harness.window.document.project = project
+      run_window(harness, :gmo, { delivery: "aav" }, "GMO classification")
+      notes = Array(harness.window.result&.notes).join(" ")
+      harness.finding(notes.include?("in addition") ? :INFO : :ERROR,
+                      "the GMO answer is not shown as the whole duty")
+      run_window(harness, :committee, { gene: "HBB", context: "hspc" }, "Ethics committee")
+      committee = harness.window.result
+      harness.finding(Array(committee&.rows).flatten.include?("missing") ? :INFO : :WARNING,
+                      "a missing document is named, not written")
+      run_window(harness, :packet, { output: File.join(scratch, "submission") },
+                 "Submission packet")
+      packet_notes = Array(harness.window.result&.notes).join(" ")
+      harness.finding(packet_notes.include?("Nothing has been filed") ? :INFO : :ERROR,
+                      "the packet says nothing was filed with anyone")
+      harness.expect_text("investigator writes it", where: "the result pane")
+      harness.window.select_ribbon_tab(:programme)
+      run_window(harness, :estimate, {}, "Estimate")
+      estimate = harness.window.result
+      harness.finding(estimate&.title.to_s.match?(/\d+–\d+ months/) ? :INFO : :ERROR,
+                      "the estimate answers in a range: #{estimate&.title.inspect}")
+      harness.finding(Array(estimate&.notes).join(" ").include?("not quoted") ? :INFO : :ERROR,
+                      "no cost is shown that was not quoted")
+      harness.finish
+    end
+
+    # The keyboard's own path to a command: an accelerator, and the search
+    # that reaches everything else. A scenario that claims the keyboard works
+    # has to use the keyboard, so these press the shortcut and type into the
+    # search entry rather than calling the command.
+    def keyboard_access
+      harness = GuiHarness.new("keyboard-access")
+      harness.key("press F1 for About", expected: "the About window answers",
+                                        widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:status]) do
+        harness.window.press_shortcut("F1")
+      end
+      about = harness.window.result
+      harness.finding(Array(about&.lines).join(" ").include?("GPL-3") ? :INFO : :ERROR,
+                      "F1 answered with the licences: #{about&.title.inspect}")
+      harness.key("press Ctrl+K to reach the search",
+                  expected: "the command search takes the focus",
+                  widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:search]) do
+        harness.window.press_shortcut(RbBioLab::Gui::Shortcuts::SEARCH)
+      end
+      harness.key("type offtargets and press Enter",
+                  expected: "the off-target scanner opens",
+                  widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:form]) do
+        harness.window.search_command("offtargets")
+      end
+      asked = harness.window.last_response
+      harness.finding(asked&.id == :scan_offtargets ? :INFO : :ERROR,
+                      "the search found the window by the command line's own name: " \
+                      "#{asked&.id.inspect}")
+      harness.key("search for a command that does not exist",
+                  expected: "the window says so rather than doing nothing",
+                  widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:status]) do
+        harness.window.search_command("zzzz")
+      end
+      harness.expect_text("No command matches", where: "the status line")
+      harness.finish
+    end
+
+    # The windows that belong to the application itself: what this build
+    # actually found, and every reference source with its licence.
+    def application_windows
+      harness = GuiHarness.new("application-windows")
+      harness.click("select the ribbon's Reference data tab",
+                    expected: "the Reference data tab shows its groups",
+                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:data)
+      end
+      press_now(harness, :capabilities, "Capabilities")
+      caps = harness.window.result
+      found = Array(caps&.rows).flatten.join(" ")
+      harness.finding(found.match?(/ruby fallback|librbbiolab/) ? :INFO : :WARNING,
+                      "the report says what was found, not what is supported: " \
+                      "#{found[0, 70].inspect}")
+      run_window(harness, :cache_status, { cache_dir: scratch }, "Cache")
+      rows = Array(harness.window.result&.rows)
+      sources = RbBioLab::Data::Source.all.length
+      licensed = rows.length == sources && rows.all? { |row| row[1].to_s.length > 3 }
+      harness.finding(licensed ? :INFO : :ERROR,
+                      "all #{sources} reference source(s) listed with a licence, " \
+                      "#{rows.length} row(s) shown")
+      run_window(harness, :preferences, { offline: "yes" }, "Preferences")
+      notes = Array(harness.window.result&.notes).join(" ")
+      harness.finding(notes.include?("last for this session") ? :INFO : :ERROR,
+                      "preferences say how far they reach")
+      harness.finish
+    end
+
+    # Presses a command that asks for nothing, which answers at once.
+    def press_now(harness, id, label)
+      response = harness.window.click_command(id)
+      harness.click("press #{label}", expected: response.text,
+                                      widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:status]) do
+        # Captures the answer the press produced.
+      end
+      harness.expect_text(response.text, where: "the status line")
+      response
     end
 
     # Opens the example sequence through the Home tab's own button.

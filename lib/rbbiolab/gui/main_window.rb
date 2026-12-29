@@ -17,6 +17,7 @@ require_relative "programme_panel"
 require_relative "fold_panel"
 require_relative "sources_panel"
 require_relative "widget_ids"
+require_relative "shortcuts"
 require_relative "panel_host"
 require_relative "commands"
 require_relative "command_host"
@@ -209,6 +210,41 @@ module RbBioLab
         label
       end
 
+      # :call-seq:
+      #   search_command(text) -> Commands::Response or nil
+      #
+      # Runs the command the search text names, by pressing its button. Says
+      # so on the status line when nothing matches, rather than doing nothing.
+      def search_command(text)
+        match = Shortcuts.matches(text).first
+        unless match
+          @status_label&.text = remember("No command matches #{text.inspect}.")
+          return nil
+        end
+
+        @search_entry&.text = ""
+        click_command(match[:id])
+      end
+
+      # :call-seq:
+      #   press_shortcut(keys) -> object
+      #
+      # Carries out the accelerator +keys+ as pressing it does, so a test can
+      # drive the keyboard without a key event. Raises when nothing is bound
+      # to it, because a shortcut nobody wired should fail rather than pass
+      # quietly.
+      def press_shortcut(keys)
+        name = if keys == Shortcuts::SEARCH
+                 "focus-search"
+               else
+                 id = Shortcuts::ACCELERATORS.key(keys) or
+                   raise UnknownComponentError, "nothing is bound to #{keys}"
+                 "run-#{id}"
+               end
+        @actions.activate_action(name)
+        name == "focus-search" ? nil : @last_response
+      end
+
       private
 
       # Builds the whole widget tree.
@@ -217,10 +253,61 @@ module RbBioLab
         @ribbon_widget = build_ribbon
         box.append(@ribbon_widget)
         box.append(build_banner)
+        box.append(build_search_row)
         box.append(build_status_row)
         @work_area = build_work_area
         box.append(@work_area)
+        box.insert_action_group("win", @actions) if @actions
+        box.add_controller(@shortcut_controller) if @shortcut_controller
         box
+      end
+
+      # The command search: the keyboard's way to every command, since a
+      # ribbon has no menu bar to walk and eighty-four accelerators would
+      # collide with each other. Ctrl+K focuses it; Enter presses the button
+      # of the first command that matches, which is the same button a mouse
+      # presses.
+      def build_search_row
+        entry = Gtk::Entry.new
+        entry.name = WIDGET_IDS[:search]
+        entry.placeholder_text = remember("Ctrl+K — search commands")
+        entry.hexpand = true
+        entry.signal_connect("activate") { search_command(entry.text) }
+        @search_entry = entry
+        add_search_shortcuts
+        entry
+      end
+
+      # Ctrl+K focuses the search, and the named accelerators press their own
+      # buttons. Each accelerator is bound to an action of the window's own
+      # action group, so an accelerator and a click reach the same code — a
+      # callback action segfaults in this binding, and a named action is the
+      # route that works.
+      def add_search_shortcuts
+        @actions = Gio::SimpleActionGroup.new
+        controller = Gtk::ShortcutController.new
+        controller.scope = :global
+        bind_shortcut(controller, "focus-search", Shortcuts::SEARCH) { @search_entry&.grab_focus }
+        Shortcuts::ACCELERATORS.each do |id, keys|
+          bind_shortcut(controller, "run-#{id}", keys) { click_command(id) }
+        end
+        @shortcut_controller = controller
+      rescue StandardError => e
+        # A missing display or an older GTK is not a reason to refuse to open
+        # the window; the mouse and the search still reach every command.
+        @shortcut_failure = e.message
+      end
+
+      # One accelerator, bound to an action of the window's action group.
+      def bind_shortcut(controller, name, keys, &block)
+        action = Gio::SimpleAction.new(name)
+        action.signal_connect("activate") { block.call }
+        @actions.add_action(action)
+        found, key, modifiers = Gtk.accelerator_parse(keys)
+        return nil unless found
+
+        controller.add_shortcut(Gtk::Shortcut.new(Gtk::KeyvalTrigger.new(key, modifiers),
+                                                  Gtk::NamedAction.new("win.#{name}")))
       end
 
       # The status line, with the Cancel button of a long command beside it.
