@@ -138,6 +138,8 @@ These are mandatory from v0.1 and must never regress:
 | `safety-compliance` | GUI | the GMO, committee, packet and estimate windows, read for what they do not claim |
 | `keyboard-access` | GUI | an accelerator and the command search driven from the keyboard, including a search that matches nothing |
 | `application-windows` | GUI | capabilities, the reference sources with their licences, and the reach of a preference |
+| `ribbon-icons` | GUI | all ten tabs drawn with their icons, where a glyph the font cannot draw shows as a box |
+| `file-dialog` | GUI | the real GTK file chooser opened by Open FASTA, photographed while it is open and then cancelled |
 | `vulkan-track-render` | render | the guide track draws and the camera pans |
 | `genome-track-render` | render | annotations, candidates and patient variants draw in one view |
 | `plasmid-map-render` | render | a plasmid draws linearised, and the report says it is linearised |

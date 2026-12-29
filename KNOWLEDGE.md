@@ -759,6 +759,21 @@ before it is implemented; the roadmap version in brackets says when it lands.
 * `Gui::MainWindow#show_wizard` / `#select_wizard_step` **[v0.3]** — the wizard panel
   and its steps, which the `wizard-strategy` visual scenario drives.
 * `Gui::PlasmidEditor` **[v0.5]** — plasmid maps.
+* `Gui::FileDialog` **[v2.0.1]** — the real chooser behind Open and Save,
+  installed by `Gui::Application`. **Lesson worth keeping: a seam that every
+  test fills in is a seam no test checks.** The window asks a chooser it
+  holds so that scenarios can drive the code behind the choice; every
+  scenario set a chooser, the application set none, and for five versions
+  every Open and Save answered "cancelled" with no dialog on screen. The
+  `file-dialog` scenario now uses the application's own chooser, and a spec
+  reads `application.rb` for the line that installs it.
+* `Gui::RibbonIcons` **[v2.0.1]** — one Unicode character per command, drawn
+  before the label. Monochrome symbols, never emoji: an emoji needs a colour
+  font the desktop may not have, and a missing one is a tofu box where the
+  icon should be, so a spec fails on any character above U+1F000. Every glyph
+  was rendered in a real GTK4 button and looked at before it was chosen, and
+  the label stays beside the icon, so nothing depends on the icon being
+  understood.
 * `Gui::SystemWindows` **[v2.0]** — the windows of the application itself (the
   reference-data cache with every source's licence, the capabilities report,
   the preferences, About) and the four that write the project's own record

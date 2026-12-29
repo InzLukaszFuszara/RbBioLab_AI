@@ -4,6 +4,7 @@
 
 require_relative "../gui"
 require_relative "../errors"
+require_relative "ribbon_icons"
 
 module RbBioLab
   module Gui
@@ -267,6 +268,17 @@ module RbBioLab
       ].freeze
 
       module_function
+
+      # The icon of a command, one Unicode character. See RibbonIcons.
+      def icon(command_id) = RibbonIcons.for(command_id)
+
+      # :call-seq:
+      #   Ribbon.button_label(command) -> string
+      #
+      # What a ribbon button says: its icon, then its label. The label is
+      # never dropped in favour of the icon, so a command is readable whatever
+      # the icon suggests.
+      def button_label(command) = "#{icon(command[:id])} #{command[:label]}"
 
       # Ids of the tabs, in the order they appear.
       def tab_ids = TABS.map { |tab| tab[:id] }

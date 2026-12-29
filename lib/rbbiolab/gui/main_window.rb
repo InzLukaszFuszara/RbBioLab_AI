@@ -361,7 +361,7 @@ module RbBioLab
       # One ribbon button. A command of a later version is shown disabled
       # rather than hidden, so the shape of the workflow stays visible.
       def build_ribbon_button(command)
-        button = Gtk::Button.new(label: remember(command[:label]))
+        button = Gtk::Button.new(label: remember(Ribbon.button_label(command)))
         button.name = Ribbon.widget_id(command[:id])
         button.sensitive = command[:enabled] != false
         # Without this the button is drawn, named, measured by the visual

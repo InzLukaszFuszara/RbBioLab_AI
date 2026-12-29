@@ -160,3 +160,18 @@ Then("it asks which serotype, route and species, and answers only for an animal"
   expect(rendered).not_to be_empty
   expect(rendered).not_to match(/human|patient/i)
 end
+
+Then("each command of the ribbon is drawn with an icon and its label") do
+  RbBioLab::Gui::Ribbon.commands.each do |command|
+    drawn = RbBioLab::Gui::Ribbon.button_label(command)
+    expect(drawn).to end_with(command[:label])
+    expect(drawn).to start_with(RbBioLab::Gui::Ribbon.icon(command[:id]))
+  end
+end
+
+# An emoji is drawn by a colour font that a desktop may not have, and a
+# missing one is a tofu box where the icon should be.
+Then("no icon needs a colour emoji font") do
+  emoji = RbBioLab::Gui::RibbonIcons::ALL.select { |_, glyph| glyph.codepoints.first >= 0x1F000 }
+  expect(emoji.keys).to be_empty
+end
