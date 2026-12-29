@@ -34,7 +34,7 @@ module RbBioLab
       part: Construct::PART, delivery: Construct::DELIVERY, validation: Laboratory::VALIDATION,
       readout: Laboratory::READOUT, model: Laboratory::MODEL, lab: Laboratory::LAB,
       lab_item: Laboratory::LAB_ITEM, translational: Laboratory::TRANSLATIONAL,
-      output: Laboratory::OUTPUT
+      record: Laboratory::RECORD, output: Laboratory::OUTPUT
     }.freeze
 
     # Every parameter, in declaration order.

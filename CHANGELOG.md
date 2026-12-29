@@ -9,6 +9,55 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-29
+
+Parity. Every command the command line understands has a window, every
+command of the ribbon carries out its work, and every one of them can be
+reached from the keyboard. This is the last version of the GUI plan written in
+ROADMAP.md.
+
+### Added
+
+* `Gui::SystemWindows`: the windows that belong to the application itself —
+  the reference-data cache, the capabilities report, the preferences and
+  About — and the four that write the project's own record: applying a
+  patient's variants to a guide set, adding a construct, adding an experiment,
+  and reading the audit trail.
+* `Gui::Windows::COVERS`: which command of the command line each window
+  carries out. `spec/rbbiolab/gui_parity_spec.rb` holds it against
+  `CLI::COMMANDS`, against the ribbon and against the roadmap, so a command
+  added to the CLI without a window fails a test.
+* `Gui::Shortcuts` and a command search: eleven named accelerators for the
+  commands used all day, and Ctrl+K for everything else. The search matches a
+  command's label, its id, or the name the command line uses for it, and Enter
+  presses the button a mouse would press.
+* Four parameters that only the window used to know about, now declared with
+  the rest: `--construct`, `--title`, `--notes` and `--cache-dir`.
+* `features/parity.feature` and the visual scenarios `keyboard-access` and
+  `application-windows`, which press the accelerator and type into the search
+  rather than calling the method behind them.
+
+### Changed
+
+* A window that asks for nothing — Capabilities, About — answers at once
+  instead of showing an empty form with a Run button.
+* The cache window lists every reference source with its licence and whether
+  its terms restrict it, which is the part of that answer worth keeping on
+  screen.
+* `Gui::Commands::NEEDS` is empty. The table and the code that reads it stay,
+  so a command added to the ribbon before its window is written says what it
+  needs rather than answering nothing.
+
+### Kept
+
+* Adding a construct goes through `Project#add_construct`, so the safety gate
+  refuses a germline design here as everywhere.
+* Preferences change this session and the project, and nothing else.
+* The audit window reads a trail and seals one; a seal still shows that a
+  trail was changed without saying who changed it.
+* Capabilities reports what this installation found when it looked, not what
+  it supports in principle.
+
 ## [1.9.0] - 2026-12-29
 
 The safety, law and programme commands have windows. Seventy-seven of the

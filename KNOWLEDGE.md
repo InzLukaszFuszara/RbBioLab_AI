@@ -759,6 +759,29 @@ before it is implemented; the roadmap version in brackets says when it lands.
 * `Gui::MainWindow#show_wizard` / `#select_wizard_step` **[v0.3]** — the wizard panel
   and its steps, which the `wizard-strategy` visual scenario drives.
 * `Gui::PlasmidEditor` **[v0.5]** — plasmid maps.
+* `Gui::SystemWindows` **[v2.0]** — the windows of the application itself (the
+  reference-data cache with every source's licence, the capabilities report,
+  the preferences, About) and the four that write the project's own record
+  (applying a patient's variants, adding a construct, adding an experiment,
+  reading the audit trail). Adding a construct goes through
+  `Project#add_construct`, so the safety gate refuses a germline design here
+  as everywhere; preferences reach this session and the project and nothing
+  else; capabilities reports what was found when it looked, not what is
+  supported in principle; and an invalidated guide candidate is shown, never
+  dropped.
+* `Gui::Windows::COVERS` **[v2.0]** — which CLI command each window carries
+  out. This is the parity contract: `gui_parity_spec.rb` holds it against
+  `CLI::COMMANDS`, against the ribbon and against the roadmap's inventory, so
+  a command added to the CLI without a window fails a test rather than
+  quietly existing only in the terminal.
+* `Gui::Shortcuts` **[v2.0]** — keyboard access. A ribbon has no menu bar to
+  walk and eighty-four accelerators would collide, so there are eleven named
+  accelerators and Ctrl+K for the rest: the search matches a label, an id or
+  the command line's own name for the command, and Enter presses the button a
+  mouse would press. GTK lesson: `Gtk::CallbackAction.new` segfaults in this
+  binding, so an accelerator is bound to a `Gio::SimpleAction` of the window's
+  own action group through `Gtk::NamedAction`, and `Gtk::Shortcut.new` takes
+  its trigger and action positionally, not as keywords.
 * `Gui::SafetyWindows` **[v1.9]** — the windows of the Safety and Programme
   tabs. These are the easiest windows in the application to make dishonest, so
   what they refuse to do is written in the module and tested: a germline design

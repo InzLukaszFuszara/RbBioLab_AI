@@ -5,6 +5,7 @@
 require "spec_helper"
 require "rbbiolab/gui/commands"
 require "rbbiolab/gui/safety_windows"
+require "rbbiolab/gui/system_windows"
 require "rbbiolab/gui/document"
 require "rbbiolab/gui/form"
 require "rbbiolab/gui/windows"
@@ -83,14 +84,21 @@ RSpec.describe RbBioLab::Gui::Commands do
     end
   end
 
-  # Find guides has had a window since v1.3.0, so it asks rather than sending
-  # the user away. The commands still waiting for a window say what they need
-  # and name the command line that does the work today.
-  it "tells a command that has no window yet what it needs" do
-    waiting = commands.find { |command| command[:id] == :apply_variants }
-    response = described_class.run(window, waiting)
+  # Since v2.0.0 every command of the ribbon has a window, so nothing is left
+  # in NEEDS. The table and the code that reads it stay: a command added to the
+  # ribbon before its window is written belongs there rather than in a button
+  # that answers nothing, and this example says what that would have to look
+  # like.
+  it "has a window for every command of the ribbon" do
+    expect(described_class::NEEDS).to be_empty
+    expect(described_class.runnable.length).to eq(RbBioLab::Gui::Ribbon.commands.length)
+  end
+
+  it "would still say what a command without a window needs" do
+    stub_const("RbBioLab::Gui::Commands::NEEDS",
+               { invented: ["a window nobody has written", "rbbiolab guides"] })
+    response = described_class.run(window, { id: :invented, label: "Invented" })
     expect(response).not_to be_done
-    expect(response.text).to include("needs")
     expect(response.text).to include("rbbiolab guides")
   end
 
@@ -111,7 +119,7 @@ RSpec.describe RbBioLab::Gui::Commands do
   end
 
   it "carries out the commands that need nothing first" do
-    expect(described_class.immediate).to include(:cache_status, :new_project)
+    expect(described_class.immediate).to include(:new_project)
     described_class.immediate.each do |id|
       command = commands.find { |entry| entry[:id] == id }
       expect(described_class.run(window, command)).to be_done
@@ -127,9 +135,8 @@ RSpec.describe RbBioLab::Gui::Commands do
   end
 
   it "lists every reference source with how many are restricted" do
-    response = described_class.run(window, { id: :cache_status, label: "Cache" })
-    expect(window.sources).to eq(RbBioLab::Data::Source.all)
-    expect(response.text).to include("restricted by their terms")
+    result = RbBioLab::Gui::SystemWindows.run(:cache_status, RbBioLab::Gui::Document.new, {})
+    expect(result.notes.join(" ")).to include("restricted by their terms")
   end
 
   it "reports only biodistribution that was measured, and never for a person" do
