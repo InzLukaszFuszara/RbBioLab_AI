@@ -188,6 +188,28 @@ before a jurisdiction is read. This is a map of the statutes, not legal advice,
 and a permitted path leads to an authorised clinical trial, never to treating
 someone outside one.
 
+Answer what has to be true before the work starts:
+
+```sh
+bin/rbbiolab gmo --delivery lentivirus --host "human primary cells"
+bin/rbbiolab consent --consent consent.json --intent "sickle cell correction"
+bin/rbbiolab privacy --project hbb.rbbiolab.json --consent consent.json
+bin/rbbiolab committee --study clinical_trial --documents protocol,consent_form
+bin/rbbiolab programme --jurisdiction us
+bin/rbbiolab packet --project hbb.rbbiolab.json --consent consent.json --output submission
+```
+
+A viral vector is a genetically modified organism and the work is contained use
+notified before it starts; a ribonucleoprotein or a CRISPR-Gold particle is
+not, and the clinical-trial regime applies either way. Genetic data is
+special-category data under Article 9(1) of the GDPR, and RbBioLab AI keeps it
+in the local project store by design, not by configuration. A consent record is
+checked element by element, because "consent on file" is the sentence under
+which elements go missing. `packet` assembles the committee submission from
+what the project already holds and leaves the documents only the investigator
+can write listed as missing — and a refused design gets no packet at all,
+because there is nothing to submit.
+
 Keep the record behind the result, and write the report that comes out of it:
 
 ```sh

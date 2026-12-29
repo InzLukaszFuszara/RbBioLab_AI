@@ -267,7 +267,7 @@ Skeleton that every later version builds on, plus a usable guide designer.
   separate piece of work; the reader uses the file's own HELIX and SHEET
   records and says when a file has none
 
-## v0.9.1 — CRISPR-Gold and the regulatory path *(current)*
+## v0.9.1 — CRISPR-Gold and the regulatory path
 
 Added at the owner's request on 2026-12-29: a non-viral delivery method for
 somatic human gene therapy, with the law that governs it in Poland.
@@ -347,12 +347,49 @@ somatic human gene therapy, with the law that governs it in Poland.
   because genetic data is special-category data under the GDPR and a sync
   service is the one place it must not go without the owner deciding so
 
-## v0.10.0 — Safety, ethics and law gate (complete)
+## v0.10.0 — Safety, ethics and law gate (complete) *(current)*
 
-* Biosafety classification (BSL-1/2), GMO rules, committee submission packets
-* Somatic vs germline separation with curated sensitive-gene and enhancement lists; sequences requiring oversight flagged
-* Consent, bioethics committee workflow, genetic-data protection (GDPR special category)
-* Regulatory path: EU/EMA ATMP, FDA (IND, RMAT), GLP toxicology, GMP manufacturing, CMC documentation, batch-release specifications
+* **[R]** `Safety::Gmo` — whether the work makes a genetically modified
+  organism, and what follows: contained use or deliberate release, the
+  category, the steps and the Polish authority. A viral vector is an organism;
+  a ribonucleoprotein, an LNP and a CRISPR-Gold particle are not, and the
+  module says that the clinical-trial regime still applies in full either way
+* **[R]** `Safety::Consent` — the elements a consent record has to carry, each
+  with what it is for; a use outside the consented purpose, an ageing consent
+  and open-ended retention are reported rather than assumed away
+* **[R]** `Safety::DataProtection` — genetic data as special-category data
+  under Article 9(1) of the GDPR, the Article 9(2) ground the record actually
+  supports, the obligations that follow (Article 30, the Article 35 impact
+  assessment, Article 89 safeguards, retention, transfers), and the local-store
+  guarantees stated as design properties
+* **[R]** `Safety::Ethics` — which committee decides, on what basis, what the
+  submission has to contain and what each document is for. Said on every
+  submission: no answer is not an approval
+* **[R]** `Safety::Programme` — what a development programme has to produce,
+  stage by stage: GLP toxicology, GMP manufacturing, CMC with a potency assay
+  that measures editing, the trial application (Regulation (EU) 536/2014 or an
+  IND under 21 CFR Part 312, with RMAT and the other expedited routes named),
+  first-in-human and long-term follow-up
+* **[R]** `Safety::Packet` — the submission packet assembled from what the
+  project holds, written as Markdown section by section, with the documents
+  only the investigator can write left visibly missing. A refused design gets
+  no packet, because there is nothing to submit
+* **[R]** Curated oversight lists: every sensitive gene carries its reason and
+  the kind of oversight it calls for (enhancement, trait, heritable pressure,
+  oncogenic, risk of loss, therapeutic but watched)
+* **[G]** Compliance group on the Safety tab and the compliance panel; each
+  ribbon tab now scrolls and each panel is hosted in a scroller, so a wide tab
+  or a long line can no longer push the research-use-only banner off screen
+* **[V]** `compliance-packet` visual scenario
+* `rbbiolab gmo`, `consent`, `privacy`, `committee`, `programme` and `packet`
+
+### Not in v0.10.0
+
+* **A compliance opinion, a legal opinion or an assurance that a package is
+  sufficient.** The modules map what applies and report what is missing. A
+  regulator, a committee and a lawyer decide the rest, and saying otherwise
+  would be the most harmful thing this project could do
+* **Automatic submission.** Nothing here files anything with anyone
 
 ## v0.11.0 — Translational path and project management
 

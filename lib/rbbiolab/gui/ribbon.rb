@@ -210,8 +210,18 @@ module RbBioLab
             { label: "Records",
               commands: [{ id: :audit_trail, label: "Audit trail", action: "app.safety-audit" }] },
             { label: "Law",
-              commands: [{ id: :regulatory_path, label: "Regulatory path",
-                           action: "app.safety-legal" }] }
+              commands: [
+                { id: :regulatory_path, label: "Regulatory path", action: "app.safety-legal" },
+                { id: :programme, label: "Programme", action: "app.safety-programme" }
+              ] },
+            { label: "Compliance",
+              commands: [
+                { id: :gmo, label: "GMO", action: "app.safety-gmo" },
+                { id: :consent, label: "Consent", action: "app.safety-consent" },
+                { id: :privacy, label: "Genetic data", action: "app.safety-privacy" },
+                { id: :committee, label: "Committee", action: "app.safety-committee" },
+                { id: :packet, label: "Packet", action: "app.safety-packet" }
+              ] }
           ]
         }
       ].freeze

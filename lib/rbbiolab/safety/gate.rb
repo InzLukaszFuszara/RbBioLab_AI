@@ -62,7 +62,42 @@ module RbBioLab
       "LRP5" => "bone density enhancement",
       "IGF1" => "growth enhancement",
       "GDF11" => "ageing-related enhancement claims",
-      "TP53" => "tumour suppressor; editing raises oncogenic risk"
+      "TP53" => "tumour suppressor; editing raises oncogenic risk",
+      "MYOC" => "trait-adjacent; glaucoma risk variant with enhancement claims around it",
+      "APOE" => "late-onset Alzheimer risk; strong germline pressure and no somatic consensus",
+      "SLC24A5" => "pigmentation trait",
+      "EDAR" => "hair and tooth morphology trait",
+      "ABCC11" => "body-odour and earwax trait",
+      "NPC1L1" => "cholesterol absorption; proposed for prophylactic enhancement",
+      "ANGPTL3" => "lipid lowering; somatic use is therapeutic, germline is not",
+      "PPARGC1A" => "endurance performance trait",
+      "ACE" => "performance trait claims on the insertion/deletion polymorphism",
+      "VEGFA" => "performance and angiogenesis enhancement claims",
+      "GDF8" => "myostatin under its other name; muscle mass enhancement",
+      "DEC2" => "short-sleep trait (BHLHE41)",
+      "BHLHE41" => "short-sleep trait",
+      "LRRTM1" => "handedness and brain asymmetry trait",
+      "COMT" => "cognition and stress-response trait claims",
+      "BDNF" => "cognition trait claims",
+      "SCN9A" => "pain perception; loss carries injury risk"
+    }.freeze
+
+    # Why a gene is on the list, grouped, so a flag can say which kind of
+    # oversight it calls for rather than only that oversight is needed.
+    #
+    # The grouping is RbBioLab AI's own reading of published oversight
+    # discussions — the Nuffield Council reports, the WHO human genome editing
+    # framework (2021) and the national academies' statements — and not a list
+    # any of those bodies publishes as such.
+    OVERSIGHT_KINDS = {
+      enhancement: %w[MSTN GDF8 ACTN3 EPOR ACVR1B LRP5 IGF1 GDF11
+                      PPARGC1A ACE VEGFA NPC1L1],
+      trait: %w[FOXP2 MC1R HERC2 OCA2 SLC24A5 EDAR ABCC11 DEC2
+                BHLHE41 LRRTM1 COMT BDNF MYOC],
+      heritable_pressure: %w[HTT APOE SRY DMRT1 CCR5],
+      oncogenic: %w[TP53],
+      risk_of_loss: %w[SCN9A],
+      therapeutic_but_watched: %w[PCSK9 ANGPTL3]
     }.freeze
 
     # Genes whose loss is a direct oncogenic risk, reported as a warning.
@@ -155,6 +190,25 @@ module RbBioLab
       # True when the gene is a tumour suppressor whose loss carries oncogenic risk.
       def tumour_suppressor?(gene)
         TUMOUR_SUPPRESSORS.include?(gene.to_s.upcase)
+      end
+
+      # :call-seq:
+      #   SensitiveGenes.kind(gene) -> symbol or nil
+      #
+      # Which kind of oversight the gene calls for, by OVERSIGHT_KINDS, or nil
+      # when the gene is not listed.
+      def kind(gene)
+        name = gene.to_s.upcase
+        OVERSIGHT_KINDS.find { |_, genes| genes.include?(name) }&.first
+      end
+
+      # :call-seq:
+      #   SensitiveGenes.listed -> array
+      #
+      # Every listed gene with its reason and its kind, for a report or a
+      # committee packet.
+      def listed
+        SENSITIVE_GENES.map { |gene, reason| { gene: gene, reason: reason, kind: kind(gene) } }
       end
     end
 

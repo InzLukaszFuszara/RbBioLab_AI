@@ -18,7 +18,7 @@ module Visual
       app-startup ribbon-tabs project-dashboard sequence-view-scroll
       guide-table-sorting offtarget-mismatch-view germline-block-dialog
       wizard-strategy plasmid-editor delivery-planner amplicon-report
-      notebook-record crispr-gold-plan
+      notebook-record crispr-gold-plan compliance-packet
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -346,6 +346,48 @@ module Visual
       harness.finding(:ERROR, "a plan with warnings showed none") if
         (payload.warnings + vector.warnings).any? && harness.window.texts.grep(/WARNING/).empty?
       harness.finish
+    end
+
+    # The submission packet: what the gate answered, and what is still missing.
+    def compliance_packet
+      harness = GuiHarness.new("compliance-packet", project: project, sequence: target)
+      design = { gene: "HBB", context: :hspc, delivery: "lentivirus",
+                 patient_variants: true, host: "human primary cells" }
+      verdict = RbBioLab::Safety::Gate.evaluate(design)
+      packet = compliance_fixture(design)
+
+      harness.click("select the ribbon's Safety tab",
+                    expected: "the Safety tab shows the Gate, Records, Law and " \
+                              "Compliance groups",
+                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:safety)
+      end
+      harness.click("open the submission packet from the ribbon's Safety tab",
+                    expected: "a panel with the gate's verdict, " \
+                              "#{packet.sections.length} prepared section(s) and " \
+                              "#{packet.missing.length} document(s) still to be written",
+                    widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:compliance]) do
+        harness.window.show_compliance(packet, verdict: verdict)
+      end
+      harness.expect_text("Genetically modified organisms", where: "a section heading")
+      harness.expect_text("Still to be written", where: "the missing-documents heading")
+      harness.expect_text("MISSING", where: "a missing-document row")
+
+      harness.finding(:INFO, "gate status #{verdict.status}; " \
+                             "#{packet.sections.length} section(s) prepared")
+      packet.missing.each { |doc| harness.finding(:WARNING, "still to be written: #{doc[:name]}") }
+      if packet.missing.any? && harness.window.texts.grep(/MISSING/).empty?
+        harness.finding(:ERROR, "the panel hid the documents that are still missing")
+      end
+      harness.finish
+    end
+
+    # The packet the scenario displays, built from the example project.
+    def compliance_fixture(design)
+      consent = { purpose: "HBB correction", withdrawal: true, findings: :actionable,
+                  secondary_use: :none, retention_years: 20, signed_on: Date.today.to_s }
+      RbBioLab::Safety::Packet.assemble(project, design: design, consent: consent,
+                                                 provided: %w[protocol consent_form])
     end
 
     # The CRISPR-Gold particle, and the path it would have to travel.

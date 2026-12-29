@@ -12,6 +12,7 @@ require_relative "plasmid_panel"
 require_relative "delivery_panel"
 require_relative "amplicon_panel"
 require_relative "notebook_panel"
+require_relative "compliance_panel"
 require_relative "widget_ids"
 require_relative "panel_host"
 
@@ -220,14 +221,21 @@ module RbBioLab
         notebook
       end
 
-      # One ribbon tab: its groups side by side.
+      # One ribbon tab: its groups side by side, in a scroller.
+      #
+      # The scroller is what keeps a wide tab from widening the window itself:
+      # without it, a tab with many groups pushes the research-use-only banner
+      # off the right edge, which the compliance-packet visual scenario caught.
       def build_ribbon_tab(tab)
         row = Gtk::Box.new(:horizontal, 12)
         row.name = "rbbiolab-ribbon-tab-#{tab[:id]}"
         %i[margin_start margin_end].each { |m| row.send("#{m}=", 8) }
         %i[margin_top margin_bottom].each { |m| row.send("#{m}=", 6) }
         tab[:groups].each { |group| row.append(build_ribbon_group(group)) }
-        row
+        scroller = Gtk::ScrolledWindow.new
+        scroller.set_policy(:automatic, :never)
+        scroller.child = row
+        scroller
       end
 
       # One labelled group of ribbon buttons.

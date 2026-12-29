@@ -13,6 +13,7 @@ require_relative "cli/validation"
 require_relative "cli/model"
 require_relative "cli/lab"
 require_relative "cli/regulatory"
+require_relative "cli/compliance"
 require_relative "cli/environment"
 
 module RbBioLab
@@ -36,6 +37,7 @@ module RbBioLab
     include Model
     include Lab
     include Regulatory
+    include Compliance
     include Environment
 
     # Commands the CLI understands.
@@ -45,6 +47,7 @@ module RbBioLab
                   amplicon tide cleavage measured structural p53 readout \
                   structure complex duplex folding dynamics kinetics view \
                   protocol inventory passages register pipeline trail report safety \
+                  gmo consent privacy committee programme packet \
                   cache capabilities gui version help].freeze
 
     # :call-seq:
@@ -259,6 +262,12 @@ module RbBioLab
           pipeline      write a Nextflow or Snakemake workflow
           trail         seal an audit trail, or verify a sealed one
           report        export the record behind an experiment, as HTML or PDF
+          gmo           whether the work makes a modified organism, and what follows
+          consent       what a consent record carries, and what is missing
+          privacy       where the project's genetic data sits, and on what ground
+          committee     which committee decides, and what it is owed
+          programme     what a development programme has to produce
+          packet        assemble the committee submission packet
           safety        run the safety gate on a design
           cache         report what the local reference-data cache holds
           capabilities  report native, render and GUI capabilities

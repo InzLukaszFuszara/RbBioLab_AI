@@ -216,6 +216,15 @@ module RbBioLab
           options[:revise] = v
         end
         parser.on("--inventory PATH", "an inventory file, as JSON") { |v| options[:inventory] = v }
+        parser.on("--consent PATH", "a consent record, as JSON") { |v| options[:consent] = v }
+        parser.on("--study NAME", "laboratory, human_material or clinical_trial") do |v|
+          options[:study] = v
+        end
+        parser.on("--documents LIST", Array, "documents already written") do |v|
+          options[:documents] = v
+        end
+        parser.on("--host NAME", "the host the work is done in") { |v| options[:host] = v }
+        parser.on("--release", "the organism leaves the laboratory") { options[:release] = true }
         parser.on("--audit PATH", "a sealed audit trail") { |v| options[:audit] = v }
         parser.on("--seal", "seal the trail instead of verifying one") { options[:seal] = true }
       end
