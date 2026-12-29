@@ -759,6 +759,20 @@ before it is implemented; the roadmap version in brackets says when it lands.
 * `Gui::MainWindow#show_wizard` / `#select_wizard_step` **[v0.3]** — the wizard panel
   and its steps, which the `wizard-strategy` visual scenario drives.
 * `Gui::PlasmidEditor` **[v0.5]** — plasmid maps.
+* `Gui::SafetyWindows` **[v1.9]** — the windows of the Safety and Programme
+  tabs. These are the easiest windows in the application to make dishonest, so
+  what they refuse to do is written in the module and tested: a germline design
+  is refused by `Safety::Gate` and no field in any of these windows could turn
+  that refusal off; none of them gives a compliance opinion, a legal opinion or
+  an assurance that a package suffices, and none files anything with anyone; a
+  missing document is named, not written; the genetic record stays in the local
+  project store and nothing here offers to send it; a milestone with no evidence
+  answers `insufficient_evidence`, so silence is never a pass; the estimate
+  answers in a range with no unquoted cost, and the dossier states that no human
+  starting dose is calculated. The GMO window adds, on every answer, that it
+  answers the GMO question alone and the clinical-trial regime applies in
+  addition — an AAV's "contained use, category 1" must not read as the whole
+  duty.
 * `Gui::NotebookWindows` **[v1.8]** — the windows of the Notebook tab. Five
   statements travel with these answers and must stay: a protocol version is
   its content's digest and an experiment records it; stock is the sum of its
@@ -782,7 +796,11 @@ before it is implemented; the roadmap version in brackets says when it lands.
   quantitative value of its own; the regulatory answer carries the "map of the
   statutes, not legal advice" line every time.
 * `Gui::Windows` **[v1.4]** — which group holds a command's window. Whoever
-  opens one asks here rather than naming a group.
+  opens one asks here rather than naming a group. A command that has a window must
+  have no hand-written `do_<id>` in `Gui::Commands`: the metaprogrammed
+  handlers are defined first, so a later definition wins and the window never
+  opens. Seven commands were shadowed that way until v1.9.0, and a spec now
+  fails on it.
 * `Gui::ConstructWindows` **[v1.4]** — the windows of the Construct tab, built
   exactly as the design ones are. The cassette window shows the parts
   catalogue as what it is: length, source and licence, with the bases coming

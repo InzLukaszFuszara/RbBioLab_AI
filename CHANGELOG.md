@@ -9,6 +9,56 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-29
+
+The safety, law and programme commands have windows. Eighty-three of the
+ribbon's commands carry out their work now, where sixty-nine did in 1.8.0, and
+four are left: the three that need a project record the window cannot yet build,
+and the audit trail.
+
+### Added
+
+* `Gui::SafetyWindows`: fourteen windows across the Safety and Programme tabs —
+  the gate and its flags, GMO classification, consent, data protection, the
+  ethics committee, the submission packet, the development programme, the
+  milestones, the gate on recorded evidence, the animal models, the toxicology
+  studies, the estimate and the dossier. Each runs the same domain code the
+  command line runs.
+* `spec/rbbiolab/gui_safety_windows_spec.rb`, `features/safety_windows.feature`
+  and the visual scenarios `safety-gate-window` and `safety-compliance`, which
+  press the real buttons and read the real answers.
+
+### Kept, and now tested in the window
+
+* A germline design is refused by `Safety::Gate` and shown as a refusal. No
+  field in any of these windows could turn that refusal off, which a spec and a
+  Cucumber scenario both check by reading the fields.
+* No window gives a compliance opinion, a legal opinion or an assurance that a
+  package suffices, and none files anything with anyone. A missing document is
+  named; the investigator writes it.
+* The genetic record stays in the local project store. The data-protection
+  window says so and offers nowhere to send it.
+* Silence is never a pass: a milestone with no evidence recorded answers
+  `insufficient_evidence`.
+* The estimate answers in a range and shows no cost that was not quoted; the
+  dossier states that no human starting dose is calculated.
+
+### Fixed
+
+* Seven commands opened no window at all. `Gui::Commands` defines a
+  `do_<id>` for every command that has a window, then defined
+  `do_biodistribution`, `do_gmo`, `do_consent`, `do_milestones`,
+  `do_programme`, `do_animal_models` and `do_safety_studies` again further down
+  the same file as the short descriptions they had before their windows
+  existed. The later definition wins in Ruby, so pressing those buttons printed
+  a paragraph instead of opening the form — `biodistribution` had been shadowed
+  since 1.5.0. The descriptions are gone and a spec now fails if a hand-written
+  handler shadows a command that has a window.
+* The GMO window says on every answer that it answers the GMO question alone
+  and the clinical-trial regime applies in addition. The domain layer says this
+  only where the delivery is not a modified organism, so an AAV answer of
+  "contained use, category 1" could be read as the whole duty.
+
 ## [1.8.0] - 2026-12-29
 
 The notebook commands have windows. Sixty-nine of the ribbon's commands carry

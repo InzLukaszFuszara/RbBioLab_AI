@@ -134,6 +134,8 @@ These are mandatory from v0.1 and must never regress:
 | `model-folding-window` | GUI | a fold with its dot-bracket line under the bases, and the line that keeps its energy from being read as a measurement |
 | `notebook-inventory` | GUI | an item added and then taken from, so that what is left is visibly the sum of the movements |
 | `notebook-trail` | GUI | a sealed audit trail with the line that keeps a seal from being read as a signature |
+| `safety-gate-window` | GUI | a germline design refused in the window itself, and a somatic one getting through |
+| `safety-compliance` | GUI | the GMO, committee, packet and estimate windows, read for what they do not claim |
 | `vulkan-track-render` | render | the guide track draws and the camera pans |
 | `genome-track-render` | render | annotations, candidates and patient variants draw in one view |
 | `plasmid-map-render` | render | a plasmid draws linearised, and the report says it is linearised |
