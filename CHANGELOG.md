@@ -9,6 +9,42 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-29
+
+### Fixed
+
+* **The file dialogs never opened.** Every Open and Save answered "…was
+  cancelled." with nothing on screen. `FileHost#choose_path` asks a chooser
+  the window holds — the seam that lets a visual scenario drive the code
+  behind the choice instead of stopping at a native dialog — but nothing ever
+  installed a chooser for the application itself, and every scenario set one
+  of its own, so no test was looking at the gap. `Gui::FileDialog` is the
+  missing half: a real `Gtk::FileDialog` with the patterns `FileHost::FILTERS`
+  already declares, installed by `Gui::Application` on the window it builds.
+  The dialog is asynchronous and the window's commands are written straight
+  through, so the wait is a turn of the main loop, which is what a modal
+  dialog does anyway. The new visual scenario `file-dialog` opens the real
+  dialog, photographs it and cancels it, and a spec checks that the
+  application still installs the chooser.
+
+### Added
+
+* An icon on every ribbon button, before its label. The icons live in
+  `Gui::RibbonIcons`, one Unicode character per command.
+* `spec/rbbiolab/gui_ribbon_icons_spec.rb`, a Cucumber scenario, and the
+  visual scenario `ribbon-icons`, which captures all ten tabs.
+
+### Why these glyphs
+
+They are **monochrome symbols, not emoji**. An emoji is drawn by a colour
+font the desktop may not have, and where it is missing the button shows a
+tofu box instead of its icon; a spec now fails on any character above
+U+1F000. Every glyph was rendered in a real GTK4 button and looked at before
+it was chosen, and the label always stays beside the icon, so no button
+depends on its icon being understood. An icon is repeated only where two
+commands do the same thing: Nuclease and Digest both cut (✂), and the
+Notebook's audit trail and the Safety tab's are the same trail (⚭).
+
 ## [2.0.0] - 2026-12-29
 
 Parity. Every command the command line understands has a window, every

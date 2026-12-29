@@ -4,6 +4,7 @@
 
 require "tmpdir"
 require_relative "../../lib/rbbiolab"
+require_relative "../../lib/rbbiolab/gui/file_dialog"
 
 # The visual scenarios of VISUAL.md §7.
 #
@@ -28,7 +29,7 @@ module Visual
       model-structure-window model-folding-window
       notebook-inventory notebook-trail
       safety-gate-window safety-compliance
-      keyboard-access application-windows
+      keyboard-access application-windows ribbon-icons file-dialog
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -1015,6 +1016,74 @@ module Visual
       end
       harness.expect_text(response.text, where: "the status line")
       response
+    end
+
+    # Every tab of the ribbon, drawn with its icons. An icon the font cannot
+    # draw is a tofu box on screen and nothing at all in the text the window
+    # recorded, so the frames are what settles this one: each tab is captured
+    # and each button's label is checked for the icon it should carry.
+    def ribbon_icons
+      harness = GuiHarness.new("ribbon-icons")
+      missing = []
+      RbBioLab::Gui::Ribbon::TABS.each do |tab|
+        harness.click("select the ribbon's #{tab[:label]} tab",
+                      expected: "the #{tab[:label]} tab shows its buttons with their icons",
+                      widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+          harness.window.select_ribbon_tab(tab[:id])
+        end
+        tab[:groups].flat_map { |group| group[:commands] }.each do |command|
+          label = RbBioLab::Gui::Ribbon.button_label(command)
+          missing << command[:id] unless harness.window.texts.include?(label)
+        end
+      end
+      icon_findings(harness, missing)
+      harness.finish
+    end
+
+    # What the icons added up to across the tabs.
+    def icon_findings(harness, missing)
+      commands = RbBioLab::Gui::Ribbon.commands
+      icons = commands.map { |command| RbBioLab::Gui::Ribbon.icon(command[:id]) }
+      harness.finding(missing.empty? ? :INFO : :ERROR,
+                      "#{commands.length} button(s) drawn with an icon before the label" +
+                      (missing.empty? ? "" : "; missing on #{missing.join(", ")}"))
+      emoji = icons.select { |glyph| glyph.codepoints.first >= 0x1F000 }
+      listed = emoji.empty? ? "" : ": #{emoji.join(" ")}"
+      harness.finding(emoji.empty? ? :INFO : :WARNING,
+                      "no icon needs a colour emoji font, which a desktop may not have#{listed}")
+      harness.finding(:INFO, "#{icons.uniq.length} distinct icon(s) over " \
+                             "#{commands.length} command(s)")
+    end
+
+    # The file dialog the application puts behind Open and Save. Up to v2.0.0
+    # nothing installed one, so every Open answered "…was cancelled." with no
+    # dialog on screen and no test noticed, because every scenario had set a
+    # chooser of its own. This one uses the application's chooser, photographs
+    # the dialog while it is open, and then cancels it the way a user does.
+    def file_dialog
+      harness = GuiHarness.new("file-dialog")
+      cancellable = Gio::Cancellable.new
+      harness.window.file_chooser = lambda { |kind, mode|
+        RbBioLab::Gui::FileDialog.choose(nil, kind, mode, cancellable: cancellable)
+      }
+      GLib::Timeout.add(1200) do
+        harness.step(:mouse, "the file dialog is open over the window",
+                     expected: "a chooser listing FASTA files, with Cancel and Open")
+        harness.finding(:INFO, "the dialog is on screen, which is what no test caught " \
+                               "before v2.0.1")
+        cancellable.cancel
+        false
+      end
+      opened = harness.window.click_command(:open_fasta)
+      status = RbBioLab::Gui::MainWindow::WIDGET_IDS[:status]
+      harness.click("press Open FASTA and cancel the dialog", expected: opened.text,
+                                                              widget: status) do
+        # The press already happened, inside the dialog's own loop.
+      end
+      harness.finding(opened.text.include?("cancelled") ? :INFO : :ERROR,
+                      "cancelling the dialog is answered as a cancellation, not an error: " \
+                      "#{opened.text.inspect}")
+      harness.finish
     end
 
     # Opens the example sequence through the Home tab's own button.

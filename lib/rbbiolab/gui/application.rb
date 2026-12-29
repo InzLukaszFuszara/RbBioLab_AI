@@ -5,6 +5,7 @@
 require "gtk4"
 require_relative "../../rbbiolab"
 require_relative "main_window"
+require_relative "file_dialog"
 
 module RbBioLab
   # This file is required lazily — the library, the CLI and the unit tests
@@ -56,6 +57,10 @@ module RbBioLab
         window.title = "RbBioLab AI #{RbBioLab::VERSION}"
         window.set_default_size(*WINDOW_SIZE)
         window.child = @main_window.root
+        # Without this the window has no chooser, and every Open and Save
+        # answers that the choice was cancelled without showing a dialog,
+        # which is what shipped up to v2.0.0.
+        @main_window.file_chooser = FileDialog.chooser(window)
         window
       end
     end

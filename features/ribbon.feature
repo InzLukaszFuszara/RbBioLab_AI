@@ -30,6 +30,10 @@ Feature: The ribbon is the application's menu
     Then every one of them answers something a person can act on
     And the ones that cannot run yet say what to do next
 
+  Scenario: Every button carries an icon before its label
+    Then each command of the ribbon is drawn with an icon and its label
+    And no icon needs a colour emoji font
+
   Scenario: A command that needs nothing first does its work
     When I press the command "Cache"
     Then it lists every reference source with its licence
