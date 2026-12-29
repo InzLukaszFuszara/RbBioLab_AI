@@ -20,9 +20,9 @@ RSpec.describe "the release workflow" do
     File.read(File.expand_path("../../RELEASING.md", __dir__), encoding: "UTF-8")
   end
 
-  it "builds both artefacts and publishes them in one run" do
-    expect(workflow["jobs"].keys).to eq(%w[linux windows publish])
-    expect(workflow["jobs"]["publish"]["needs"]).to eq(%w[linux windows])
+  it "builds the AppImage and publishes it in one run" do
+    expect(workflow["jobs"].keys).to eq(%w[linux publish])
+    expect(workflow["jobs"]["publish"]["needs"]).to eq(%w[linux])
   end
 
   it "runs on a version tag and by hand, and publishes only when asked" do
@@ -60,12 +60,12 @@ RSpec.describe "the release workflow" do
     notes = workflow["jobs"]["publish"]["steps"]
             .find { |step| step["name"].to_s.include?("release notes") }
     expect(notes["run"]).to include("The AppImage is NOT signed")
-    expect(notes["run"]).to include("The Windows installer is NOT signed")
+    expect(notes["run"]).to include("**Linux only.**")
     expect(notes["run"]).to include("no dose for a person")
   end
 
   it "removes the signing material from the runner whatever happens" do
-    %w[linux windows].each do |job|
+    %w[linux].each do |job|
       cleanup = workflow["jobs"][job]["steps"]
                 .find { |step| step["name"].to_s.start_with?("Remove the signing") }
       expect(cleanup["if"]).to eq("always()")

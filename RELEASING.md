@@ -6,10 +6,13 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 A release is built by GitHub Actions, not on anyone's laptop:
 [`.github/workflows/release.yml`](.github/workflows/release.yml) builds the
-Linux AppImage and the Windows x86_64 (MSVC) installer, checks that the Linux
-build is reproducible by building it twice and comparing the digests, signs
-both where the keys are configured, and publishes a **draft** release with the
-artefacts and their `.sha256` files attached.
+Linux AppImage, checks that it is reproducible by building it twice and
+comparing the digests, signs it where the key is configured, and publishes a
+**draft** release with the artefact and its `.sha256` file attached.
+
+**Linux only.** The Windows package was withdrawn in 1.2.1: it is not built,
+not signed and not promised. RbBioLab AI still runs on Windows from a source
+checkout with the gems installed — nothing in the code refuses the platform.
 
 The draft is deliberate: the workflow never publishes a release on its own, and
 it never signs with a key that is not there. A build without the signing
@@ -49,8 +52,9 @@ repository's settings, and the keys are yours.
 | `RELEASE_GPG_PRIVATE_KEY` | The armoured private key: `gpg --armor --export-secret-keys <key-id>`, pasted whole, including the `BEGIN`/`END` lines | The AppImage is built and unsigned |
 | `RELEASE_GPG_PASSPHRASE` | That key's passphrase. Leave it out only if the key has none | Signing fails: the runner has no terminal to type a passphrase into |
 | `RELEASE_GPG_KEY_ID` | The key id or fingerprint to sign with, e.g. `15CB886707ADE9335F4D0C5B61E0FC0AB557F8DE` | The AppImage is built and unsigned |
-| `WINDOWS_SIGNING_PFX_BASE64` | The code-signing certificate as base64: `base64 -w0 cert.pfx` | The Windows launcher is built and unsigned, and SmartScreen warns whoever downloads it |
-| `WINDOWS_SIGNING_PASSWORD` | That `.pfx` file's password | `signtool` cannot open the certificate and the build fails |
+
+The `WINDOWS_SIGNING_PFX_BASE64` and `WINDOWS_SIGNING_PASSWORD` secrets are no
+longer used and can be deleted.
 
 Use a signing subkey rather than your primary key, and publish the public key
 somewhere a user can find it — a signature is only worth what the reader can
@@ -69,15 +73,13 @@ check it against.
   six have to be on the list.
 * **Tag protection**, if you want only yourself to be able to start a release.
 * Nothing in the release workflow needs a self-hosted runner: it uses
-  `ubuntu-latest` and `windows-latest`.
+  `ubuntu-latest`.
 
 ## What travels inside the packages
 
-Neither package expects anything on the machine it runs on. Both carry the Ruby
+The package expects nothing on the machine it runs on: it carries the Ruby
 interpreter, its standard library, the GUI gems, the native library and the
-GTK4 libraries those load; the Windows one carries a portable RubyInstaller
-build pinned by SHA-256, so a release cannot change because an upstream file
-did. `packaging/smoke.sh` runs the staged tree through a `PATH` with no
+GTK4 libraries those load. `packaging/smoke.sh` runs the staged tree through a `PATH` with no
 interpreter on it, in CI on every pull request and in the release run before
 anything is published.
 
@@ -87,11 +89,9 @@ a machine whose driver is newer than the build container's.
 
 ## What the workflow does not claim
 
-* **The Windows installer has not been installed by anyone here.** It is built
-  and signed on a Windows runner, and the GUI gems are compiled there against
-  MSYS2, but nobody on this side has run the installer on a Windows desktop.
-  The release notes say so rather than implying otherwise.
-* **Reproducibility is checked on Linux only.** The Windows script writes the
-  same kind of manifest, but no job compares two Windows builds yet.
+* **Linux x86_64 only.** No Windows and no macOS package is built, and no
+  other architecture. A half-kept package promise is worse than none: the
+  Windows installer was carried for four versions and never started on the one
+  desktop that tried it.
 * **A signature says who built it, not that it is correct.** Signing is here so
   a download can be traced to this repository and this key, and nothing more.

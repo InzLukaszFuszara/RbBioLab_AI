@@ -109,12 +109,13 @@ and [VISUAL.md](VISUAL.md).
 
 ### 6. Release rules
 
-* Releases are **AppImage** (Linux x86_64) and a **Windows installer** (x86_64,
-  MSVC toolchain, built with Inno Setup). Both carry their own Ruby
-  interpreter, its standard library, the GUI gems, the native library and the
-  GTK4 libraries, and both launchers run the bundled interpreter by its path —
-  **never `exec ruby`** [v1.0.2]: a host with no Ruby is the normal case, not
-  the exception. The graphics stack (glibc, Mesa, libGL, Vulkan ICDs, X11,
+* The release is an **AppImage** (Linux x86_64) and nothing else [v1.2.1]. It
+  carries its own Ruby interpreter, its standard library, the GUI gems, the
+  native library and the GTK4 libraries, and its launcher runs the bundled
+  interpreter by its path — **never `exec ruby`** [v1.0.2]: a host with no Ruby
+  is the normal case, not the exception. The Windows installer was withdrawn in
+  v1.2.1; the code still runs on Windows from a source checkout, but no package
+  is built, signed or promised for it. The graphics stack (glibc, Mesa, libGL, Vulkan ICDs, X11,
   Wayland) stays the host's, because bundling a driver breaks rendering on a
   newer machine.
 * `packaging/smoke.sh` runs the staged tree with no interpreter on `PATH` and
@@ -703,7 +704,7 @@ before it is implemented; the roadmap version in brackets says when it lands.
   `appimagetool`, where the build stops after staging — the part the manifest
   covers.
 * `.github/workflows/release.yml` **[v1.0.1]** — the release: a version tag
-  builds the AppImage and the Windows staged folder, checks reproducibility,
+  builds the AppImage, checks reproducibility,
   signs each artefact where its key is configured, and attaches the artefacts
   and their digests to a draft release. What it will not do is publish by
   itself, sign with a key that is not there, or let a tag and the source
