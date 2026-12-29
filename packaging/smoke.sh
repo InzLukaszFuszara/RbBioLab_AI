@@ -71,6 +71,24 @@ run_image() {
   fi
 }
 
+# The same, but it cannot outlast its seconds. Where there is a display, the
+# GUI opens a window and runs its main loop until someone closes it, so the
+# only way to ask "did the launcher load its own files" is to let it start and
+# then stop it. A run that is still going when the clock runs out has got past
+# loading, which is what is being checked.
+run_image_bounded() {
+  local seconds="$1" command="$2"
+  if [ -n "$hide" ]; then
+    timeout -s KILL "$seconds" \
+      unshare -m bash -c "${hide}exec env -i PATH=\"$work/bin\" HOME=\"$work/home\" \
+        ${display_environment[*]} \"$appdir/AppRun\" $command" 2>&1
+  else
+    timeout -s KILL "$seconds" \
+      env -i PATH="$work/bin" HOME="$work/home" "${display_environment[@]}" \
+      "$appdir/AppRun" "$command" 2>&1
+  fi
+}
+
 echo "==> Running the staged application with no Ruby on PATH"
 output="$(run_image capabilities)" || {
   echo "$output" >&2
@@ -103,7 +121,7 @@ fi
 # missing gem. Without a display the window cannot open, but the launcher has
 # already loaded its own files by then, so the message tells the two apart.
 echo "==> Checking that the GUI launcher finds its own files"
-gui_output="$(run_image gui || true)"
+gui_output="$(run_image_bounded 60 gui || true)"
 if printf '%s' "$gui_output" | grep -q "a file of RbBioLab's own is missing"; then
   printf '%s\n' "$gui_output" | sed 's/^/    /' >&2
   echo "==> The image is missing a file of the application itself." >&2
@@ -114,6 +132,6 @@ if printf '%s' "$gui_output" | grep -qE "rbbiolab/(lib/)?rbbiolab/.*(cannot load
   echo "==> The GUI launcher could not load a file of the application itself." >&2
   exit 1
 fi
-echo "    (the launcher got as far as GTK)"
+echo "    (the launcher loaded its own files; it was stopped after that)"
 
 echo "==> The image runs on a host with no Ruby"
