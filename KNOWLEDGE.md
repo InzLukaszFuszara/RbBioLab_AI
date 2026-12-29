@@ -107,6 +107,14 @@ and [VISUAL.md](VISUAL.md).
 * A release is cut only when unit tests, linters, Cucumber and the mandatory
   visual scenarios are green on both platforms, and CHANGELOG has a dated entry.
 * Project files carry a schema version and an upgrade path.
+* **A release is built by CI from a tag, not on a laptop** [v1.0.1]. The tag has
+  to match `lib/rbbiolab/version.rb` or the run fails. The workflow builds both
+  artefacts, checks the Linux build twice over for reproducibility, and leaves a
+  **draft** release; a person publishes it.
+* **Signing is never faked.** A key comes from the repository's secrets, and a
+  build without one says it is unsigned in the job summary and in the release
+  notes. The AppImage script verifies the signature it just wrote. The secrets
+  and settings only the owner can add are listed in `RELEASING.md`.
 
 ### 7. Code rules
 
@@ -666,7 +674,15 @@ before it is implemented; the roadmap version in brackets says when it lands.
   own code paths rather than a simulation.
 * `packaging/verify.sh` **[v1.0]** — builds twice and compares `SHA256SUMS`,
   so "reproducible" is a check and not a claim. Signing is a separate explicit
-  step and an unsigned build says so.
+  step and an unsigned build says so. CI runs it on every pull request without
+  `appimagetool`, where the build stops after staging — the part the manifest
+  covers.
+* `.github/workflows/release.yml` **[v1.0.1]** — the release: a version tag
+  builds the AppImage and the Windows staged folder, checks reproducibility,
+  signs each artefact where its key is configured, and attaches the artefacts
+  and their digests to a draft release. What it will not do is publish by
+  itself, sign with a key that is not there, or let a tag and the source
+  disagree about which version this is.
 
 * `RbBioLab.capabilities` **[v0.1]** — which native kernels, GPU devices and
   optional gems are active.

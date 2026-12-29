@@ -15,7 +15,8 @@
 # which packaging/verify.sh checks by building twice.
 #
 # Signing is deliberately a separate, explicit step: set RBBIOLAB_SIGNING_KEY
-# to a GPG key id and the script writes a detached signature. Without it the
+# to a GPG key id (and RBBIOLAB_SIGNING_PASSPHRASE where there is no terminal
+# to type it into) and the script writes a detached signature. Without it the
 # build says in plain words that the artifact is unsigned, rather than leaving
 # a reader to assume otherwise.
 #
@@ -109,7 +110,19 @@ echo "==> Wrote $image"
 
 if [ -n "${RBBIOLAB_SIGNING_KEY:-}" ]; then
   echo "==> Signing with GPG key $RBBIOLAB_SIGNING_KEY"
-  gpg --local-user "$RBBIOLAB_SIGNING_KEY" --armor --detach-sign --output "$image.asc" "$image"
+  # On a build machine with no terminal, such as a CI runner, the passphrase
+  # comes from RBBIOLAB_SIGNING_PASSPHRASE instead of from a pinentry prompt.
+  if [ -n "${RBBIOLAB_SIGNING_PASSPHRASE:-}" ]; then
+    printf '%s' "$RBBIOLAB_SIGNING_PASSPHRASE" \
+      | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --local-user "$RBBIOLAB_SIGNING_KEY" \
+            --armor --detach-sign --output "$image.asc" "$image"
+  else
+    gpg --local-user "$RBBIOLAB_SIGNING_KEY" --armor --detach-sign --output "$image.asc" "$image"
+  fi
+  # A signature that does not verify here would be found by whoever downloads
+  # the release, which is far too late.
+  gpg --verify "$image.asc" "$image"
   echo "==> Wrote $image.asc"
 else
   echo "==> UNSIGNED. Set RBBIOLAB_SIGNING_KEY to a GPG key id to sign this build." >&2

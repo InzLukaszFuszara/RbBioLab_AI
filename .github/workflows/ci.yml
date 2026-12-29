@@ -44,6 +44,9 @@ jobs:
       - name: Unit tests (Ruby and Rust) and linters
         run: bundle exec rake test
 
+      - name: Benchmarks (every floor must be met)
+        run: bundle exec rake bench
+
       - name: Behavioural tests
         run: bundle exec rake cucumber
 
@@ -60,3 +63,34 @@ jobs:
 
       - name: API reference builds without warnings
         run: bundle exec rake rdoc
+
+  packaging:
+    name: Staged release tree is reproducible
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The build takes SOURCE_DATE_EPOCH from the commit it builds.
+          fetch-depth: 0
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      # appimagetool is deliberately not installed here: without it the build
+      # stops after staging, which is the part this job compares. The AppImage
+      # itself is built by the release workflow.
+      - name: Build twice and compare the manifests
+        run: packaging/verify.sh "$RUNNER_TEMP/reproducibility"
+
+      - name: Upload the manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staged-manifest
+          path: ${{ runner.temp }}/reproducibility/build-1/RbBioLabAI.AppDir/SHA256SUMS
+          if-no-files-found: ignore

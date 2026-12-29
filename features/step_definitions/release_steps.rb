@@ -4,6 +4,7 @@
 
 require "json"
 require "tmpdir"
+require "yaml"
 
 When("I ask what can be extended") do
   @points = RbBioLab::Plugins.points
@@ -72,4 +73,35 @@ end
 
 Then("every measurement the harness takes has a floor") do
   expect(@targets.values).to all(be_positive)
+end
+
+When("I read the release workflow") do
+  @workflow_source = File.read(
+    File.expand_path("../../.github/workflows/release.yml", __dir__), encoding: "UTF-8"
+  )
+  @workflow = YAML.safe_load(@workflow_source, aliases: true)
+end
+
+Then("it builds both artefacts and leaves a draft release") do
+  expect(@workflow["jobs"].keys).to eq(%w[linux windows publish])
+  expect(@workflow["jobs"]["publish"]["steps"].last["with"]["draft"]).to be true
+end
+
+Then("it fails a tag that disagrees with the version in the source") do
+  guard = @workflow["jobs"]["linux"]["steps"]
+          .find { |step| step["name"].to_s.include?("Refuse a tag") }
+  expect(guard["run"]).to include("does not match lib/rbbiolab/version.rb")
+end
+
+Then("the release notes say when an artefact is unsigned") do
+  notes = @workflow["jobs"]["publish"]["steps"]
+          .find { |step| step["name"].to_s.include?("release notes") }
+  expect(notes["run"]).to include("NOT signed")
+end
+
+Then("every secret it reads is documented for whoever has to add it") do
+  instructions = File.read(File.expand_path("../../RELEASING.md", __dir__), encoding: "UTF-8")
+  secrets = @workflow_source.scan(/secrets\.([A-Z0-9_]+)/).flatten.uniq
+  expect(secrets).not_to be_empty
+  secrets.each { |secret| expect(instructions).to include(secret) }
 end
