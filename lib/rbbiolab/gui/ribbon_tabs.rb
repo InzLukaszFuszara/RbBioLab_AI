@@ -157,6 +157,18 @@ module RbBioLab
                 { id: :silencing, label: "Silencing risk", action: "app.consequence-silencing" },
                 { id: :alleles, label: "Alleles by consequence",
                   action: "app.consequence-alleles" }
+              ] },
+            { label: "Immunity",
+              commands: [
+                { id: :epitopes, label: "Epitope map", action: "app.immunity-epitopes" },
+                { id: :neoantigens, label: "Neoantigens from the edit",
+                  action: "app.immunity-neoantigens" },
+                { id: :deimmunise, label: "Remove an epitope",
+                  action: "app.immunity-deimmunise" },
+                { id: :immunity, label: "Pre-existing immunity",
+                  action: "app.immunity-prior" },
+                { id: :ligandome, label: "Immunopeptidomics",
+                  action: "app.immunity-ligandome" }
               ] }
           ]
         },

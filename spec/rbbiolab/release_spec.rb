@@ -8,10 +8,23 @@ require "tmpdir"
 
 RSpec.describe "what v1.0.0 freezes" do
   describe RbBioLab::Plugins do
-    it "names every extension point and what it promises" do
-      expect(described_class.points.map(&:name))
+    it "keeps the four points v1.0.0 froze, in the order it froze them" do
+      frozen = described_class.points.select { |point| point.frozen_in == "1.0.0" }
+      expect(frozen.map(&:name))
         .to eq(%i[scoring repair_outcome reference_data folding_parameters])
       expect(described_class.describe(:scoring).returns).to include("between 0 and 1")
+    end
+
+    # Adding a point is what the promise allows: an existing plug-in cannot
+    # notice one. Every point added after the freeze still has to say which
+    # release froze it, so a plug-in author can tell what they may rely on.
+    it "lets a later release add a point, and makes it say when it was frozen" do
+      added = described_class.points.reject { |point| point.frozen_in == "1.0.0" }
+      expect(added.map(&:name)).to eq(%i[epitope_prediction])
+      added.each do |point|
+        expect(point.frozen_in).to match(/\A\d+\.\d+\.\d+\z/)
+        expect(point.contract).not_to be_empty
+      end
     end
 
     it "accepts a plug-in written against this or an earlier minor version" do

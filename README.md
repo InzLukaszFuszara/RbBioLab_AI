@@ -110,6 +110,24 @@ allele that escapes nonsense-mediated decay and keeps its binding domain is a
 dominant-negative rather than a knockout. At an imprinting control region the
 answer leads with the warning and names which parental allele carries the mark.
 
+Ask what the patient's immune system will make of it:
+
+```sh
+bin/rbbiolab immunity    --antigen SpCas9
+bin/rbbiolab epitopes    --residues editor.fa --iedb iedb_export.csv
+bin/rbbiolab neoantigens --residues edited.fa --proteome UP000005640.fasta --junction 142
+bin/rbbiolab deimmunise  --residues editor.fa --epitope FCPGIIILL
+bin/rbbiolab ligandome   --antigen SpCas9 --intended KRTADGSEF
+```
+
+There is no binding score of this application's own, and none is invented where
+no predictor is installed: MHCflurry is Apache-2.0 and can be installed as a
+dependency, NetMHCpan is under a DTU academic licence and cannot be
+redistributed, so both are registered plug-ins and neither is reimplemented.
+Pre-existing immunity is reported study by study rather than as a prevalence —
+the two careful studies of anti-SpCas9 antibodies in healthy adults report
+58 % and 2.5 %, and that disagreement is the result.
+
 Search a whole genome for off-targets, including the sites that only pair by
 looping a base out:
 
@@ -404,7 +422,7 @@ to the network.
 ## Documentation
 
 * [KNOWLEDGE.md](KNOWLEDGE.md) — project rules and the description of every function in the roadmap and the visual-test system
-* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v2.7.0, built and documented, then
+* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v2.8.0, built and documented, then
   two plans: the complete GUI (every command of the command line mapped to the
   window that covers it) and the scope extension of modules 14 to 25
   (v2.1.0 → v3.0.0: chromatin, the epigenome, the proteome and the pipelines

@@ -36,6 +36,7 @@ module Visual
       epigenome-methylation dcas9-binding-offtargets tad-neighbours
       proteome-sources effector-fusion intein-split
       protein-consequence imprinted-locus-warning
+      epitope-map pre-existing-immunity
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -969,6 +970,57 @@ module Visual
                       "the window says nothing ships with the application")
       harness.expect_text("RESTRICTED", where: "the source table")
       harness.finish
+    end
+
+    # The epitope map through the window's own controls: the peptide list, the
+    # absence of any binding score of this application's own, and the licences
+    # that are the reason for it.
+    def epitope_map
+      harness = GuiHarness.new("epitope-map")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:epigenome)
+      run_window(harness, :epitopes, { residues: editor_protein }, "Epitope map")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      harness.finding(answer&.title.to_s.include?("no predictor installed") ? :INFO : :ERROR,
+                      "the window says no predictor is installed: #{answer&.title}")
+      licences = text.include?("Apache-2.0") && text.include?("cannot be redistributed")
+      harness.finding(licences ? :INFO : :ERROR,
+                      "the licences that are the reason for the gap are named on screen")
+      harness.finding(text.include?("A peptide is not an epitope") ? :INFO : :ERROR,
+                      "the window says a peptide is not an epitope")
+      harness.finding(text.match?(/\d+\s*%/) ? :WARNING : :INFO,
+                      "no percentage is shown where nothing was measured")
+      harness.expect_text("peptide", where: "the result title")
+      harness.finish
+    end
+
+    # Pre-existing immunity: every published figure with its assay, and the
+    # disagreement between the studies in the title rather than averaged away.
+    def pre_existing_immunity
+      harness = GuiHarness.new("pre-existing-immunity")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:epigenome)
+      run_window(harness, :immunity, { antigen: "SpCas9" }, "Pre-existing immunity")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      harness.finding(answer&.title.to_s.include?("range from") ? :INFO : :ERROR,
+                      "the spread between studies is in the title: #{answer&.title}")
+      harness.finding(Array(answer&.columns).include?("ASSAY") ? :INFO : :ERROR,
+                      "every figure is shown with the assay that produced it: " \
+                      "#{Array(answer&.columns).join(", ")}")
+      harness.finding(Array(answer&.rows).length >= 2 ? :INFO : :ERROR,
+                      "both studies are on screen, not one of them")
+      harness.finding(text.include?("not an eligibility rule") ? :INFO : :ERROR,
+                      "the window says this is not an eligibility rule")
+      harness.expect_text("58.0 %", where: "the measurement table")
+      harness.finish
+    end
+
+    # The editor's protein sequence, as the user's own file.
+    def editor_protein
+      @editor_protein ||= write_track("editor.fa",
+                                      ">editor\nMKRTADGSEFCPGIIILLLVVVFFFKKRRHH\n")
     end
 
     # What an edit leaves behind, through the window's own controls: a

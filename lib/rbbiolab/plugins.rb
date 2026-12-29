@@ -88,7 +88,19 @@ module RbBioLab
                   "says which parameter set it used",
         contract: "Nearest-neighbour parameters. A complete licensed or measured " \
                   "table is used without this project shipping one.",
-        frozen_in: "1.0.0" }
+        frozen_in: "1.0.0" },
+      { name: :epitope_prediction,
+        registry: "RbBioLab::Immunogenicity::Predictors",
+        registers: "register(name, version:, description: nil, callable: nil, &block)",
+        receives: "a list of peptides and an HLA allele",
+        returns: "one entry per peptide, each with :peptide and :measure",
+        on_error: "a peptide the model cannot score answers a nil measure, because a " \
+                  "missing score and a low score are different statements",
+        contract: "Peptide-MHC binding prediction, so that MHCflurry (Apache-2.0) or " \
+                  "NetMHCpan (DTU academic, not redistributable) can be used locally " \
+                  "without this project shipping or reimplementing either. No binding " \
+                  "score of this project's own exists to fall back on.",
+        frozen_in: "2.8.0" }
     ].freeze
 
     # What the freeze does and does not cover.
