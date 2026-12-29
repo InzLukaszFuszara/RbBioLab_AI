@@ -6,6 +6,7 @@ require_relative "design_windows"
 require_relative "construct_windows"
 require_relative "delivery_windows"
 require_relative "validation_windows"
+require_relative "model_windows"
 
 module RbBioLab
   module Gui
@@ -17,7 +18,8 @@ module RbBioLab
     # between groups without the caller knowing.
     module Windows
       # The groups, in the order they are asked.
-      GROUPS = [DesignWindows, ConstructWindows, DeliveryWindows, ValidationWindows].freeze
+      GROUPS = [DesignWindows, ConstructWindows, DeliveryWindows, ValidationWindows,
+                ModelWindows].freeze
 
       module_function
 

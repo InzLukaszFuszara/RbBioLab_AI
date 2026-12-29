@@ -86,11 +86,11 @@ RSpec.describe RbBioLab::Gui::Commands do
   # the user away. The commands still waiting for a window say what they need
   # and name the command line that does the work today.
   it "tells a command that has no window yet what it needs" do
-    folding = commands.find { |command| command[:id] == :folding }
-    response = described_class.run(window, folding)
+    protocol = commands.find { |command| command[:id] == :protocol }
+    response = described_class.run(window, protocol)
     expect(response).not_to be_done
     expect(response.text).to include("needs")
-    expect(response.text).to include("rbbiolab fold")
+    expect(response.text).to include("rbbiolab protocol")
   end
 
   it "opens a form for a command that has a window" do

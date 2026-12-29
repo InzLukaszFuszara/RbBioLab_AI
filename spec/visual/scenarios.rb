@@ -25,6 +25,7 @@ module Visual
       construct-donor construct-map construct-cassette
       delivery-planner-window delivery-animal-refusal
       validation-amplicon validation-sanger
+      model-structure-window model-folding-window
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -794,6 +795,45 @@ module Visual
     # Somewhere to put the files a scenario needs to read back.
     def scratch
       @scratch ||= Dir.mktmpdir("rbbiolab-visual")
+    end
+
+    # The structure window driven through its own form, and the assignment
+    # that follows it on the model it kept.
+    def model_structure_window
+      harness = GuiHarness.new("model-structure-window")
+      open_example(harness)
+      harness.click("select the ribbon's Model tab", expected: "the Model tab shows its groups",
+                                                     widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:model)
+      end
+      run_window(harness, :fetch_structure,
+                 { file: File.join(EXAMPLES, "1A8O.pdb") }, "Structure")
+      lines = Array(harness.window.result&.lines).join(" ")
+      harness.finding(lines.match?(/\d+ residue\(s\), \d+ atom\(s\)/) ? :INFO : :ERROR,
+                      "the model is described chain by chain: #{lines[0, 60].inspect}")
+      run_window(harness, :secondary, {}, "Secondary structure")
+      notes = Array(harness.window.result&.notes).join(" ")
+      harness.finding(notes.match?(/recorded, \d+ assigned/) ? :INFO : :ERROR,
+                      "the assignment says how far it agrees with the depositor's own records")
+      harness.finish
+    end
+
+    # The fold, with the dot-bracket line under the bases it belongs to and
+    # the line that keeps its energy from being read as a measurement.
+    def model_folding_window
+      harness = GuiHarness.new("model-folding-window")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:model)
+      run_window(harness, :mfe, { spacer: "GGGAAACCCUUUGGGAAACCC" }, "MFE")
+      result = harness.window.result
+      sequence, structure = Array(result&.lines).join("\n").split("\n").first(2)
+      harness.finding(structure.to_s.length == sequence.to_s.length ? :INFO : :ERROR,
+                      "the dot-bracket line is as long as the sequence, so a pair lines up " \
+                      "with the bases it joins")
+      notes = Array(result&.notes).join(" ")
+      harness.finding(notes.match?(/not a measurement|own loop/i) ? :INFO : :ERROR,
+                      "the fold says its absolute energy is not a measurement")
+      harness.finish
     end
 
     # Opens the example sequence through the Home tab's own button.

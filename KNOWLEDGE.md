@@ -759,6 +759,12 @@ before it is implemented; the roadmap version in brackets says when it lands.
 * `Gui::MainWindow#show_wizard` / `#select_wizard_step` **[v0.3]** — the wizard panel
   and its steps, which the `wizard-strategy` visual scenario drives.
 * `Gui::PlasmidEditor` **[v0.5]** — plasmid maps.
+* `Gui::ModelWindows` **[v1.7]** — the windows of the Model tab. The model is
+  kept on `Gui::Document#structure`, so one read serves every window. Three
+  statements travel with the answers and must stay: a fold's absolute ΔG is
+  not a measurement, the dynamics window simulates nothing, and kinetics
+  refuses a person. Fetching, the secondary-structure assignment and the
+  dynamics hand-off leave the main loop.
 * `Gui::ValidationWindows` **[v1.6]** — the windows of the Validation tab. No
   rate is shown without what it rests on: reads analysed and discarded for an
   amplicon, R² and upstream aberrance for a decomposition, the cleaved share
