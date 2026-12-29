@@ -949,8 +949,8 @@ take the project's own record and say what is missing from it.
 
 ### Window inventory
 
-One row per window, with the commands it covers. Eighty-three commands,
-eighty-two windows (the nine of v2.1.0 and the eight of v2.3.0 and v2.4.0 included): the plan began by grouping commands behind shared windows, and the
+One row per window, with the commands it covers. Eighty-seven commands,
+eighty-six windows (the nine of v2.1.0 and the twelve of v2.3.0 to v2.5.0 included): the plan began by grouping commands behind shared windows, and the
 build mostly gave each its own, which is why `Gui::Windows::COVERS` rather than
 this table is what the parity spec reads. The two agree, and a spec checks
 that too.
@@ -1008,6 +1008,10 @@ that too.
 | Write or erase a mark | v2.4.0 | `mark` |
 | Domain boundary | v2.4.0 | `boundary` |
 | Binding sites | v2.4.0 | `binding` |
+| Proteome sources | v2.5.0 | `proteome` |
+| Protein features | v2.5.0 | `protein` |
+| Protein abundance | v2.5.0 | `abundance` |
+| Interaction partners | v2.5.0 | `partners` |
 
 `gui` and `help` have no window of their own: the first is how the window
 starts and the second is the command line's own summary.
@@ -1025,7 +1029,7 @@ starts and the second is the command line's own summary.
 
 # Scope extension: modules 14 to 25
 
-Asked for on 2026-12-29, as a plan. v2.1.0 to v2.4.0 have since been built and
+Asked for on 2026-12-29, as a plan. v2.1.0 to v2.5.0 have since been built and
 are marked released; everything after them is still a plan.
 
 Three things shape the order. First, most of these modules extend ones that
@@ -1182,7 +1186,7 @@ will not report a heritable epigenetic effect in a patient's offspring as a
 prediction of anything: the germline separation stands, and transgenerational
 claims are reported as contested.
 
-## v2.5.0 — The proteome as reference data
+## v2.5.0 — The proteome as reference data (released)
 
 Module 17, extending module 1. Data only, same cache and licence discipline.
 

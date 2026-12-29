@@ -34,6 +34,7 @@ module Visual
       chromatin-scored-guides closed-chromatin-warning
       epigenome-repression epigenome-activation
       epigenome-methylation dcas9-binding-offtargets tad-neighbours
+      proteome-sources
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -943,6 +944,29 @@ module Visual
                       "the estimate answers in a range: #{estimate&.title.inspect}")
       harness.finding(Array(estimate&.notes).join(" ").include?("not quoted") ? :INFO : :ERROR,
                       "no cost is shown that was not quoted")
+      harness.finish
+    end
+
+    # The proteome sources, with their terms on screen before anything is
+    # fetched — which is the only point at which the terms are useful.
+    def proteome_sources
+      harness = GuiHarness.new("proteome-sources")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:epigenome)
+      # The window has a field for narrowing to one kind, so the press opens a
+      # form and the answer comes from Run, as it does for the user.
+      run_window(harness, :proteome, {}, "Proteome sources")
+      table = harness.window.result
+      notes = Array(table&.notes).join(" ")
+      harness.finding(Array(table&.columns).include?("LICENCE") ? :INFO : :ERROR,
+                      "every source is shown with its licence: #{Array(table&.columns).join(", ")}")
+      harness.finding(Array(table&.rows).map(&:last).include?("RESTRICTED") ? :INFO : :ERROR,
+                      "the restricted sources are marked on screen, not only in the registry")
+      harness.finding(Array(table&.rows).any? { |row| row[1] == "PhosphoSitePlus" } ? :INFO : :WARNING,
+                      "the research-use-only source is listed rather than quietly left out")
+      harness.finding(notes.include?("No dataset ships with this application") ? :INFO : :ERROR,
+                      "the window says nothing ships with the application")
+      harness.expect_text("RESTRICTED", where: "the source table")
       harness.finish
     end
 

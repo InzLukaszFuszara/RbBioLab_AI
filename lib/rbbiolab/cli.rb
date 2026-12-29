@@ -8,6 +8,7 @@ require_relative "../rbbiolab"
 require_relative "cli/options"
 require_relative "cli/epigenome"
 require_relative "cli/epigenome_editing"
+require_relative "cli/proteome"
 require_relative "cli/editors"
 require_relative "cli/cloning"
 require_relative "cli/delivery"
@@ -45,6 +46,7 @@ module RbBioLab
     include Environment
     include Epigenome
     include EpigenomeEditing
+    include Proteome
 
     # Commands the CLI understands. A backslash inside %w[] escapes the newline
     # into a word of its own, so the lines are not continued here.
@@ -59,6 +61,7 @@ module RbBioLab
                   biosamples chromatin access methylation cpg architecture elements
                   repeats clock effectors tss repress activate
                   writers mark boundary binding
+                  proteome protein abundance partners
                   cache capabilities gui version help].freeze
 
     # :call-seq:
@@ -262,6 +265,10 @@ module RbBioLab
           mark          a plan for writing or erasing a mark, with what else is in reach
           boundary      what targeting a domain boundary means: every gene in the domain
           binding       where a dead Cas protein binds, which is not where a nuclease cuts
+          proteome      which source provides which proteome data, and on what terms
+          protein       what a protein is made of, from your own UniProt download
+          abundance     how much protein there is in one tissue, and where in the cell
+          partners      what a protein associates with, and what complexes it sits in
           insert        a large insertion through a serine integrase
           outcomes      predicted repair products at a cut site
           offtargets    scan a reference, or a whole genome, for one protospacer
