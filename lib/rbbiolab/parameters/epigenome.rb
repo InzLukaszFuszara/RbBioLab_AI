@@ -83,6 +83,47 @@ module RbBioLab
         { key: :element, flag: "--element", arg: "LOCUS", kind: :text,
           help: "one element, to list what it is linked to" }
       ].freeze
+
+      # Epigenome editing as a modality of its own (v2.3.0). +--effector+ is
+      # not declared here: the construct group already declares it, and one
+      # concept with two declarations is how two front ends start asking for
+      # different things. It stays free text rather than becoming a dropdown
+      # because two registries answer to it — this version's catalogue and the
+      # older CRISPRa/CRISPRi planner — and a dropdown that silently selects
+      # its first entry would pick one of them for the user.
+      EDITING = [
+        { key: :annotation, flag: "--annotation", arg: "PATH", kind: :file,
+          help: "BED6 file of annotated transcription start sites" },
+        { key: :cage, flag: "--cage", arg: "PATH", kind: :file,
+          help: "CAGE start sites with tag counts, measured in one biosample" },
+        { key: :start_site, flag: "--start-site", arg: "N", kind: :integer,
+          help: "use this start site, 1-based, instead of one read from a file" },
+        { key: :panel, flag: "--panel", arg: "N", kind: :integer,
+          help: "guides spread across the window instead of the best few" },
+        { key: :enhancer, flag: "--enhancer", arg: "LOCUS", kind: :text,
+          help: "aim at this element instead of the promoter, as chr:start-stop" },
+        { key: :outside_window, flag: "--outside-window", kind: :flag,
+          help: "list candidates outside the effector window as well" }
+      ].freeze
+
+      # Writing and erasing a mark, and the off-target question this modality
+      # has of its own (v2.4.0). +--genes+ is an annotation of start sites, read
+      # so that the genes inside a mark's spread or inside a contact domain can
+      # be listed without being asked for: a neighbour nobody asked about is
+      # the neighbour that gets missed. +--position+ is not declared again
+      # here: the sequence group already declares it, and one concept with two
+      # declarations is how two front ends start asking for different things.
+      MARKS = [
+        { key: :writer, flag: "--writer", arg: "NAME", kind: :text,
+          help: "writer or eraser, e.g. CRISPRoff, TET1-CD, EZH2, LSD1" },
+        { key: :genes, flag: "--genes", arg: "PATH", kind: :file,
+          help: "BED6 file of start sites, to list the genes inside the intervention" },
+        { key: :tolerance, flag: "--tolerance", arg: "N", kind: :integer,
+          help: "mismatches a binding site may carry, wider than for cutting" },
+        { key: :promoter_window, flag: "--promoter-window", arg: "N", kind: :integer,
+          default: 1_000,
+          help: "how close a binding site must be to a start site to count as at a promoter" }
+      ].freeze
     end
   end
 end

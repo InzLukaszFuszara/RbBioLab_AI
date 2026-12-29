@@ -53,7 +53,9 @@ module RbBioLab
         estimate: "⧖", dossier: "❏",
         biosamples: "◍", chromatin: "▧", accessibility: "◫", methylation: "⊛",
         cpg_islands: "▨", architecture: "⟐", elements: "⚟", repeats: "⁑",
-        clock: "⧗"
+        clock: "⧗",
+        effectors: "⬣", start_sites: "⇥", repress: "⊖", activate: "⍐",
+        writers: "✑", mark: "❂", boundary: "⊣", binding: "⌅"
       }.freeze
 
       module_function

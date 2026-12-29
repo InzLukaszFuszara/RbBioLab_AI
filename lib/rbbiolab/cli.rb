@@ -7,6 +7,7 @@ require "optparse"
 require_relative "../rbbiolab"
 require_relative "cli/options"
 require_relative "cli/epigenome"
+require_relative "cli/epigenome_editing"
 require_relative "cli/editors"
 require_relative "cli/cloning"
 require_relative "cli/delivery"
@@ -43,6 +44,7 @@ module RbBioLab
     include Translational
     include Environment
     include Epigenome
+    include EpigenomeEditing
 
     # Commands the CLI understands. A backslash inside %w[] escapes the newline
     # into a word of its own, so the lines are not continued here.
@@ -55,7 +57,8 @@ module RbBioLab
                   gmo consent privacy committee programme packet
                   milestones gate models studies estimate dossier
                   biosamples chromatin access methylation cpg architecture elements
-                  repeats clock
+                  repeats clock effectors tss repress activate
+                  writers mark boundary binding
                   cache capabilities gui version help].freeze
 
     # :call-seq:
@@ -251,6 +254,14 @@ module RbBioLab
           editors       base-editor designs for one substitution
           pegrna        prime-editing designs for a substitution, insertion or deletion
           modulate      CRISPRa, CRISPRi or epigenome guides against a TSS
+          effectors     the repressor and activator domains, and what each was shown to do
+          tss           a gene's transcription start sites, and whether one can be chosen
+          repress       guides for a repressor, placed against the start site
+          activate      guides for an activator, placed against the start site
+          writers       the writers and erasers, and how durable each one was shown to be
+          mark          a plan for writing or erasing a mark, with what else is in reach
+          boundary      what targeting a domain boundary means: every gene in the domain
+          binding       where a dead Cas protein binds, which is not where a nuclease cuts
           insert        a large insertion through a serine integrase
           outcomes      predicted repair products at a cut site
           offtargets    scan a reference, or a whole genome, for one protospacer

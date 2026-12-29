@@ -9,6 +9,105 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-29
+
+### Added
+
+* **Writing and erasing a mark** (module 16, second half). `Epigenome::Writers`
+  catalogues DNMT3A-3L, CRISPRoff, CRISPRon, TET1-CD, LSD1, HDAC3 and EZH2,
+  each with what it was shown to do, in what system, how far its mark was
+  reported to spread, and **how long the effect was measured over**.
+* `Design::MarkEdit`: a plan for writing or erasing a mark, with the CpG
+  density in reach of the effector, an estimate of how many sites would carry
+  the mark at the fraction promoter-methylation studies associate with
+  silencing, the guides placed around the aim, and the durability the choice of
+  writer makes, stated as a choice with what to record beside it.
+* `Epigenome::Neighbourhood`: **the genes inside the intervention, listed
+  without being asked for** — those inside the distance the mark was reported
+  to spread, and those inside the contact domain a boundary belongs to. A
+  neighbour nobody asked about is the neighbour that gets missed.
+* `Epigenome::Binding`: **the off-target model this modality needs**. dCas9
+  occupies partially complementary loci without cleaving them and brings its
+  effector to each one, and it tolerates more mismatches for binding than a
+  nuclease does for cutting. The scan reports the PAM-proximal seed, marks the
+  sites that sit near a start site, and says on every answer that a specificity
+  score from the nuclease designer is the wrong model here.
+* Commands `writers`, `mark`, `boundary` and `binding`, four windows in the
+  Epigenome tab's new Marks group (the ribbon now holds 101 commands),
+  `features/epigenome_marks.feature`, and the visual scenarios
+  `epigenome-methylation`, `dcas9-binding-offtargets` and `tad-neighbours`.
+
+### What this version refuses to do
+
+* **It does not call a silencing permanent.** Durability is reported as the
+  interval it was measured over, reactivation is reported where it was looked
+  for, and a spec fails on the words permanent, forever and irreversible
+  anywhere in the catalogue or in a window's text.
+* **Heritable means mitotic.** Every answer that mentions heritability says it
+  means through cell division in the cells treated, not inherited by anyone's
+  children; transgenerational epigenetic inheritance in humans is carried as
+  contested, and the germline refusal is not reduced by any of it.
+* **The thinnest number is labelled as thin.** How many methylated CpGs hold a
+  gene down is a rule of thumb, reported as inferred with the sentence that
+  says what it rests on, and a window with too few CpGs says the design may
+  have had no substrate rather than no activity.
+* **No single specificity score for binding.** A number there would be read as
+  the nuclease score, which is the model this module exists to replace.
+
+## [2.3.0] - 2026-12-29
+
+### Added
+
+* **Epigenome editing as a modality of its own** (module 16, first half):
+  repressing or activating a gene without cutting it. A nuclease design asks
+  where to cut; this one asks **where to land**, and a guide outside the
+  effector's window does nothing however well it scores as a guide.
+* `Epigenome::Effectors`: nine effector domains — dCas9-KRAB, KRAB-MeCP2,
+  ZIM3-KRAB and SID for repression, VP64, VPR, SAM, SunTag and p300 for
+  activation — each with **what it was shown to do, in what system**, its
+  productive window, its cargo size and its evidence level. p300 is marked as
+  the one activator shown to work from a distal enhancer as well as a promoter.
+* `Epigenome::Promoter`: start sites read from annotation and from CAGE, with
+  the tag count that says which site is used — in the cells CAGE was run in. A
+  gene with several start sites far enough apart to need different guides is
+  **handed back to the user, not resolved silently**, because the window is
+  measured from whichever site their own cells use.
+* `Design::EpigenomeEdit`: guides placed against a start site or over a
+  regulatory element, ranked by placement first with the sequence score kept
+  beside it, a tiling panel spread across the window rather than clustered on
+  its best point, and a combination of guides for synergy.
+* Commands `effectors`, `tss`, `repress` and `activate`, and four windows in
+  the Epigenome tab's new Editing group (the ribbon now holds 97 commands).
+* `features/epigenome_editing.feature` and the visual scenarios
+  `epigenome-repression` and `epigenome-activation`.
+
+### What this version refuses to do
+
+* **It promises no fold-change.** How far expression moves belongs to a locus
+  in a cell type at a delivery dose; a number here would be read as a
+  prediction. A spec checks that no catalogue entry, note or window text
+  contains one.
+* **It does not treat "no double-strand break" as "no risk".** Every answer
+  says that this is a different risk profile, not the absence of risk, and
+  names what the risks here are: off-target binding, the effector acting
+  wherever dCas9 lands, silencing spreading to a neighbour, and a durable mark
+  outlasting the effector.
+* **The safety gate runs in front of every plan**, before the biosample is even
+  looked up, so a germline context is refused *as germline* rather than as an
+  unknown biosample. Nothing about this modality relaxes it.
+* **An activator is offered for an enhancer only if it was shown to work from
+  one.** p300 was; VP64, VPR, SAM and SunTag were characterised at promoters,
+  and offering them at a distance would be inventing a result. A repressor is
+  allowed at an element, because it blocks what the element does.
+
+### Fixed
+
+* `--orientation` was a dropdown with no declared default, so the window's
+  first entry answered for a user who left it alone, and its choices
+  ("forward", "reverse") were compared against "plus" and "minus" in the code
+  that read it — a value of "reverse" was read as the forward strand. The
+  parameter now declares its default, and both readers accept either spelling.
+
 ## [2.2.0] - 2026-12-29
 
 ### Added

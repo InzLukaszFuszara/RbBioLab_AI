@@ -11,6 +11,8 @@ require_relative "notebook_windows"
 require_relative "safety_windows"
 require_relative "system_windows"
 require_relative "epigenome_windows"
+require_relative "epigenome_edit_windows"
+require_relative "mark_windows"
 
 module RbBioLab
   module Gui
@@ -24,7 +26,8 @@ module RbBioLab
       # The groups, in the order they are asked.
       GROUPS = [DesignWindows, ConstructWindows, DeliveryWindows, ValidationWindows,
                 ModelWindows, NotebookWindows, SafetyWindows,
-                SystemWindows, EpigenomeWindows].freeze
+                SystemWindows, EpigenomeWindows, EpigenomeEditWindows,
+                MarkWindows].freeze
 
       # Which command of the command line each window carries out. This is the
       # parity contract of v2.0.0: every command in +CLI::COMMANDS+ appears
@@ -58,7 +61,10 @@ module RbBioLab
         cache_status: %w[cache], capabilities: %w[capabilities], about: %w[version],
         biosamples: %w[biosamples], chromatin: %w[chromatin], accessibility: %w[access],
         methylation: %w[methylation], cpg_islands: %w[cpg], architecture: %w[architecture],
-        elements: %w[elements], repeats: %w[repeats], clock: %w[clock]
+        elements: %w[elements], repeats: %w[repeats], clock: %w[clock],
+        effectors: %w[effectors], start_sites: %w[tss], repress: %w[repress],
+        activate: %w[activate], writers: %w[writers], mark: %w[mark],
+        boundary: %w[boundary], binding: %w[binding]
       }.freeze
 
       # The commands of the command line that are the front end itself rather
