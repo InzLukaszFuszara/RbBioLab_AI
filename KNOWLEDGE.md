@@ -881,6 +881,28 @@ before it is implemented; the roadmap version in brackets says when it lands.
   and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
   `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
   against `CLI::COMMANDS`, so a command with no planned window fails the suite.
+* **What an edit leaves behind** **[v2.7.0]** — `Consequence::Protein`
+  (translation, reading frame, the new stop and nonsense-mediated decay by the
+  50–55 nucleotide rule, with the last-exon, reinitiation and intronless
+  escapes named), `Consequence::Truncation` (which domains survive and whether
+  what survives can interfere), `Consequence::Bystander` (a base editor's
+  window read as synonymous, missense, nonsense, start-lost or stop-lost
+  changes), `Consequence::Regulatory` (CpG islands, CTCF and silencer motifs,
+  annotated elements removed in whole or in part, and the imprinting warning),
+  `Consequence::Position` (integration site, promoter, the cassette's own CpG
+  density, insulators and opening elements) and `Consequence::Alleles` (the
+  repair products ranked by consequence beside the ranking by frequency). The
+  rules: **decay is a rule applied to the junctions given, not a
+  measurement**, and an allele that escapes it is shown as making a protein;
+  **a good knockout score can be the wrong answer** — where the surviving
+  product keeps its binding or oligomerisation domain with the catalytic domain
+  gone, the window says a dominant-negative is in play, in the title;
+  **interference is measured, never scored**; **both allele rankings are shown**
+  because they disagree and which one matters is the user's judgement; **an
+  imprinted locus is a hard warning with the parental allele named**, since
+  every assay that reads both alleles together looks normal there; and **no
+  probability of silencing is given**, because nobody can give one for a
+  particular construct in particular cells.
 * **Engineering the effector protein** **[v2.6.0]** — the editor stops being a
   name and becomes a construct: `Effector::Domains` (enzymes, effectors,
   localisation signals, tags, control domains and the three linkers, each with

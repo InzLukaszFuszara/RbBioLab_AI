@@ -94,6 +94,22 @@ your own file. A layout with nothing loaded is reported as a layout and a
 length, never as an assembled construct, and the AAV budget already has the
 promoter and polyA taken out of it before anything is called a fit.
 
+Ask what the edit leaves behind, which the efficiency number does not say:
+
+```sh
+bin/rbbiolab alleles    --fasta examples/HBB_exon1.fa --cut-site 41 --junctions 100,500
+bin/rbbiolab transcript --allele allele.fa --junctions 100,500
+bin/rbbiolab truncation --residues-kept 400 --protein-domains domains.csv
+bin/rbbiolab regulation --fasta region.fa --chromosome chr11 --start 1999500 --stop 2000500
+bin/rbbiolab silencing  --site aavs1 --promoter EF1a --cassette transgene.fa
+```
+
+The repair products are ranked twice: by how often they happen and by what they
+leave behind. The two rankings disagree, and both are shown, because a frequent
+allele that escapes nonsense-mediated decay and keeps its binding domain is a
+dominant-negative rather than a knockout. At an imprinting control region the
+answer leads with the warning and names which parental allele carries the mark.
+
 Search a whole genome for off-targets, including the sites that only pair by
 looping a base out:
 
@@ -388,7 +404,7 @@ to the network.
 ## Documentation
 
 * [KNOWLEDGE.md](KNOWLEDGE.md) — project rules and the description of every function in the roadmap and the visual-test system
-* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v2.6.0, built and documented, then
+* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v2.7.0, built and documented, then
   two plans: the complete GUI (every command of the command line mapped to the
   window that covers it) and the scope extension of modules 14 to 25
   (v2.1.0 → v3.0.0: chromatin, the epigenome, the proteome and the pipelines

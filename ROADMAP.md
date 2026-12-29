@@ -949,8 +949,8 @@ take the project's own record and say what is missing from it.
 
 ### Window inventory
 
-One row per window, with the commands it covers. Ninety-three commands,
-ninety-two windows (the nine of v2.1.0, the twelve of v2.3.0 to v2.5.0 and the six of v2.6.0 included): the plan began by grouping commands behind shared windows, and the
+One row per window, with the commands it covers. Ninety-nine commands,
+ninety-eight windows (the nine of v2.1.0, the twelve of v2.3.0 to v2.5.0, the six of v2.6.0 and the six of v2.7.0 included): the plan began by grouping commands behind shared windows, and the
 build mostly gave each its own, which is why `Gui::Windows::COVERS` rather than
 this table is what the parity spec reads. The two agree, and a spec checks
 that too.
@@ -1018,6 +1018,12 @@ that too.
 | Turn the editor off | v2.6.0 | `switches` |
 | Solubility and charge | v2.6.0 | `solubility` |
 | Coding sequence | v2.6.0 | `coding` |
+| Transcript and decay | v2.7.0 | `transcript` |
+| Surviving product | v2.7.0 | `truncation` |
+| Bystander edits | v2.7.0 | `bystanders` |
+| Regulation around the edit | v2.7.0 | `regulation` |
+| Silencing risk | v2.7.0 | `silencing` |
+| Alleles by consequence | v2.7.0 | `alleles` |
 
 `gui` and `help` have no window of their own: the first is how the window
 starts and the second is the command line's own summary.
@@ -1237,7 +1243,7 @@ becomes a construct the application designs.
 editor: as with promoters and markers, the catalogue holds length, source and
 licence, and the sequence comes from the user's own file.
 
-## v2.7.0 — What an edit does to the protein and to regulation
+## v2.7.0 — What an edit does to the protein and to regulation (released)
 
 Module 19, extending module 3. For every predicted repair allele, the question
 the efficiency number does not answer: what is left afterwards.

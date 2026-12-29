@@ -143,6 +143,20 @@ module RbBioLab
                 { id: :solubility, label: "Solubility and charge",
                   action: "app.effector-solubility" },
                 { id: :coding, label: "Coding sequence", action: "app.effector-coding" }
+              ] },
+            { label: "Consequence",
+              commands: [
+                { id: :transcript, label: "Transcript and decay",
+                  action: "app.consequence-transcript" },
+                { id: :truncation, label: "Surviving product",
+                  action: "app.consequence-truncation" },
+                { id: :bystanders, label: "Bystander edits",
+                  action: "app.consequence-bystanders" },
+                { id: :regulation, label: "Regulation around the edit",
+                  action: "app.consequence-regulation" },
+                { id: :silencing, label: "Silencing risk", action: "app.consequence-silencing" },
+                { id: :alleles, label: "Alleles by consequence",
+                  action: "app.consequence-alleles" }
               ] }
           ]
         },

@@ -41,6 +41,12 @@ module RbBioLab
             switches      how to turn the editor off, and what to measure
             solubility    isoelectric point, charge and hydrophobic windows
             coding        the editor's coding sequence, optimised and scanned
+          transcript    what an allele translates to, and whether decay reaches it
+          truncation    what survives a shortened product, and what that risks
+          bystanders    a base editor's window read as changes to the protein
+          regulation    what the edit disturbs besides the protein
+          silencing     what a cassette's integration site and promoter risk
+          alleles       repair products ranked by what they leave behind
             insert        a large insertion through a serine integrase
             outcomes      predicted repair products at a cut site
             offtargets    scan a reference, or a whole genome, for one protospacer
