@@ -11,10 +11,11 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [1.9.0] - 2026-12-29
 
-The safety, law and programme commands have windows. Eighty-three of the
-ribbon's commands carry out their work now, where sixty-nine did in 1.8.0, and
-four are left: the three that need a project record the window cannot yet build,
-and the audit trail.
+The safety, law and programme commands have windows. Seventy-seven of the
+ribbon's eighty-one commands carry out their work now, where sixty-nine did in
+1.8.0. Four are left: applying variants, adding a construct, adding an
+experiment and the audit trail, all of which need a project record the window
+cannot yet build.
 
 ### Added
 
