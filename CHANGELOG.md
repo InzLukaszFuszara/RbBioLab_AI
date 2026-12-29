@@ -9,6 +9,25 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-29
+
+### Fixed
+
+* **`rbbiolab gui` could not start in the 1.3.0 AppImage.** The launcher's own
+  `require_relative` named `rbbiolab/cli/gui/application`, a path that has
+  never existed; the file is `rbbiolab/gui/application`. The window is built
+  through `Gui::MainWindow` everywhere else, so no test ran that line and the
+  wrong path shipped.
+* **The message blamed the wrong thing.** A file of RbBioLab's own that cannot
+  be loaded was reported as "GTK4 bindings are not installed", which sent the
+  user to reinstall gems they already had. It is now reported as what it is: a
+  packaging fault, with the line to report.
+* **Two tests so it cannot happen again.** Every `require_relative` and every
+  `require` of an `rbbiolab/…` path in the tree is now checked against the
+  file it names, which catches a line no suite reaches; and the packaging
+  smoke test starts the GUI launcher, not only `capabilities`, so a file of
+  the application's own that did not get staged fails the build.
+
 ## [1.3.0] - 2026-12-29
 
 The target and design commands have windows. Thirty of the ribbon's commands
