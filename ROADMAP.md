@@ -949,8 +949,8 @@ take the project's own record and say what is missing from it.
 
 ### Window inventory
 
-One row per window, with the commands it covers. A hundred and eight commands,
-a hundred and seven windows (the nine of v2.1.0, the twelve of v2.3.0 to v2.5.0, the six of v2.6.0, the six of v2.7.0, the five of v2.8.0 and the four of v2.9.0 included): the plan began by grouping commands behind shared windows, and the
+One row per window, with the commands it covers. A hundred and thirteen commands,
+a hundred and twelve windows (the nine of v2.1.0, the twelve of v2.3.0 to v2.5.0, the six of v2.6.0, the six of v2.7.0, the five of v2.8.0, the four of v2.9.0 and the five of v2.10.0 included): the plan began by grouping commands behind shared windows, and the
 build mostly gave each its own, which is why `Gui::Windows::COVERS` rather than
 this table is what the parity spec reads. The two agree, and a spec checks
 that too.
@@ -1033,6 +1033,11 @@ that too.
 | Phase the edit | v2.9.0 | `phasing` |
 | Peptide coverage | v2.9.0 | `peptides` |
 | What the mean hides | v2.9.0 | `mosaic` |
+| Analysis programs | v2.10.0 | `tools` |
+| Search database | v2.10.0 | `database` |
+| Epigenetics workflow | v2.10.0 | `methylome` |
+| Proteomics route | v2.10.0 | `spectra` |
+| What the run records | v2.10.0 | `provenance` |
 
 `gui` and `help` have no window of their own: the first is how the window
 starts and the second is the command line's own summary.
@@ -1344,7 +1349,7 @@ pulse-SILAC, thermal proteome profiling, AP-MS and top-down are catalogued as
 experiments rather than implemented as analyses — the analysis side of them is
 v2.10.0, where the search engines live.
 
-## v2.10.0 — Analysis pipelines, and the FASTA nobody writes
+## v2.10.0 — Analysis pipelines, and the FASTA nobody writes (released)
 
 Module 22, extending module 12. The pipeline writer writes workflows and runs
 nothing, which stays true here.
@@ -1367,6 +1372,27 @@ nothing, which stays true here.
   versions recorded, the whole run in the audit trail — the v0.9 rules extended
   to the new tools
 * **[V]** `variant-fasta`, `epigenetics-pipeline`
+
+**What shipped.** `Analysis::Tools` holds twenty-two programs with the licence
+of each and whether a workflow may name it at all. `Analysis::VariantFasta`
+builds the search database from the user's own reference download, the
+patient's own alleles and the predicted edit products, checks that no
+identifier repeats, and returns the SHA-256 the result has to be able to name
+again. `Analysis::Epigenetics` writes six workflows, each with the decisions
+that change its answer listed as decisions rather than defaults.
+`Analysis::Proteomics` gives the route for DDA, DIA, PRM and TMT, with Comet
+and Sage as the open search route and the licensed programs named only where
+the user says they have them. `Analysis::Provenance` checks a run's record for
+the six things it needs and rejects an image named by tag. Commands `tools`,
+`database`, `methylome`, `spectra` and `provenance`, with five windows in a
+Pipelines group of the Validation tab.
+
+**What it does not do.** It runs nothing — the files are a workflow and the
+record is a record, as they have been since v0.9. It installs no program and
+bundles none: MSFragger is academic-use-only and DIA-NN has required a paid
+licence since 1.9.2, so neither is on any default path. The variant database
+holds the patient's own sequences, so it stays in the local project store like
+everything else of theirs.
 
 ## v2.11.0 — Product characterisation and biomarkers
 

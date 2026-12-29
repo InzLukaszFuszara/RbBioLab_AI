@@ -247,6 +247,16 @@ module RbBioLab
                 { id: :peptides, label: "Peptide coverage",
                   action: "app.multiomic-peptides" },
                 { id: :mosaic, label: "What the mean hides", action: "app.multiomic-mosaic" }
+              ] },
+            { label: "Pipelines",
+              commands: [
+                { id: :tools, label: "Analysis programs", action: "app.analysis-tools" },
+                { id: :database, label: "Search database", action: "app.analysis-database" },
+                { id: :methylome, label: "Epigenetics workflow",
+                  action: "app.analysis-methylome" },
+                { id: :spectra, label: "Proteomics route", action: "app.analysis-spectra" },
+                { id: :provenance, label: "What the run records",
+                  action: "app.analysis-provenance" }
               ] }
           ]
         },

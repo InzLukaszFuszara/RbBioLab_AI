@@ -150,6 +150,28 @@ it will look like it is working. `mosaic` writes out the distributions a bulk
 mean is consistent with, because a mean of half is equally consistent with every
 cell at half and with half the cells.
 
+Write the workflows, and the database the search cannot do without:
+
+```sh
+bin/rbbiolab tools      --stage spectrum_search
+bin/rbbiolab database   --proteome UP000005640.fasta --alleles predicted.fasta \
+  --database search/variants.fasta --label HBB-trial
+bin/rbbiolab methylome  --workflow peaks
+bin/rbbiolab spectra    --acquisition dda --database search/variants.fasta
+bin/rbbiolab provenance --images comet=quay.io/comet@sha256:... --parameters params.yaml
+```
+
+A proteomics search identifies a spectrum by matching it against sequences in a
+database, and the peptides spanning an edit are exactly the ones a reference
+database does not hold. Without them the edited region comes back as nothing
+found — which reads as the protein not being there, and means the sequence was
+never searched for. `database` builds that file from your own reference
+download, the patient's own alleles and the predicted edit products, and gives
+you the checksum to record with the result. Nothing in `tools` ships with this
+application: MSFragger is academic-use-only, DIA-NN has required a paid licence
+since 1.9.2 and modkit is under Oxford Nanopore's own licence, so none of them
+is on a default path and each is named only where you say you have it.
+
 Search a whole genome for off-targets, including the sites that only pair by
 looping a base out:
 
@@ -444,7 +466,7 @@ to the network.
 ## Documentation
 
 * [KNOWLEDGE.md](KNOWLEDGE.md) — project rules and the description of every function in the roadmap and the visual-test system
-* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v2.9.0, built and documented, then
+* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v2.10.0, built and documented, then
   two plans: the complete GUI (every command of the command line mapped to the
   window that covers it) and the scope extension of modules 14 to 25
   (v2.1.0 → v3.0.0: chromatin, the epigenome, the proteome and the pipelines
