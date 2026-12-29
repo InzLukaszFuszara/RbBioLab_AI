@@ -69,6 +69,12 @@ module RbBioLab
               commands: [
                 { id: :cache_status, label: "Cache", action: "app.data-cache" },
                 { id: :offline_mode, label: "Offline", action: "app.data-offline" }
+              ] },
+            { label: "Application",
+              commands: [
+                { id: :preferences, label: "Preferences", action: "app.data-preferences" },
+                { id: :capabilities, label: "Capabilities", action: "app.data-capabilities" },
+                { id: :about, label: "About", action: "app.data-about" }
               ] }
           ]
         },

@@ -66,10 +66,20 @@ module RbBioLab
       def ask_command(id)
         id = id.to_sym
         form = Windows.for(id).form(id, @document)
+        # A window that asks for nothing has nothing to show: it answers at
+        # once, the way the command line does.
+        return run_and_show(id) if form.fields.empty?
+
         show_form(form, run: ->(values) { run_command(id, values) })
         Commands::Response.new(id: id, kind: :needs,
                                text: "#{id.to_s.tr("_", " ").capitalize}: " \
                                      "#{form.needs || "press Run"}.")
+      end
+
+      # Runs a command that asks for nothing and shows what it answered.
+      def run_and_show(id)
+        text = run_command(id, {})
+        Commands::Response.new(id: id, kind: :shown, text: text)
       end
 
       # Carries out a command and shows what it answered. An error the domain

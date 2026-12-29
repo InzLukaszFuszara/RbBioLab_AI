@@ -30,12 +30,11 @@ module RbBioLab
 
       # Commands that need something before they can run, with the command
       # line that does the same work now. The text is what the window shows.
-      NEEDS = {
-        apply_variants: ["a patient VCF and a guide set", "rbbiolab guides --vcf patient.vcf"],
-        add_construct: ["a project and a construct", nil],
-        add_experiment: ["a project and an experiment", nil],
-        audit_trail: ["a project with an audit trail", nil]
-      }.freeze
+      # Since v2.0.0 every command of the ribbon has a window, so nothing is
+      # listed here. The table stays, and the code that reads it stays, because
+      # a command added to the ribbon before its window is written belongs here
+      # rather than in a button that answers nothing.
+      NEEDS = {}.freeze
 
       module_function
 
@@ -82,7 +81,9 @@ module RbBioLab
                 dynamics kinetics
                 protocol inventory passages register pipeline trail export_report
                 run_gate show_flags gmo consent privacy committee packet programme
-                milestones gate animal_models safety_studies estimate dossier].freeze
+                milestones gate animal_models safety_studies estimate dossier
+                cache_status preferences capabilities about apply_variants add_construct
+                add_experiment audit_trail].freeze
 
       # Ids of the commands that ask the user for something first.
       def asks = ASKS
@@ -115,7 +116,9 @@ module RbBioLab
                    dynamics kinetics
                    protocol inventory passages register pipeline trail export_report
                    run_gate show_flags gmo consent privacy committee packet programme
-                   milestones gate animal_models safety_studies estimate dossier].freeze
+                   milestones gate animal_models safety_studies estimate dossier
+                   cache_status preferences capabilities about apply_variants add_construct
+                   add_experiment audit_trail].freeze
 
       WINDOWS.each { |id| define_method("do_#{id}") { |window| window.ask_command(id) } }
       module_function(*WINDOWS.map { |id| "do_#{id}" })
@@ -162,16 +165,6 @@ module RbBioLab
         Response.new(id: :new_project,
                      text: "New project \"#{project.name}\", held in memory. " \
                            "Save writes it to a file.",
-                     kind: :shown)
-      end
-
-      # Every reference source with its licence, restricted ones marked.
-      def do_cache_status(window)
-        sources = Data::Source.all
-        window.show_sources(sources)
-        Response.new(id: :cache_status,
-                     text: "#{sources.length} reference source(s), " \
-                           "#{sources.count(&:restricted?)} restricted by their terms.",
                      kind: :shown)
       end
     end

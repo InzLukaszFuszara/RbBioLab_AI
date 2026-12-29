@@ -136,6 +136,8 @@ These are mandatory from v0.1 and must never regress:
 | `notebook-trail` | GUI | a sealed audit trail with the line that keeps a seal from being read as a signature |
 | `safety-gate-window` | GUI | a germline design refused in the window itself, and a somatic one getting through |
 | `safety-compliance` | GUI | the GMO, committee, packet and estimate windows, read for what they do not claim |
+| `keyboard-access` | GUI | an accelerator and the command search driven from the keyboard, including a search that matches nothing |
+| `application-windows` | GUI | capabilities, the reference sources with their licences, and the reach of a preference |
 | `vulkan-track-render` | render | the guide track draws and the camera pans |
 | `genome-track-render` | render | annotations, candidates and patient variants draw in one view |
 | `plasmid-map-render` | render | a plasmid draws linearised, and the report says it is linearised |

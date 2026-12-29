@@ -257,16 +257,21 @@ publishes by itself and never signs with a key that is not there.
 [RELEASING.md](RELEASING.md) lists the secrets and settings only the repository
 owner can add, and what happens without each of them.
 
-Every button in the ribbon answers. The window opens a FASTA, GenBank, GFF3 or
+Every button in the ribbon has a window, and every command the command line
+understands has one too — that is what version 2.0.0 means here, and a spec
+holds the claim up against `CLI::COMMANDS` so a command added later cannot
+quietly exist only in the terminal. The window opens a FASTA, GenBank, GFF3 or
 VCF file and a project, keeps what is open where every command finds it, and
-writes the project back; a file is named once, not once per command. Ten more
-commands run with what the application already has — a new project, the
-reference sources and their licences, the published biodistribution studies,
-the programme milestones, the animal models and what each cannot answer, the
-toxicology studies, the EU and Polish instruments, the consent elements, the
-contained-use categories. The rest say what they still need and name the
-command below that does the same work, which is the honest answer while the
-window is behind the command line.
+writes the project back; a file is named once, not once per command. A window
+that asks for nothing, such as Capabilities or About, answers as soon as it is
+pressed.
+
+The keyboard reaches everything. Eleven accelerators cover the commands used
+all day — Ctrl+O to open, Ctrl+S to save, Ctrl+G to find guides, Ctrl+E to run
+the safety gate, F1 for About — and Ctrl+K focuses a search that matches a
+command's label, its id, or the name the command line uses for it. Enter
+presses the button a mouse would press, so a command behaves the same whichever
+way it was reached.
 
 Both front ends read one declaration of every input (`RbBioLab::Parameters`):
 the command line's flags and help text are built from it, and so are the
