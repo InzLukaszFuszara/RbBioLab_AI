@@ -4,8 +4,9 @@
 
 module RbBioLab
   class CLI
-    # The commands of epigenome editing as a modality of its own, added in
-    # v2.3.0: +effectors+, +tss+, +repress+ and +activate+.
+    # The commands of epigenome editing as a modality of its own: +effectors+,
+    # +tss+, +repress+ and +activate+ from v2.3.0, and +writers+, +mark+,
+    # +boundary+ and +binding+ from v2.4.0.
     #
     # These commands design nothing that cuts. What they place is an effector
     # domain inside a window measured from the transcription start site, so the
@@ -184,6 +185,167 @@ module RbBioLab
         print_claims(plan.claims)
         plan.advice.each { |line| @out.puts("ADVICE      #{line}") }
         plan.warnings.each { |line| @out.puts("WARNING     #{line}") }
+      end
+
+      # +writers+: the catalogue of writers and erasers, with the durability
+      # each one was shown to have. <tt>--mode</tt> narrows it to +methylate+,
+      # +demethylate+ or +histone+.
+      def command_writers(options)
+        # --mode rather than a flag of its own: the catalogue commands all
+        # answer the same question, "which of these do I want", and one flag
+        # for it keeps the two front ends asking the same thing.
+        found = if options[:mode]
+                  RbBioLab::Epigenome::Writers.for_action(options[:mode])
+                else
+                  RbBioLab::Epigenome::Writers::REGISTRY.each_value.to_a
+                end
+        return @out.puts(JSON.pretty_generate(found.map(&:to_h))) if options[:json]
+
+        found.each { |writer| print_writer(writer) }
+        @out.puts("NOTE        #{RbBioLab::Epigenome::Writers::NOT_PERMANENT}")
+        @out.puts("NOTE        #{RbBioLab::Epigenome::Writers::MITOTIC_NOT_MEIOTIC}")
+      end
+
+      # One catalogue entry, as the command line prints it.
+      def print_writer(writer)
+        @out.puts("#{writer.name}  #{writer.fusion}")
+        @out.puts("  action:   #{writer.action}, #{writer.mark}")
+        @out.puts("  spread:   about #{writer.spread} nt from the binding site")
+        measured = writer.measured_for ? ", measured over #{writer.measured_for}" : nil
+        @out.puts("  lasts:    #{writer.durability}#{measured}")
+        @out.puts("  shown:    #{writer.shown}")
+        @out.puts("  system:   #{writer.system}")
+        @out.puts("CLAIM       #{writer.claim}")
+        @out.puts("  note:     #{writer.note}")
+      end
+
+      # +mark+: a plan for writing or erasing a mark, with the CpG density in
+      # reach, the genes inside the spread and the durability it chooses.
+      def command_mark(options)
+        plan = RbBioLab::Design::MarkEdit.plan(
+          sequence_from(options), writer: writer_from(options),
+                                  cell_type: options[:cell_type] || options[:context], gene: options[:gene],
+                                  chromosome: options[:chromosome] || "seq",
+                                  offset: (options[:sequence_start] || 1) - 1,
+                                  position: options[:position] && (options[:position] - 1),
+                                  start_sites: annotated_genes(options), domains: domain_tracks(options),
+                                  top: options[:top]
+        )
+        return @out.puts(JSON.pretty_generate(plan.to_h)) if options[:json]
+
+        print_mark_plan(plan)
+      end
+
+      # A mark plan, as the command line prints it.
+      def print_mark_plan(plan)
+        @out.puts("#{plan.writer.name} (#{plan.writer.action}) at #{plan.target}, " \
+                  "read for #{plan.cell_type}")
+        island = plan.density.island? ? ", a CpG island" : nil
+        @out.puts("  #{plan.density.cpgs} CpG(s) in reach of the effector, " \
+                  "observed-over-expected #{plan.density.ratio.round(2)}#{island}")
+        @out.puts("SPACER                   STRAND     DIST    ON-TGT")
+        plan.guides.each do |placement|
+          @out.puts(format("%-24s %-6s %8d %9.3f", placement.guide.spacer.to_s,
+                           placement.guide.strand, placement.distance, placement.on_target))
+        end
+        plan.neighbours.each { |neighbour| @out.puts("ALSO INSIDE #{neighbour}") }
+        print_claims(plan.claims)
+        plan.advice.each { |line| @out.puts("ADVICE      #{line}") }
+        plan.warnings.each { |line| @out.puts("WARNING     #{line}") }
+      end
+
+      # +boundary+: what targeting a contact-domain boundary means, which is
+      # every gene in the domain.
+      def command_boundary(options)
+        chromosome = options[:chromosome] or raise Error, "give --chromosome"
+        position = options[:position] or raise Error, "give --position"
+        answer = RbBioLab::Design::MarkEdit.boundary_plan(
+          domain_tracks(options), annotated_genes(options),
+          cell_type: options[:cell_type] || options[:context], chromosome: chromosome,
+          position: position - 1, gene: options[:gene]
+        )
+        return @out.puts(JSON.pretty_generate(answer_hash(answer))) if options[:json]
+
+        @out.puts("Contact domain around #{answer[:position]} in #{answer[:cell_type]}")
+        answer[:neighbours].each { |neighbour| @out.puts("IN DOMAIN   #{neighbour}") }
+        print_claims(answer[:claims])
+        answer[:advice].each { |line| @out.puts("ADVICE      #{line}") }
+        answer[:warnings].each { |line| @out.puts("WARNING     #{line}") }
+      end
+
+      # The boundary answer as data, for --json.
+      def answer_hash(answer)
+        answer.merge(neighbours: answer[:neighbours].map(&:to_h),
+                     claims: answer[:claims].map(&:to_h))
+      end
+
+      # +binding+: where a dead Cas protein is expected to bind, which is not
+      # where a nuclease would cut.
+      def command_binding(options)
+        guide = binding_guide(options)
+        sites = RbBioLab::Epigenome::Binding.sites(
+          guide, sequence_from(options, :reference).to_s,
+          cell_type: options[:cell_type] || options[:context],
+          tolerance: options[:tolerance] || RbBioLab::Epigenome::Binding::TOLERANCE,
+          start_sites: annotated_genes(options), window: options[:promoter_window] || 1_000
+        )
+        return @out.puts(JSON.pretty_generate(sites.map(&:to_h))) if options[:json]
+
+        print_binding(sites, options)
+      end
+
+      # The binding sites, as the command line prints them.
+      def print_binding(sites, options)
+        @out.puts("#{sites.length} candidate binding site(s), " \
+                  "#{RbBioLab::Epigenome::Binding.seed_matched(sites).length} with the seed matched")
+        @out.puts("LOCUS                 STRAND  MM  SEED  PROTOSPACER")
+        sites.first(options[:top] || 20).each do |site|
+          @out.puts(format("%-20s %-7s %3d %5d  %s", site.locus, site.strand, site.mismatches,
+                           site.seed_mismatches, site.protospacer))
+        end
+        print_claims(RbBioLab::Epigenome::Binding.claims(sites,
+                                                         cell_type: options[:cell_type] ||
+                                                                    options[:context]))
+        RbBioLab::Epigenome::Binding.caution(sites, effector: options[:effector])
+                                    .each { |line| @out.puts("WARNING     #{line}") }
+      end
+
+      # The guide a binding scan is about: the spacer the user named.
+      def binding_guide(options)
+        spacer = options[:spacer] or raise Error, "give --spacer"
+        RbBioLab::Design::GuideFinder.new.candidates(
+          RbBioLab::Sequence.new("#{spacer}#{RbBioLab::Design::Nuclease[options[:nuclease] || :SpCas9]
+                                              .pam.tr("N", "G")}"),
+          nuclease: options[:nuclease] || :SpCas9
+        ).first or raise Error, "the spacer and PAM given do not form a candidate for this nuclease"
+      end
+
+      # The writer the command is about, refused when it is missing: these
+      # systems differ from one another in durability, which is the property
+      # that matters most here, so there is no default.
+      def writer_from(options)
+        name = options[:writer] or
+          raise Error, "give --writer, e.g. CRISPRoff; see rbbiolab writers"
+
+        RbBioLab::Epigenome::Writers[name]
+      end
+
+      # The start sites named by --genes, which is how the genes inside an
+      # intervention are listed without the user having to ask.
+      def annotated_genes(options)
+        return [] if options[:genes].nil?
+
+        RbBioLab::Epigenome::Promoter.read_annotation(options[:genes],
+                                                      cell_type: options[:track_cell_type])
+      end
+
+      # The contact domains named by --domains.
+      def domain_tracks(options)
+        return [] if options[:domains].nil?
+
+        [RbBioLab::Epigenome::Architecture.read_domains(
+          options[:domains], cell_type: options[:cell_type] || options[:context]
+        )]
       end
     end
   end

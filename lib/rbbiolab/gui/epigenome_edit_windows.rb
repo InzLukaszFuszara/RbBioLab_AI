@@ -9,7 +9,8 @@ module RbBioLab
   module Gui
     # The windows of epigenome editing as a modality of its own, added in
     # v2.3.0: the effector catalogue, a gene's start sites, and the two design
-    # windows that place a repressor or an activator.
+    # windows that place a repressor or an activator. The windows that write a
+    # mark are MarkWindows, added in v2.4.0.
     #
     # These sit beside the nuclease windows rather than inside them, because
     # the design is a different shape. A nuclease window asks where to cut and
@@ -175,7 +176,7 @@ module RbBioLab
       # The sequence to place guides in: the open document's, or the file the
       # form names.
       def sequence_of(document, values)
-        sequence = document.sequence || (values[:fasta] && Sequence.read_fasta(values[:fasta]).first)
+        sequence = document.sequence || (values[:fasta] && IO::Fasta.read(values[:fasta]).first)
         raise Error, "open a sequence, or give a FASTA file" if sequence.nil?
 
         sequence

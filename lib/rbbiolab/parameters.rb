@@ -38,7 +38,7 @@ module RbBioLab
       record: Laboratory::RECORD, output: Laboratory::OUTPUT,
       track: Epigenome::TRACK, methylation: Epigenome::METHYLATION,
       architecture: Epigenome::ARCHITECTURE, chromatin_design: Epigenome::DESIGN,
-      epigenome_editing: Epigenome::EDITING
+      epigenome_editing: Epigenome::EDITING, epigenome_marks: Epigenome::MARKS
     }.freeze
 
     # Every parameter, in declaration order.

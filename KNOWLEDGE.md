@@ -881,6 +881,20 @@ before it is implemented; the roadmap version in brackets says when it lands.
   and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
   `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
   against `CLI::COMMANDS`, so a command with no planned window fails the suite.
+* **Writing and erasing a mark** **[v2.4.0]** — `Epigenome::Writers`
+  (DNMT3A-3L, CRISPRoff, CRISPRon, TET1-CD, LSD1, HDAC3, EZH2),
+  `Design::MarkEdit` (CpG density in reach, how many sites the effect would
+  need, guides around the aim, the durability choice), `Epigenome::Neighbourhood`
+  (the genes inside a mark's spread and inside a contact domain) and
+  `Epigenome::Binding` (where dCas9 binds, which is not where a nuclease cuts).
+  The rules: **durability is the interval it was measured over, never
+  permanence**; **heritable means mitotic**, never inherited by anyone's
+  children, and transgenerational claims are carried as contested; **the genes
+  inside the intervention are listed without being asked for**, because a mark
+  spreads and a boundary is shared by its whole domain; **the CpG-count rule of
+  thumb is reported as inferred** with the sentence saying what it rests on;
+  and **binding gets no specificity score**, because a number there would be
+  read as the nuclease score, which is the model this module replaces.
 * **Epigenome editing, repression and activation** **[v2.3.0]** —
   `Epigenome::Effectors` catalogues nine effector domains with what each was
   shown to do and in what system, `Epigenome::Promoter` reads start sites from
