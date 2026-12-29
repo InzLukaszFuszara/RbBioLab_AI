@@ -9,6 +9,44 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-29
+
+A release that carries its own interpreter. 1.0.1's AppImage asked the host for
+a Ruby and most hosts have none, so on Fedora Silverblue and Bazzite it printed
+`AppRun: exec: ruby: not found` and stopped there.
+
+### Fixed
+
+* **The AppImage runs on a host with no Ruby.** The interpreter, its standard
+  library, the GUI gems, the GTK4 libraries they load and the GObject
+  introspection typelibs are staged into the image, and `AppRun` runs the
+  interpreter inside the image by its path instead of calling `ruby`. The
+  graphics stack — glibc, Mesa, libGL, the Vulkan ICDs, X11 and Wayland —
+  stays the host's on purpose: bundling a driver is how an AppImage ends up
+  with a black window.
+* **The command line found its own library.** `bin/rbbiolab` resolves the
+  library with `require_relative("../lib/...")` and was staged one directory
+  too high, so it looked for `usr/lib/lib` and found nothing. It now keeps its
+  position relative to `lib/` in both packages.
+
+### Added
+
+* **`packaging/smoke.sh`** — the regression test for the bug above. It builds a
+  `PATH` holding only the programs the launcher itself needs and no interpreter
+  at all, then runs the staged application through it; a host Ruby cannot be
+  what answers, because there is none to find. CI runs it on every pull request
+  under Xvfb, where it also proves the GUI bindings are inside the image, and
+  the release workflow runs it before publishing.
+* **A Windows installer.** `packaging/windows/installer.iss` builds a per-user
+  installer with Inno Setup — Start menu and optional desktop shortcuts, an
+  uninstaller, and the research-use-only notice on the first page. It replaces
+  the `ocra` launcher, which installed on no build machine we have.
+* **The Windows package carries its own interpreter too.** A portable
+  RubyInstaller build, pinned by SHA-256 so a release cannot change because an
+  upstream file did, with the GUI gems compiled against the build machine's
+  MSYS2 toolchain and the GTK4 DLLs they load copied in beside them. The
+  machine it is installed on needs no Ruby, no gems and no GTK4.
+
 ## [1.0.1] - 2026-12-29
 
 Releases are built by CI now, so a release is something anyone can reproduce

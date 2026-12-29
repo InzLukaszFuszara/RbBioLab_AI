@@ -589,3 +589,31 @@ rest were engineering choices wearing a licence's clothes.
   `.exe`
 * **Reproducibility on Windows.** The script writes the same kind of manifest;
   no job compares two Windows builds yet
+
+## v1.0.2 — Packages that carry their own interpreter
+
+* **[P]** The AppImage bundles the Ruby interpreter, its standard library, the
+  GUI gems, the GTK4 libraries and the typelibs, and `AppRun` runs the
+  interpreter inside the image. v1.0.1 ran `exec ruby` and died on any host
+  without one, which is most of them: `AppRun: exec: ruby: not found` on
+  Bazzite. The graphics stack stays the host's, deliberately
+* **[P]** The Windows package carries a portable Ruby pinned by SHA-256, the
+  GUI gems built against the build machine's MSYS2 toolchain, and the GTK4
+  DLLs those load, so nothing is expected on the machine it installs on
+* **[P]** `packaging/windows/installer.iss` — a per-user Inno Setup installer
+  with shortcuts, an uninstaller and the research-use-only notice on its first
+  page, in place of the `ocra` launcher that never built
+* **[P]** `packaging/smoke.sh` — runs the staged tree with no interpreter on
+  `PATH`, in CI on every pull request and in the release workflow before
+  publishing. The bug it catches is the one a unit test cannot see
+* **[R]** `spec/rbbiolab/packaging_spec.rb` — the launcher may not call a bare
+  `ruby`, and both packages must stage the interpreter and the executable where
+  it can find its own library
+
+### Still not promised
+
+* **A tested Windows installer.** It is built and signed by the Windows job on
+  a Windows runner; nobody here has installed it on a Windows desktop, and the
+  notes say so rather than implying otherwise
+* **Reproducibility on Windows.** The script writes the same kind of manifest;
+  no job compares two Windows builds yet

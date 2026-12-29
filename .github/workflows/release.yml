@@ -123,6 +123,12 @@ jobs:
               >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      - name: Run the image on a host with no Ruby
+        run: |
+          sudo apt-get install -y --no-install-recommends xvfb
+          xvfb-run -a --server-args="-screen 0 1280x800x24" \
+            packaging/smoke.sh "$GITHUB_WORKSPACE/pkg/RbBioLabAI.AppDir"
+
       - name: Remove the signing key from the runner
         if: always()
         run: rm -rf ~/.gnupg
@@ -143,7 +149,7 @@ jobs:
     runs-on: windows-latest
     outputs:
       signed: ${{ steps.build.outputs.signed }}
-      launcher: ${{ steps.build.outputs.launcher }}
+      installer: ${{ steps.build.outputs.installer }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -159,9 +165,21 @@ jobs:
         with:
           targets: x86_64-pc-windows-msvc
 
-      - name: Install the launcher packer
-        continue-on-error: true
-        run: gem install ocra --no-document
+      - name: Install the GTK4 toolchain the GUI gems build against
+        run: |
+          ridk exec pacman -S --needed --noconfirm ^
+            mingw-w64-ucrt-x86_64-gcc ^
+            mingw-w64-ucrt-x86_64-pkgconf ^
+            mingw-w64-ucrt-x86_64-gtk4 ^
+            mingw-w64-ucrt-x86_64-gobject-introspection
+        shell: cmd
+
+      - name: Install Inno Setup if the runner has none
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --no-progress -y
+          }
 
       - name: Write the signing certificate
         shell: pwsh
@@ -176,32 +194,35 @@ jobs:
           [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGNING_PFX_BASE64))
           "RBBIOLAB_SIGNING_CERT=$pfx" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
 
-      - name: Build the staged release
+      - name: Build the staged release and the installer
         id: build
         shell: pwsh
         env:
           RBBIOLAB_SIGNING_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PASSWORD }}
         run: |
           & "$env:GITHUB_WORKSPACE/packaging/windows/build.ps1" -OutputDirectory pkg
-          $stage = Get-ChildItem -Directory pkg | Select-Object -First 1
-          $launcher = Join-Path $stage.FullName "rbbiolab.exe"
-          if (Test-Path $launcher) {
-            "launcher=yes" | Out-File -Append $env:GITHUB_OUTPUT
-            $signature = Get-AuthenticodeSignature $launcher
+          $installer = Get-ChildItem -Filter "*-setup.exe" pkg -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+          if ($installer) {
+            "installer=yes" | Out-File -Append $env:GITHUB_OUTPUT
+            $hash = (Get-FileHash -Algorithm SHA256 $installer.FullName).Hash.ToLower()
+            "$hash  $($installer.Name)" | Set-Content -Encoding ascii "$($installer.FullName).sha256"
+            $signature = Get-AuthenticodeSignature $installer.FullName
             if ($signature.Status -eq "Valid") {
               "signed=yes" | Out-File -Append $env:GITHUB_OUTPUT
-              "The Windows launcher is Authenticode-signed." | Out-File -Append $env:GITHUB_STEP_SUMMARY
+              "The Windows installer is Authenticode-signed." | Out-File -Append $env:GITHUB_STEP_SUMMARY
             } else {
               "signed=no" | Out-File -Append $env:GITHUB_OUTPUT
-              "**rbbiolab.exe is UNSIGNED** (signature status: $($signature.Status)). Add the WINDOWS_SIGNING_* secrets to sign it; unsigned, SmartScreen warns whoever downloads it." |
+              "**The installer is UNSIGNED** (signature status: $($signature.Status)). Add the WINDOWS_SIGNING_* secrets to sign it; unsigned, SmartScreen warns whoever downloads it." |
                 Out-File -Append $env:GITHUB_STEP_SUMMARY
             }
           } else {
-            "launcher=no" | Out-File -Append $env:GITHUB_OUTPUT
+            "installer=no" | Out-File -Append $env:GITHUB_OUTPUT
             "signed=no" | Out-File -Append $env:GITHUB_OUTPUT
-            "**No rbbiolab.exe was produced**: the launcher packer did not install, so the artefact is the staged folder, which runs with ``ruby rbbiolab.rb``." |
+            "**No installer was produced**: Inno Setup did not run. The artefact is the staged folder." |
               Out-File -Append $env:GITHUB_STEP_SUMMARY
           }
+          $stage = Get-ChildItem -Directory pkg | Select-Object -First 1
           Compress-Archive -Path "$($stage.FullName)\*" -DestinationPath "pkg/$($stage.Name).zip"
           $hash = (Get-FileHash -Algorithm SHA256 "pkg/$($stage.Name).zip").Hash.ToLower()
           "$hash  $($stage.Name).zip" | Set-Content -Encoding ascii "pkg/$($stage.Name).zip.sha256"
@@ -216,6 +237,8 @@ jobs:
         with:
           name: windows
           path: |
+            pkg/*-setup.exe
+            pkg/*-setup.exe.sha256
             pkg/*.zip
             pkg/*.zip.sha256
           if-no-files-found: error
@@ -240,7 +263,7 @@ jobs:
           VERSION: ${{ needs.linux.outputs.version }}
           LINUX_SIGNED: ${{ needs.linux.outputs.signed }}
           WINDOWS_SIGNED: ${{ needs.windows.outputs.signed }}
-          WINDOWS_LAUNCHER: ${{ needs.windows.outputs.launcher }}
+          WINDOWS_INSTALLER: ${{ needs.windows.outputs.installer }}
         run: |
           {
             echo "RbBioLab AI $VERSION"
@@ -253,14 +276,16 @@ jobs:
             else
               echo "- **The AppImage is NOT signed.** No signing key was configured for this build."
             fi
-            if [ "$WINDOWS_LAUNCHER" != "yes" ]; then
-              echo "- **The Windows download is the staged folder, not an .exe**: the launcher packer"
-              echo "  did not install on the build machine. It runs with \`ruby rbbiolab.rb\`."
+            if [ "$WINDOWS_INSTALLER" != "yes" ]; then
+              echo "- **The Windows download is the staged folder, not an installer**: Inno Setup did"
+              echo "  not run on the build machine. The folder runs with \`rbbiolab.cmd\`."
             elif [ "$WINDOWS_SIGNED" = "yes" ]; then
-              echo "- The Windows launcher is Authenticode-signed."
+              echo "- The Windows installer is Authenticode-signed."
             else
-              echo "- **The Windows build is NOT signed.** Windows SmartScreen will warn whoever downloads it."
+              echo "- **The Windows installer is NOT signed.** Windows SmartScreen will warn whoever downloads it."
             fi
+            echo "- Both downloads carry their own Ruby interpreter and GUI libraries: nothing has"
+            echo "  to be installed on the machine first."
             echo "- Every file has a .sha256 beside it, SHA256SUMS lists everything staged into"
             echo "  the AppImage, and the Linux build is reproducible: this run built it twice"
             echo "  and compared the digests."

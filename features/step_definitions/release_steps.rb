@@ -105,3 +105,19 @@ Then("every secret it reads is documented for whoever has to add it") do
   expect(secrets).not_to be_empty
   secrets.each { |secret| expect(instructions).to include(secret) }
 end
+
+When("I read the packaging scripts") do
+  @appimage_script = File.read(
+    File.expand_path("../../packaging/appimage/build.sh", __dir__), encoding: "UTF-8"
+  )
+end
+
+Then("the launcher runs the interpreter inside the package") do
+  expect(@appimage_script).to include('exec "\$runtime/bin/ruby"')
+  expect(@appimage_script).not_to include('exec ruby "')
+end
+
+Then("the graphics stack is left to the host") do
+  expect(@appimage_script).to include("host_libraries")
+  expect(@appimage_script).to include("libvulkan")
+end

@@ -2,15 +2,17 @@
 #
 # Builds the Windows x86_64 release of RbBioLab AI with the MSVC toolchain.
 #
-# Produces a self-contained folder and an rbbiolab.exe launcher: the Ruby
-# runtime, the application, the Rust native DLL built with
-# x86_64-pc-windows-msvc, and the GTK4 and Vulkan loader DLLs. Reference
-# datasets are never bundled; they are fetched into the user's cache at runtime
-# under their own licences (see THIRD_PARTY_LICENSES.md).
+# The release carries its own interpreter. Nothing is expected on the machine
+# it is installed on: the portable RubyInstaller build, the standard library,
+# the GUI gems and the GTK4 DLLs they need are all staged into the folder, and
+# the launchers run that interpreter by its path. A Windows machine with no
+# Ruby and no GTK4 installed runs this, which is the point of shipping it.
 #
-# Requirements: Visual Studio Build Tools (MSVC), Rust with the
-# x86_64-pc-windows-msvc target, RubyInstaller with DevKit, and Ocra or Exerb
-# for the launcher.
+# Requirements at build time: Visual Studio Build Tools (MSVC), Rust with the
+# x86_64-pc-windows-msvc target, a Ruby with the MSYS2 toolchain (`ridk`) to
+# compile the GUI gems against, and 7-Zip to unpack the portable interpreter.
+# Inno Setup (`ISCC.exe`) builds the installer; without it the staged folder
+# and its archive are still produced.
 #
 # The build is reproducible in the same way as the Linux one: every staged
 # file is given one timestamp, taken from SOURCE_DATE_EPOCH or the commit being
@@ -19,7 +21,7 @@
 #
 # Signing is a separate, explicit step. Set RBBIOLAB_SIGNING_CERT to a
 # certificate thumbprint (or a .pfx path with RBBIOLAB_SIGNING_PASSWORD) and
-# the script Authenticode-signs the launcher with signtool. Without it the
+# the script Authenticode-signs the installer with signtool. Without it the
 # build says plainly that the artifact is unsigned, which on Windows means
 # SmartScreen will warn the people who download it.
 #
@@ -28,7 +30,12 @@
 [CmdletBinding()]
 param(
     [string]$OutputDirectory = "pkg",
-    [string]$Target = "x86_64-pc-windows-msvc"
+    [string]$Target = "x86_64-pc-windows-msvc",
+    # The interpreter that travels inside the release. It is pinned by digest:
+    # a release must not change because an upstream file did.
+    [string]$RubyVersion = "3.3.6-1",
+    [string]$RubyDigest = "c0409afee7429b1c2da3a0ce4ecf1ac65673e47901cc4ae455f0d08e1975d179",
+    [switch]$SkipGui
 )
 
 $ErrorActionPreference = "Stop"
@@ -39,7 +46,7 @@ $stage = Join-Path $OutputDirectory "RbBioLabAI-$version-win64"
 Write-Host "==> Building RbBioLab AI $version for $Target"
 
 if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
-New-Item -ItemType Directory -Force -Path "$stage\lib", "$stage\licenses" | Out-Null
+New-Item -ItemType Directory -Force -Path "$stage\lib", "$stage\bin", "$stage\licenses" | Out-Null
 
 Write-Host "==> Building the native extension with MSVC"
 & cargo build --release --target $Target --manifest-path "$root\native\rbbiolab_native\Cargo.toml"
@@ -48,19 +55,134 @@ if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
 Write-Host "==> Staging the application"
 Copy-Item -Recurse "$root\lib\*" "$stage\lib"
 Copy-Item -Recurse "$root\examples" "$stage\examples"
-Copy-Item "$root\bin\rbbiolab" "$stage\rbbiolab.rb"
+# The executable finds the library with require_relative("../lib/..."), so it
+# keeps its position relative to lib\ inside the staged tree.
+Copy-Item "$root\bin\rbbiolab" "$stage\bin\rbbiolab"
 Copy-Item "$root\native\rbbiolab_native\target\$Target\release\rbbiolab_native.dll" "$stage\lib"
 Copy-Item "$root\LICENSE", "$root\LICENSES\CC-BY-SA-4.0.txt", "$root\THIRD_PARTY_LICENSES.md" "$stage\licenses"
 
-Write-Host "==> Building the launcher"
-if (Get-Command ocra -ErrorAction SilentlyContinue) {
-    Push-Location $stage
-    & ocra --no-autoload --output "rbbiolab.exe" "rbbiolab.rb" "lib\**\*" "lib\rbbiolab_native.dll"
-    Pop-Location
+# ---------------------------------------------------------------------------
+# The interpreter
+Write-Host "==> Staging the Ruby $RubyVersion runtime"
+$archive = Join-Path ([IO.Path]::GetTempPath()) "rubyinstaller-$RubyVersion-x64.7z"
+if (-not (Test-Path $archive)) {
+    $url = "https://github.com/oneclick/rubyinstaller2/releases/download/RubyInstaller-$RubyVersion/rubyinstaller-$RubyVersion-x64.7z"
+    Invoke-WebRequest -Uri $url -OutFile $archive
+}
+$digest = (Get-FileHash -Algorithm SHA256 $archive).Hash.ToLower()
+if ($digest -ne $RubyDigest.ToLower()) {
+    throw "the downloaded interpreter does not match the pinned digest: got $digest, expected $RubyDigest"
+}
+$unpacked = Join-Path ([IO.Path]::GetTempPath()) "rubyinstaller-$RubyVersion"
+if (Test-Path $unpacked) { Remove-Item -Recurse -Force $unpacked }
+& 7z x -o"$unpacked" $archive | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "could not unpack the interpreter; is 7-Zip on PATH?" }
+$inner = Get-ChildItem -Directory $unpacked | Select-Object -First 1
+Copy-Item -Recurse $inner.FullName "$stage\ruby"
+# The release does not compile anything, so the headers and static libraries
+# stay out of it.
+Remove-Item -Recurse -Force "$stage\ruby\include" -ErrorAction SilentlyContinue
+Get-ChildItem -Recurse -Filter "*.a" "$stage\ruby\lib" -ErrorAction SilentlyContinue |
+    Remove-Item -Force -ErrorAction SilentlyContinue
+
+$stagedRuby = "$stage\ruby\bin\ruby.exe"
+$apiVersion = & $stagedRuby -e 'require "rbconfig"; print RbConfig::CONFIG["ruby_version"]'
+$gemHome = "$stage\ruby\lib\ruby\gems\$apiVersion"
+
+# ---------------------------------------------------------------------------
+# The GUI gems and the GTK4 DLLs they load
+#
+# The Ruby-GNOME gems are built from source on Windows, against the MSYS2
+# toolchain of the *build* machine, and then the DLLs they need are copied in
+# beside them, because the machine this is installed on has no MSYS2.
+if ($SkipGui) {
+    Write-Warning "Skipping the GUI gems: this build runs the command line only."
 } else {
-    Write-Warning "ocra is not installed; the staged folder is at $stage and rbbiolab.rb runs with ruby"
+    Write-Host "==> Building the GUI gems against the build machine's toolchain"
+    & ridk exec gem install gtk4 --no-document --install-dir $gemHome
+    if ($LASTEXITCODE -ne 0) { throw "the GUI gems did not build" }
+
+    Write-Host "==> Staging the GTK4 libraries and typelibs"
+    $ucrt = & ridk exec cygpath -w /ucrt64
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $ucrt)) {
+        throw "the MSYS2 ucrt64 tree was not found; GTK4 cannot be staged"
+    }
+    # Every DLL the gems' extensions load, and everything those load in turn.
+    $wanted = [System.Collections.Generic.HashSet[string]]::new()
+    $queue = [System.Collections.Generic.Queue[string]]::new()
+    Get-ChildItem -Recurse -Filter "*.so" $gemHome | ForEach-Object { $queue.Enqueue($_.FullName) }
+    Get-ChildItem -Filter "libgtk-4*.dll" "$ucrt\bin" | ForEach-Object { $queue.Enqueue($_.FullName) }
+    while ($queue.Count -gt 0) {
+        $object = $queue.Dequeue()
+        $posix = (& ridk exec cygpath -u $object).Trim()
+        $lines = & ridk exec ldd $posix 2>$null
+        foreach ($line in $lines) {
+            if ($line -notmatch '=>\s+(\S+)') { continue }
+            $resolved = $matches[1]
+            if ($resolved -notmatch '/ucrt64/bin/') { continue }  # system DLLs stay the host's
+            $name = Split-Path $resolved -Leaf
+            if (-not $wanted.Add($name)) { continue }
+            $queue.Enqueue((Join-Path "$ucrt\bin" $name))
+        }
+    }
+    foreach ($name in $wanted) {
+        $source = Join-Path "$ucrt\bin" $name
+        if (Test-Path $source) { Copy-Item $source "$stage\ruby\bin\$name" -Force }
+    }
+    Write-Host "    $($wanted.Count) library/libraries staged"
+
+    # GObject introspection reads the GUI's API from typelibs at runtime.
+    if (Test-Path "$ucrt\lib\girepository-1.0") {
+        New-Item -ItemType Directory -Force -Path "$stage\lib\girepository-1.0" | Out-Null
+        Copy-Item "$ucrt\lib\girepository-1.0\*.typelib" "$stage\lib\girepository-1.0\"
+    } else {
+        throw "no typelibs were found; the GUI would not start from this build"
+    }
+    # GTK draws no icon and finds no theme without these.
+    foreach ($share in @("glib-2.0\schemas", "icons\Adwaita", "icons\hicolor")) {
+        if (Test-Path "$ucrt\share\$share") {
+            New-Item -ItemType Directory -Force -Path "$stage\share\$share" | Out-Null
+            Copy-Item -Recurse -Force "$ucrt\share\$share\*" "$stage\share\$share"
+        }
+    }
 }
 
+# ---------------------------------------------------------------------------
+# The launchers
+#
+# Both set the environment the staged interpreter needs and then run it by its
+# path: nothing is read from the machine's PATH, GEM_HOME or registry.
+@"
+@echo off
+setlocal
+set "HERE=%~dp0"
+set "RUBYLIB=%HERE%lib"
+set "RBBIOLAB_NATIVE_LIB=%HERE%lib\rbbiolab_native.dll"
+set "GEM_HOME=%HERE%ruby\lib\ruby\gems\$apiVersion"
+set "GEM_PATH=%GEM_HOME%"
+set "GI_TYPELIB_PATH=%HERE%lib\girepository-1.0"
+set "XDG_DATA_DIRS=%HERE%share"
+set "PATH=%HERE%ruby\bin;%PATH%"
+"%HERE%ruby\bin\ruby.exe" "%HERE%bin\rbbiolab" %*
+"@ | Set-Content -Encoding ascii "$stage\rbbiolab.cmd"
+
+# rubyw.exe opens no console window, which is what a shortcut should run.
+@"
+@echo off
+setlocal
+set "HERE=%~dp0"
+set "RUBYLIB=%HERE%lib"
+set "RBBIOLAB_NATIVE_LIB=%HERE%lib\rbbiolab_native.dll"
+set "GEM_HOME=%HERE%ruby\lib\ruby\gems\$apiVersion"
+set "GEM_PATH=%GEM_HOME%"
+set "GI_TYPELIB_PATH=%HERE%lib\girepository-1.0"
+set "XDG_DATA_DIRS=%HERE%share"
+set "PATH=%HERE%ruby\bin;%PATH%"
+start "" "%HERE%ruby\bin\rubyw.exe" "%HERE%bin\rbbiolab" gui
+"@ | Set-Content -Encoding ascii "$stage\rbbiolab-gui.cmd"
+
+# ---------------------------------------------------------------------------
+# One timestamp, one manifest
 $epoch = $env:SOURCE_DATE_EPOCH
 if (-not $epoch) {
     $epoch = (& git -C $root log -1 --pretty=%ct 2>$null)
@@ -86,10 +208,31 @@ Get-ChildItem -Recurse -File $stage |
         "$digest  ./$relative"
     } | Set-Content -Encoding ascii $manifest
 (Get-Item $manifest).LastWriteTimeUtc = $stamp
+Write-Host "    $((Get-Content $manifest).Count) file(s) recorded"
 
-$launcher = Join-Path $stage "rbbiolab.exe"
-if ($env:RBBIOLAB_SIGNING_CERT -and (Test-Path $launcher)) {
-    Write-Host "==> Signing the launcher with signtool"
+# ---------------------------------------------------------------------------
+# The installer
+$iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+if (-not $iscc) {
+    $candidate = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+    if (Test-Path $candidate) { $iscc = Get-Item $candidate }
+}
+$installer = $null
+if ($iscc) {
+    Write-Host "==> Building the installer"
+    & $iscc.FullName "/DAppVersion=$version" "/DStageDir=$((Resolve-Path $stage).Path)" `
+        "/O$((Resolve-Path $OutputDirectory).Path)" "$root\packaging\windows\installer.iss"
+    if ($LASTEXITCODE -ne 0) { throw "the installer did not build" }
+    $installer = Join-Path (Resolve-Path $OutputDirectory) "RbBioLabAI-$version-x64-setup.exe"
+} else {
+    Write-Warning "Inno Setup (ISCC.exe) is not installed; no installer was built. The staged folder at $stage is complete and runs with rbbiolab.cmd."
+}
+
+# ---------------------------------------------------------------------------
+# Signing
+$signable = @($installer) | Where-Object { $_ -and (Test-Path $_) }
+if ($env:RBBIOLAB_SIGNING_CERT -and $signable) {
+    Write-Host "==> Signing with signtool"
     $arguments = @("sign", "/fd", "SHA256", "/tr", "http://timestamp.digicert.com", "/td", "SHA256")
     if (Test-Path $env:RBBIOLAB_SIGNING_CERT) {
         $arguments += @("/f", $env:RBBIOLAB_SIGNING_CERT)
@@ -97,10 +240,15 @@ if ($env:RBBIOLAB_SIGNING_CERT -and (Test-Path $launcher)) {
     } else {
         $arguments += @("/sha1", $env:RBBIOLAB_SIGNING_CERT)
     }
-    & signtool @arguments $launcher
-    if ($LASTEXITCODE -ne 0) { throw "signtool failed" }
+    foreach ($file in $signable) {
+        & signtool @arguments $file
+        if ($LASTEXITCODE -ne 0) { throw "signtool failed on $file" }
+    }
+} elseif (-not $signable) {
+    Write-Warning "Nothing to sign: no installer was produced."
 } else {
     Write-Warning "UNSIGNED. Set RBBIOLAB_SIGNING_CERT to a certificate thumbprint or .pfx path to sign this build; unsigned, Windows SmartScreen will warn the people who download it."
 }
 
 Write-Host "==> Wrote $stage"
+if ($installer -and (Test-Path $installer)) { Write-Host "==> Wrote $installer" }

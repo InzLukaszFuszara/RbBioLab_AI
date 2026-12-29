@@ -73,6 +73,14 @@ jobs:
           # The build takes SOURCE_DATE_EPOCH from the commit it builds.
           fetch-depth: 0
 
+      - name: Install GTK4, the Vulkan loader and Xvfb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgtk-4-dev pkg-config libvulkan1 mesa-vulkan-drivers xvfb
+          sudo apt-get install -y --no-install-recommends libgirepository1.0-dev \
+            || sudo apt-get install -y --no-install-recommends libgirepository-2.0-dev
+
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
@@ -81,11 +89,24 @@ jobs:
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
 
+      # The image carries the GUI gems, so they have to exist before it is
+      # staged. Installing them once here keeps the two comparison builds from
+      # compiling the same extensions twice.
+      - name: Install the GUI gems
+        run: gem install gtk4 --no-document
+
       # appimagetool is deliberately not installed here: without it the build
       # stops after staging, which is the part this job compares. The AppImage
       # itself is built by the release workflow.
       - name: Build twice and compare the manifests
         run: packaging/verify.sh "$RUNNER_TEMP/reproducibility"
+
+      # The regression test for "AppRun: exec: ruby: not found": the staged
+      # tree has to run on a machine that has no interpreter of its own.
+      - name: Run the staged tree on a host with no Ruby
+        run: |
+          xvfb-run -a --server-args="-screen 0 1280x800x24" \
+            packaging/smoke.sh "$RUNNER_TEMP/reproducibility/build-1/RbBioLabAI.AppDir"
 
       - name: Upload the manifest
         if: always()
