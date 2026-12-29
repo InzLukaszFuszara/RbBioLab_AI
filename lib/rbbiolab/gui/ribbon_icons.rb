@@ -59,7 +59,8 @@ module RbBioLab
         proteome: "⛃", protein: "⌾", abundance: "▰", partners: "⧅",
         domains: "▣", fusion: "⫘", split: "⋔", switches: "⏻", solubility: "◰", coding: "⬔",
         transcript: "⍉", truncation: "⌻", bystanders: "⍟", regulation: "◱",
-        silencing: "◲", alleles: "⬕"
+        silencing: "◲", alleles: "⬕",
+        epitopes: "▢", neoantigens: "⍤", deimmunise: "⍥", immunity: "⎔", ligandome: "⏢"
       }.freeze
 
       module_function

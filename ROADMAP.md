@@ -949,8 +949,8 @@ take the project's own record and say what is missing from it.
 
 ### Window inventory
 
-One row per window, with the commands it covers. Ninety-nine commands,
-ninety-eight windows (the nine of v2.1.0, the twelve of v2.3.0 to v2.5.0, the six of v2.6.0 and the six of v2.7.0 included): the plan began by grouping commands behind shared windows, and the
+One row per window, with the commands it covers. A hundred and four commands,
+a hundred and three windows (the nine of v2.1.0, the twelve of v2.3.0 to v2.5.0, the six of v2.6.0, the six of v2.7.0 and the five of v2.8.0 included): the plan began by grouping commands behind shared windows, and the
 build mostly gave each its own, which is why `Gui::Windows::COVERS` rather than
 this table is what the parity spec reads. The two agree, and a spec checks
 that too.
@@ -1024,6 +1024,11 @@ that too.
 | Regulation around the edit | v2.7.0 | `regulation` |
 | Silencing risk | v2.7.0 | `silencing` |
 | Alleles by consequence | v2.7.0 | `alleles` |
+| Epitope map | v2.8.0 | `epitopes` |
+| Neoantigens from the edit | v2.8.0 | `neoantigens` |
+| Remove an epitope | v2.8.0 | `deimmunise` |
+| Pre-existing immunity | v2.8.0 | `immunity` |
+| Immunopeptidomics | v2.8.0 | `ligandome` |
 
 `gui` and `help` have no window of their own: the first is how the window
 starts and the second is the command line's own summary.
@@ -1268,7 +1273,7 @@ the efficiency number does not answer: what is left afterwards.
   by cutting efficiency — a different ranking, shown beside the old one
 * **[V]** `protein-consequence`, `imprinted-locus-warning`
 
-## v2.8.0 — Immunogenicity and immunopeptidomics
+## v2.8.0 — Immunogenicity and immunopeptidomics (released)
 
 Module 20, extending modules 6 and 7.
 

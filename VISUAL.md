@@ -154,6 +154,8 @@ These are mandatory from v0.1 and must never regress:
 | `intein-split` | GUI | both halves checked against the AAV allowance, and a split inside a domain warned about in the title |
 | `protein-consequence` | GUI | a transcript that escapes decay shown as making a protein, and a surviving product named as a dominant-negative in the title |
 | `imprinted-locus-warning` | GUI | the imprinting warning in the result title, with the parental allele that carries the mark named on screen |
+| `epitope-map` | GUI | the peptide list on screen with no binding score of the application's own, and the licences that are the reason for it |
+| `pre-existing-immunity` | GUI | every published figure with its assay and cohort, and the twentyfold disagreement between the studies in the title |
 | `vulkan-track-render` | render | the guide track draws and the camera pans |
 | `genome-track-render` | render | annotations, candidates and patient variants draw in one view |
 | `plasmid-map-render` | render | a plasmid draws linearised, and the report says it is linearised |

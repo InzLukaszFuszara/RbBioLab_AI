@@ -881,6 +881,29 @@ before it is implemented; the roadmap version in brackets says when it lands.
   and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
   `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
   against `CLI::COMMANDS`, so a command with no planned window fails the suite.
+* **Immunogenicity and immunopeptidomics** **[v2.8.0]** —
+  `Immunogenicity::PriorImmunity` (the published anti-Cas9 and anti-AAV figures,
+  each with its assay, cut-point and cohort), `Immunogenicity::Epitopes` (class
+  I and II peptide maps and the characterised epitopes of an IEDB export the
+  user downloaded), `Immunogenicity::Predictors` (the registry for a locally
+  installed binding predictor, and a new `epitope_prediction` plug-in point),
+  `Immunogenicity::Neoantigens` (the peptides of an edited product that occur in
+  no reference proteome), `Immunogenicity::Deimmunisation` (conservative
+  substitutions inside one epitope, each reported with what it does to the
+  protein's own properties) and `Immunogenicity::Peptidomics` (the HLA
+  immunoprecipitation experiment that tests all of it). The rules: **no binding
+  score of this application's own** — MHCflurry is Apache-2.0 and may be
+  installed, NetMHCpan is a DTU academic licence and is not redistributable, and
+  where neither is installed the answer is the peptide list and the
+  characterised epitopes rather than a filled gap; **no prevalence, only
+  studies**, because two careful studies of anti-SpCas9 antibodies differ
+  twentyfold and the assay decides the number; **no clinical immune response is
+  predicted from a binding score** and **no construct is called safe for a
+  patient**; **a titre is not an eligibility rule**, which belongs to the
+  protocol and the clinician; **the HLA type stays in the local project store**,
+  like every other genetic datum here; and **a peptide not found in a ligandome
+  run is not reported as absent** — only a heavy-labelled synthetic spike makes
+  a negative result an answer, and then only for that peptide.
 * **What an edit leaves behind** **[v2.7.0]** — `Consequence::Protein`
   (translation, reading frame, the new stop and nonsense-mediated decay by the
   50–55 nucleotide rule, with the last-exon, reinitiation and intronless

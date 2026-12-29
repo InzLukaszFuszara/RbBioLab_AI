@@ -47,6 +47,11 @@ module RbBioLab
           regulation    what the edit disturbs besides the protein
           silencing     what a cassette's integration site and promoter risk
           alleles       repair products ranked by what they leave behind
+          epitopes      the peptides a protein could present, and the characterised ones
+          neoantigens   peptides the edit created that are in no reference proteome
+          deimmunise    substitutions inside an epitope, with what each costs the protein
+          immunity      what the population already carries, study by study
+          ligandome     the immunopeptidomics experiment that tests the prediction
             insert        a large insertion through a serine integrase
             outcomes      predicted repair products at a cut site
             offtargets    scan a reference, or a whole genome, for one protospacer

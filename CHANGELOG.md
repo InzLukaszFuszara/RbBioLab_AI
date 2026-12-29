@@ -9,6 +9,55 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-29
+
+### Added
+
+* Immunogenicity and immunopeptidomics (module 20), extending modules 6 and 7.
+* `Immunogenicity::PriorImmunity`: eleven published measurements of
+  pre-existing immunity to SpCas9, SaCas9 and six AAV serotypes, each carried
+  with the assay, the cut-point, the cohort and the study.
+* `Immunogenicity::Epitopes`: class I and class II peptide maps, and the
+  experimentally characterised epitopes of an IEDB export the user downloaded.
+* `Immunogenicity::Predictors`: the registry for a locally installed binding
+  predictor, with a new `epitope_prediction` extension point in `Plugins`.
+* `Immunogenicity::Neoantigens`: the peptides of an edited product that occur
+  nowhere in the reference proteome the user supplied, with the ones spanning
+  the junction marked.
+* `Immunogenicity::Deimmunisation`: conservative substitutions inside one
+  epitope, each reported with what it does to the protein's isoelectric point
+  and hydrophobic windows, using the same module as v2.6.0.
+* `Immunogenicity::Peptidomics`: the HLA immunoprecipitation and mass
+  spectrometry experiment written down, with what each control rules out.
+* Five commands — `epitopes`, `neoantigens`, `deimmunise`, `immunity` and
+  `ligandome` — and five windows in an Immunity group on the Epigenome tab.
+* Visual scenarios `epitope-map` and `pre-existing-immunity`.
+
+### Changed
+
+* `Plugins` gains a fifth extension point. The four that v1.0.0 froze are
+  unchanged and in the same order; the release spec now checks that, and that
+  any point added later declares which release froze it.
+
+### Promises this version makes
+
+* **No binding score of this application's own.** MHCflurry is Apache-2.0 and
+  may be installed as a dependency; NetMHCpan is under a DTU academic licence
+  and cannot be redistributed. Where neither is installed, the answer is the
+  peptide list and the characterised epitopes, and the window says so.
+* **No prevalence, only studies.** Two careful studies of pre-existing
+  anti-SpCas9 antibodies in healthy adults report 58 % and 2.5 %; both are
+  reported, with the assays that produced them.
+* **No clinical immune response is predicted from a binding score**, and no
+  construct is called safe for a patient.
+* **A titre is not an eligibility rule.** Whether it excludes a patient is a
+  decision for the protocol and the treating clinician.
+* **The HLA type stays in the local project store**, under the same rule as
+  every other genetic datum here. No window offers to send it anywhere.
+* **A peptide not found in a ligandome run is not an absence.** Only a
+  heavy-labelled synthetic spike turns a negative result into an answer, and
+  then only for the peptide spiked.
+
 ## [2.7.0] - 2026-12-29
 
 ### Added
