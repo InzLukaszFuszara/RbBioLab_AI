@@ -239,8 +239,10 @@ module RbBioLab
                                           flank: options[:excisable] ? :loxP : nil)
       end
 
-      # +structure+: report what will make a sequence hard to synthesise.
-      def command_structure(options)
+      # +synthesis+: report what will make a sequence hard to synthesise. Named
+      # +synthesis+, not +structure+, because +structure+ reads a solved
+      # molecular structure: one name for both left this one unreachable.
+      def command_synthesis(options)
         sequence = sequence_from(options)
         report = RbBioLab::Cloning::Structure.assess(sequence)
         @out.puts("DIFFICULTY  #{report.difficulty}")

@@ -9,6 +9,37 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-29
+
+The plan for a complete GUI, and two commands that collided.
+
+### Added
+
+* **ROADMAP.md: "The complete GUI".** Every one of the command line's
+  sixty-six commands mapped to the window that will cover it, in thirty-one
+  windows over v1.2.0 to v2.0.0, starting with the three pieces each of those
+  windows is built from: the open document, a parameter form generated from the
+  command line's own flag declarations, and the answer views. The target is
+  parity — the same inputs, the same answer and the same refusals from either
+  front end — and the refusals named in the plan are the standing ones: no
+  window calculates a dose for a person, no window gives a legal or compliance
+  opinion, and no window sends the project anywhere.
+* **A spec that reads the plan back.** `gui_plan_spec.rb` checks the window
+  inventory against `CLI::COMMANDS`, so a command added to the command line
+  without a window in the plan fails the suite, and the plan cannot quietly
+  lose one.
+
+### Fixed
+
+* **`rbbiolab structure` ran two different commands.** `Model#command_structure`
+  is included after `Cloning#command_structure` and shadowed it, so the
+  synthesis-difficulty assessment could not be reached from the command line at
+  all. It is now `rbbiolab synthesis`, and it is in the help text, which it
+  never was.
+* **Eight commands that were a bare newline.** A backslash inside `%w[]`
+  escapes the newline into a word of its own, so `CLI::COMMANDS` carried eight
+  `"\n"` entries beside the real names.
+
 ## [1.1.0] - 2026-12-29
 
 The ribbon's buttons do something. Up to 1.0.3 all 79 of them were built,

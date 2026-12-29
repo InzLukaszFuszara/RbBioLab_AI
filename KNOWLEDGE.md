@@ -356,6 +356,9 @@ before it is implemented; the roadmap version in brackets says when it lands.
   is reported once at its longest), maximal direct repeats, GC windows and
   homopolymer runs, scored easy, moderate or hard. An inverted repeat is a
   hairpin and is reported there, with the loop that decides whether it forms.
+  On the command line it is `rbbiolab synthesis` **[v1.1.1]**: it was `structure`
+  until then, where `Model`'s own `structure` command shadowed it and made it
+  unreachable.
   This is a sequence-level check; it computes no free energy, because that needs
   a folding model RbBioLab AI does not have.
 * `Cloning::Parts` **[v0.5.1]** — the catalogue of construct parts: what each is,
@@ -746,6 +749,14 @@ before it is implemented; the roadmap version in brackets says when it lands.
 * `Gui::MainWindow#show_wizard` / `#select_wizard_step` **[v0.3]** — the wizard panel
   and its steps, which the `wizard-strategy` visual scenario drives.
 * `Gui::PlasmidEditor` **[v0.5]** — plasmid maps.
+* **The complete-GUI plan** **[v1.1.1]** — ROADMAP.md's window inventory maps every
+  command the CLI understands to the window that will cover it. Three pieces carry
+  all of them: `Gui::Document` (what the window has open, so one window's answer is
+  the next one's input), `Gui::Form` (a parameter form generated from the flag
+  declarations in `CLI::Options`, so a flag is declared once for both front ends)
+  and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
+  `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
+  against `CLI::COMMANDS`, so a command with no planned window fails the suite.
 * `Render::Vulkan` **[v0.1]** — track renderer with headless PNG capture; the
   instanced GPU pipeline in **[v0.3.1]**, molecular viewer in **[v0.8]**.
 * `Render::Device` **[v0.3]** — Vulkan device enumeration and selection through the

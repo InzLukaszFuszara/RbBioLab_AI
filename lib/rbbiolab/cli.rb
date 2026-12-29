@@ -42,15 +42,16 @@ module RbBioLab
     include Translational
     include Environment
 
-    # Commands the CLI understands.
-    COMMANDS = %w[strategy guides editors pegrna modulate insert outcomes offtargets donor \
-                  plasmid digest optimise primers assemble cassette structure export \
-                  payload aav lnp gold vector electroporation animal biodistribution legal \
-                  amplicon tide cleavage measured structural p53 readout \
-                  structure complex duplex folding mfe secondary dynamics kinetics view \
-                  protocol inventory passages register pipeline trail report safety \
-                  gmo consent privacy committee programme packet \
-                  milestones gate models studies estimate dossier \
+    # Commands the CLI understands. A backslash inside %w[] escapes the newline
+    # into a word of its own, so the lines are not continued here.
+    COMMANDS = %w[strategy guides editors pegrna modulate insert outcomes offtargets donor
+                  plasmid digest optimise primers assemble cassette synthesis export
+                  payload aav lnp gold vector electroporation animal biodistribution legal
+                  amplicon tide cleavage measured structural p53 readout
+                  structure complex duplex folding mfe secondary dynamics kinetics view
+                  protocol inventory passages register pipeline trail report safety
+                  gmo consent privacy committee programme packet
+                  milestones gate models studies estimate dossier
                   cache capabilities gui version help].freeze
 
     # :call-seq:
@@ -265,6 +266,7 @@ module RbBioLab
           pipeline      write a Nextflow or Snakemake workflow
           trail         seal an audit trail, or verify a sealed one
           report        export the record behind an experiment, as HTML or PDF
+          synthesis     what makes a sequence hard to order from a vendor
           gmo           whether the work makes a modified organism, and what follows
           consent       what a consent record carries, and what is missing
           privacy       where the project's genetic data sits, and on what ground
