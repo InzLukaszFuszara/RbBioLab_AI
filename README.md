@@ -118,7 +118,7 @@ bin/rbbiolab payload --payload rnp
 bin/rbbiolab aav --tissue liver --cargo 4800
 bin/rbbiolab lnp --tissue liver
 bin/rbbiolab vector --vector lentivirus --cell-type hspc
-bin/rbbiolab electroporation --cell-type t_cell --cells 2000000
+bin/rbbiolab electroporation --cell-type t_cell --cell-count 2000000
 bin/rbbiolab animal --species macaque --serotype AAV8 --weight 4.0
 ```
 
@@ -133,7 +133,7 @@ Read the bench result back in, and see what the measurement does not cover:
 
 ```sh
 bin/rbbiolab amplicon --fastq edited_R1.fastq --fasta amplicon.fa --position 60
-bin/rbbiolab tide --control control.ab1 --sample edited.ab1 --position 180
+bin/rbbiolab tide --control control.ab1 --trace edited.ab1 --position 180
 bin/rbbiolab cleavage --bands 1000,250,250
 bin/rbbiolab measured --assay guide_seq --table guide_seq_sites.csv
 bin/rbbiolab structural --table alignments.csv --position 5226050
@@ -253,13 +253,22 @@ publishes by itself and never signs with a key that is not there.
 [RELEASING.md](RELEASING.md) lists the secrets and settings only the repository
 owner can add, and what happens without each of them.
 
-Every button in the ribbon answers. Ten commands run with what the application
-already has — a new project, the reference sources and their licences, the
-published biodistribution studies, the programme milestones, the animal models
-and what each cannot answer, the toxicology studies, the EU and Polish
-instruments, the consent elements, the contained-use categories. The rest say
-what they still need and name the command below that does the same work, which
-is the honest answer while the window is behind the command line.
+Every button in the ribbon answers. The window opens a FASTA, GenBank, GFF3 or
+VCF file and a project, keeps what is open where every command finds it, and
+writes the project back; a file is named once, not once per command. Ten more
+commands run with what the application already has — a new project, the
+reference sources and their licences, the published biodistribution studies,
+the programme milestones, the animal models and what each cannot answer, the
+toxicology studies, the EU and Polish instruments, the consent elements, the
+contained-use categories. The rest say what they still need and name the
+command below that does the same work, which is the honest answer while the
+window is behind the command line.
+
+Both front ends read one declaration of every input (`RbBioLab::Parameters`):
+the command line's flags and help text are built from it, and so are the
+window's fields, so neither can ask for something the other does not
+understand. A long command runs off the main loop with a Cancel that stops the
+work rather than only the listening.
 
 Work out secondary structure and fold an RNA without anyone else's binary:
 
@@ -302,7 +311,7 @@ Look at the path from a working edit to a trial:
 
 ```sh
 bin/rbbiolab milestones
-bin/rbbiolab gate --milestone lead_selection --evidence evidence.json
+bin/rbbiolab gate --milestone lead_selection --evidence-file evidence.json
 bin/rbbiolab models --models nsg,mdx
 bin/rbbiolab studies --delivery lentivirus --cells hspc
 bin/rbbiolab estimate --quotes quotes.json
@@ -353,7 +362,7 @@ to the network.
 ## Documentation
 
 * [KNOWLEDGE.md](KNOWLEDGE.md) — project rules and the description of every function in the roadmap and the visual-test system
-* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v1.1 with growing feature coverage,
+* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v1.2 with growing feature coverage,
   then the plan for a complete GUI: every command of the command line mapped to
   the window that will cover it
 * [VISUAL.md](VISUAL.md) — visual-test rules (PNG sequences, INFO / WARNING / ERROR)

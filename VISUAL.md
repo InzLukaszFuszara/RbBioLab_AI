@@ -118,6 +118,8 @@ These are mandatory from v0.1 and must never regress:
 | `rna-fold` | GUI | a fold with its dot-bracket aligned under the sequence, and the caveat beside the energy |
 | `reference-sources` | GUI | every data source with its licence, restricted ones marked |
 | `ribbon-commands` | GUI | every ribbon button pressed through its own `clicked` signal; a button that answers nothing is an ERROR |
+| `open-and-save` | GUI | a file opened from the window and a project written from it, with what the window holds after each |
+| `command-form` | GUI | a command's form, its fields built from the parameter declarations, and what Run kept |
 | `vulkan-track-render` | render | the guide track draws and the camera pans |
 | `genome-track-render` | render | annotations, candidates and patient variants draw in one view |
 | `plasmid-map-render` | render | a plasmid draws linearised, and the report says it is linearised |

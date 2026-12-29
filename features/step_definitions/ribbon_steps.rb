@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 require "rbbiolab/gui/commands"
+require "rbbiolab/gui/document"
+require "rbbiolab/gui/form"
 
 Then("the ribbon has the tabs {string}") do |titles|
   labels = RbBioLab::Gui::Ribbon::TABS.map { |tab| tab[:label] }
@@ -36,17 +38,47 @@ end
 # display. That the button is connected to the command at all is checked by
 # the ribbon-commands visual scenario, which presses the real widget.
 class RecordingWindow
-  attr_reader :reports, :sources, :projects
+  attr_reader :reports, :sources, :projects, :document, :forms
 
   def initialize
     @reports = []
     @sources = []
     @projects = []
+    @forms = []
+    @document = RbBioLab::Gui::Document.new
   end
 
   def show_report(title, lines) = @reports << [title, Array(lines)]
   def show_sources(sources) = @sources = sources
-  def open_project(project) = @projects << project
+
+  def open_project(project)
+    @document.project = project
+    @projects << project
+  end
+
+  # No chooser without a display, so a file command answers the way it does
+  # when the user closes the chooser without choosing.
+  def open_file(_kind, id: nil)
+    RbBioLab::Gui::Commands::Response.new(id: id, kind: :needs, text: "Opening a file was cancelled.")
+  end
+
+  # With no display there is nowhere to save to, so Save answers as it does
+  # when the user closes the chooser.
+  def save_project_file
+    text = if @document.project
+             "Saving the project was cancelled."
+           else
+             "There is no project open to save."
+           end
+    RbBioLab::Gui::Commands::Response.new(id: :save_project, kind: :needs, text: text)
+  end
+
+  def ask(command, keys, required: [])
+    @forms << RbBioLab::Gui::Form.new(command, keys, required: required)
+    flags = keys.map { |key| RbBioLab::Parameters.fetch(key)[:flag] }.join(", ")
+    RbBioLab::Gui::Commands::Response.new(id: command, kind: :needs,
+                                          text: "#{command}: #{flags} — enter and press Run.")
+  end
 end
 
 When("I press every command in the ribbon") do
@@ -61,10 +93,13 @@ Then("every one of them answers something a person can act on") do
   expect(silent.keys).to be_empty
 end
 
-Then("the ones that cannot run yet name the command line that can") do
+Then("the ones that cannot run yet say what to do next") do
   waiting = @responses.reject { |_id, response| response.done? }
   expect(waiting).not_to be_empty
-  waiting.each_value { |response| expect(response.text).to include("needs") }
+  waiting.each_value do |response|
+    expect(response.text).to match(/needs|cancelled|press Run|no project open/),
+                             "#{response.id} says #{response.text.inspect}"
+  end
   with_cli = waiting.count { |_id, response| response.text.include?("rbbiolab ") }
   expect(with_cli).to be > waiting.length / 2
 end

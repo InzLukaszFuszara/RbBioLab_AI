@@ -1,0 +1,213 @@
+# frozen_string_literal: true
+
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+require_relative "form"
+require_relative "result"
+
+module RbBioLab
+  module Gui
+    # Showing a command's parameters, and its answer, in the window.
+    #
+    # A form's fields are built from the parameter declarations rather than
+    # written out here, so the window asks for exactly what the command line
+    # takes. The widgets are thin: a field writes what the user typed into the
+    # form, and the form turns it into the value the command is given.
+    module FormHost
+      # [Form, nil] the form on screen.
+      attr_reader :form
+      # [Result, nil] the answer on screen.
+      attr_reader :result
+
+      # :call-seq:
+      #   show_form(form, run: nil) -> Gtk::Widget
+      #
+      # Puts a form's fields in the work area, with a Run button that calls
+      # +run+ with the values once the required ones are there.
+      def show_form(form, run: nil)
+        @form = form
+        panel = Gtk::Box.new(:vertical, 8)
+        panel.name = MainWindow::WIDGET_IDS[:form]
+        %i[margin_top margin_start margin_end].each { |margin| panel.send("#{margin}=", 16) }
+        panel.append(heading("#{form.command.to_s.tr("_", " ").capitalize} — what it needs"))
+        form.fields.each { |field| panel.append(build_field(form, field)) }
+        panel.append(build_run_button(form, run))
+        @form_panel = host(panel)
+      end
+
+      # :call-seq:
+      #   ask(command, keys, required: []) -> Commands::Response
+      #
+      # Shows the form a command needs and says so on the status line. What the
+      # user enters is kept in the document when the form is run, so the next
+      # command works from it.
+      def ask(command, keys, required: [])
+        form = Form.new(command, keys, required: required)
+        show_form(form, run: method(:remember_choices))
+        Commands::Response.new(id: command, kind: :needs,
+                               text: "#{form.command.to_s.tr("_", " ").capitalize}: " \
+                                     "#{keys.map { |key| Parameters.fetch(key)[:flag] }.join(", ")} " \
+                                     "— enter and press Run.")
+      end
+
+      # What Run does for a form that only records a choice: puts the values in
+      # the document and says what was kept.
+      def remember_choices(values)
+        values.each { |key, value| @document.set(key, value) }
+        "Kept #{values.map { |key, value| "#{key} #{value}" }.join(", ")}."
+      end
+
+      # :call-seq:
+      #   enter(key, text) -> value
+      #
+      # Types into a field of the form on screen, as a user does, and returns
+      # what the form made of it. Raises when no form is showing, because a
+      # scenario that types into nothing should fail rather than pass quietly.
+      def enter(key, text)
+        raise Error, "no form is showing" unless @form
+
+        widget = @form_widgets[key.to_sym] or
+          raise UnknownComponentError, "the form does not ask for #{key.inspect}"
+        apply_to_widget(widget, text)
+        @form.set(key, text)
+      end
+
+      # :call-seq:
+      #   submit_form -> object
+      #
+      # Presses the form's Run button, as a user does.
+      def submit_form
+        raise Error, "no form is showing" unless @form
+
+        @form_run_button.signal_emit("clicked")
+        @last_response
+      end
+
+      # :call-seq:
+      #   show_result(result) -> Gtk::Widget
+      #
+      # Shows a command's answer: a table under its headings, a report line by
+      # line, a sequence in the monospace face, or a refusal, which is shown as
+      # a refusal and never as an ordinary answer.
+      def show_result(result)
+        @result = result
+        return show_safety_refusal_lines(result) if result.refusal?
+
+        panel = Gtk::Box.new(:vertical, 4)
+        panel.name = MainWindow::WIDGET_IDS[:result]
+        %i[margin_top margin_start margin_end].each { |margin| panel.send("#{margin}=", 16) }
+        panel.append(heading(result.title))
+        append_body(panel, result)
+        result.notes.each { |note| panel.append(line(note)) }
+        @result_panel = host(panel)
+      end
+
+      private
+
+      # The rows of an answer, in the shape its kind calls for.
+      def append_body(panel, result)
+        case result.kind
+        when :table
+          panel.append(line(result.columns.join("  ")))
+          result.rows.each { |row| panel.append(monospace(row.join("  "))) }
+        when :sequence
+          result.lines.each { |bases| panel.append(monospace(bases)) }
+        else
+          result.lines.each { |text| panel.append(line(text)) }
+        end
+      end
+
+      # A refusal, through the window's own refusal panel, so that it looks
+      # like what it is.
+      def show_safety_refusal_lines(result)
+        show_report(result.title, result.lines)
+      end
+
+      # One field: its label and the widget its kind calls for.
+      def build_field(form, field)
+        row = Gtk::Box.new(:horizontal, 8)
+        row.append(line("#{field[:flag]} — #{field[:help]}"))
+        widget = build_widget(form, field)
+        (@form_widgets ||= {})[field[:key]] = widget
+        row.append(widget)
+        row
+      end
+
+      # The widget a kind of parameter is entered with.
+      def build_widget(form, field)
+        case field[:kind]
+        when :flag then build_check(form, field)
+        when :choice then build_choice(form, field)
+        else build_entry(form, field)
+        end
+      end
+
+      # A check button, for a parameter that is simply so or not so.
+      def build_check(form, field)
+        check = Gtk::CheckButton.new
+        check.active = form.value(field[:key]) ? true : false
+        check.signal_connect("toggled") { form.set(field[:key], check.active?) }
+        check
+      end
+
+      # A drop-down, for a parameter whose declaration lists what it allows.
+      def build_choice(form, field)
+        combo = Gtk::ComboBoxText.new
+        Array(form.choices(field[:key])).each { |choice| combo.append_text(choice.to_s) }
+        combo.signal_connect("changed") { form.set(field[:key], combo.active_text) }
+        current = form.value(field[:key])
+        combo.active = Array(form.choices(field[:key])).map(&:to_s).index(current.to_s) || 0
+        combo
+      end
+
+      # A text entry, for everything else. What the text means — a number, a
+      # list, NAME=VALUE pairs — is the parameter's business, not the field's.
+      def build_entry(form, field)
+        entry = Gtk::Entry.new
+        entry.placeholder_text = field[:arg].to_s
+        entry.text = form.value(field[:key]).to_s
+        entry.signal_connect("changed") do
+          form.set(field[:key], entry.text)
+        rescue ValidationError => e
+          @status_label&.text = remember(e.message)
+        end
+        entry
+      end
+
+      # The Run button, which says what is still missing rather than running
+      # with a value the command would have had to invent.
+      def build_run_button(form, run)
+        button = Gtk::Button.new(label: remember("Run"))
+        button.halign = :start
+        button.signal_connect("clicked") do
+          @last_response = if form.complete?
+                             Commands::Response.new(id: form.command, kind: :shown,
+                                                    text: run ? run.call(form.values).to_s : form.values.to_s)
+                           else
+                             Commands::Response.new(id: form.command, kind: :needs,
+                                                    text: "#{form.command}: #{form.needs}")
+                           end
+          @status_label&.text = remember(@last_response.text)
+        end
+        @form_run_button = button
+      end
+
+      # A drop-down is set by the position of the entry, which is the only way
+      # GTK offers; an entry it does not hold leaves it where it was.
+      def select_choice(combo, text)
+        index = Array(@form.choices(@form_widgets.key(combo))).map(&:to_s).index(text.to_s)
+        combo.active = index if index
+      end
+
+      # Puts a value into a widget, so that what the scenario typed is what the
+      # screenshot shows.
+      def apply_to_widget(widget, text)
+        case widget
+        when Gtk::CheckButton then widget.active = text ? true : false
+        when Gtk::ComboBoxText then select_choice(widget, text)
+        else widget.text = text.to_s
+        end
+      end
+    end
+  end
+end

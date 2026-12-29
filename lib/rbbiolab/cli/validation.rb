@@ -39,7 +39,7 @@ module RbBioLab
       # +tide+: indel fractions from a pair of Sanger traces.
       def command_tide(options)
         control = RbBioLab::Assay::Sanger.read(options[:control] || raise(Error, "give --control"))
-        sample = RbBioLab::Assay::Sanger.read(options[:sample] || raise(Error, "give --sample"))
+        sample = RbBioLab::Assay::Sanger.read(options[:trace] || raise(Error, "give --trace"))
         result = RbBioLab::Assay::Tide.decompose(control: control, sample: sample,
                                                  cut_base: cut_site_for(options))
         @out.puts("EDITED      #{(result.efficiency * 100).round(2)} %")

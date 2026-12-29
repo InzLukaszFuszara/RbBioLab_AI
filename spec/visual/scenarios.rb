@@ -2,6 +2,7 @@
 
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+require "tmpdir"
 require_relative "../../lib/rbbiolab"
 
 # The visual scenarios of VISUAL.md §7.
@@ -19,7 +20,7 @@ module Visual
       guide-table-sorting offtarget-mismatch-view germline-block-dialog
       wizard-strategy plasmid-editor delivery-planner amplicon-report
       notebook-record crispr-gold-plan compliance-packet translational-path
-      rna-fold reference-sources ribbon-commands
+      rna-fold reference-sources ribbon-commands open-and-save command-form
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -486,6 +487,85 @@ module Visual
       end
 
       ribbon_findings(harness, silent, failed)
+      harness.finish
+    end
+
+    # Opening a file from the window, and saving a project from it: the two
+    # things the window could not do at all until v1.2.0.
+    def open_and_save
+      harness = GuiHarness.new("open-and-save")
+      saved = File.join(Dir.mktmpdir, "project.json")
+      # The chooser stands in for the native file dialog, which no scenario can
+      # drive. Everything after the choice is the code the user runs.
+      harness.window.file_chooser = lambda do |kind, mode|
+        if kind != :genbank
+          mode == :save ? saved : File.join(EXAMPLES, "HBB_exon1.fa")
+        end
+      end
+
+      harness.click("select the ribbon's Home tab", expected: "the Home tab shows its groups",
+                                                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:home)
+      end
+
+      opened = harness.window.click_command(:open_fasta)
+      harness.click("press Open FASTA", expected: opened.text,
+                                        widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:status]) do
+        # The press already happened; this captures the frame it produced.
+      end
+      harness.expect_text(opened.text, where: "the status line")
+      harness.finding(opened.done? ? :INFO : :ERROR, "Open FASTA answered #{opened.text.inspect}")
+
+      created = harness.window.click_command(:new_project)
+      harness.click("press New", expected: created.text,
+                                 widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:status]) do
+        # Captures the frame the press produced.
+      end
+
+      stored = harness.window.click_command(:save_project)
+      harness.click("press Save", expected: stored.text,
+                                  widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:status]) do
+        # Captures the frame the press produced.
+      end
+      harness.finding(File.exist?(saved) ? :INFO : :ERROR,
+                      "Save wrote #{saved}: #{File.exist?(saved)}")
+      harness.finding(harness.window.document.sequence ? :INFO : :ERROR,
+                      "the window holds #{harness.window.document.summary}")
+      harness.finish
+    end
+
+    # A command's parameter form: the fields come from the declarations the
+    # command line reads, and Run says what is missing rather than inventing it.
+    def command_form
+      harness = GuiHarness.new("command-form")
+      harness.click("select the ribbon's Design tab", expected: "the Design tab shows its groups",
+                                                      widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:design)
+      end
+
+      asked = harness.window.click_command(:choose_nuclease)
+      harness.click("press Nuclease", expected: asked.text,
+                                      widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:form]) do
+        # Captures the frame the press produced: the form, with its fields.
+      end
+      harness.finding(harness.window.form ? :INFO : :ERROR,
+                      "the form asks for #{harness.window.form&.fields&.length.inspect} field(s)")
+
+      harness.key("choose the nuclease SaCas9", expected: "the field holds SaCas9",
+                                                widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:form]) do
+        harness.window.enter(:nuclease, "SaCas9")
+      end
+
+      run = harness.window.submit_form
+      harness.click("press Run", expected: run.text,
+                                 widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:status]) do
+        # Captures the frame the press produced.
+      end
+      harness.expect_text(run.text, where: "the status line")
+      kept = harness.window.document[:nuclease]
+      harness.finding(kept == "SaCas9" ? :INFO : :ERROR,
+                      "the document kept the nuclease #{kept.inspect}, " \
+                      "so the next command works from it")
       harness.finish
     end
 

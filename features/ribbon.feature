@@ -28,7 +28,7 @@ Feature: The ribbon is the application's menu
   Scenario: Pressing a command answers
     When I press every command in the ribbon
     Then every one of them answers something a person can act on
-    And the ones that cannot run yet name the command line that can
+    And the ones that cannot run yet say what to do next
 
   Scenario: A command that needs nothing first does its work
     When I press the command "Cache"

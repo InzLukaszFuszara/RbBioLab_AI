@@ -24,7 +24,7 @@ module RbBioLab
       # +gate+: judge a milestone on the evidence that is recorded.
       def command_gate(options)
         name = options[:milestone] || raise(Error, "give --milestone NAME")
-        evidence = options[:evidence] ? read_json(options[:evidence]) : {}
+        evidence = options[:evidence_file] ? read_json(options[:evidence_file]) : {}
         verdict = Translate::Decision.judge(name, evidence: evidence)
         @out.puts("MILESTONE   #{verdict.milestone}")
         @out.puts("OUTCOME     #{verdict.outcome}")
