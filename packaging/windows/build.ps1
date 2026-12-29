@@ -99,6 +99,7 @@ Get-ChildItem -Recurse -Filter "*.a" "$stage\ruby\lib" -ErrorAction SilentlyCont
 
 $stagedRuby = "$stage\ruby\bin\ruby.exe"
 $apiVersion = & $stagedRuby -e 'require "rbconfig"; print RbConfig::CONFIG["ruby_version"]'
+$arch = & $stagedRuby -e 'require "rbconfig"; print RbConfig::CONFIG["arch"]'
 $gemHome = "$stage\ruby\lib\ruby\gems\$apiVersion"
 
 # ---------------------------------------------------------------------------
@@ -173,7 +174,7 @@ if ($SkipGui) {
 @echo off
 setlocal
 set "HERE=%~dp0"
-set "RUBYLIB=%HERE%lib"
+set "RUBYLIB=%HERE%lib;%HERE%ruby\lib\ruby\$apiVersion;%HERE%ruby\lib\ruby\$apiVersion\$arch"
 set "RBBIOLAB_NATIVE_LIB=%HERE%lib\rbbiolab_native.dll"
 set "GEM_HOME=%HERE%ruby\lib\ruby\gems\$apiVersion"
 set "GEM_PATH=%GEM_HOME%"
@@ -188,7 +189,7 @@ set "PATH=%HERE%ruby\bin;%PATH%"
 @echo off
 setlocal
 set "HERE=%~dp0"
-set "RUBYLIB=%HERE%lib"
+set "RUBYLIB=%HERE%lib;%HERE%ruby\lib\ruby\$apiVersion;%HERE%ruby\lib\ruby\$apiVersion\$arch"
 set "RBBIOLAB_NATIVE_LIB=%HERE%lib\rbbiolab_native.dll"
 set "GEM_HOME=%HERE%ruby\lib\ruby\gems\$apiVersion"
 set "GEM_PATH=%GEM_HOME%"

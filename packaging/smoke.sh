@@ -42,9 +42,37 @@ display_environment=()
 [ -n "${DISPLAY:-}" ] && display_environment+=("DISPLAY=$DISPLAY")
 [ -n "${XAUTHORITY:-}" ] && display_environment+=("XAUTHORITY=$XAUTHORITY")
 
+# Hiding the build machine's own interpreter matters as much as the PATH. A
+# Ruby built without --enable-load-relative looks for its standard library
+# under the prefix it was built in, and on the build machine that prefix is
+# still there: 1.0.2 passed this test and then failed on the user's desktop
+# with "RubyGems were not loaded" and "cannot load such file -- json". Where
+# the kernel allows a private mount namespace, the prefix is covered with an
+# empty directory for the length of the test.
+ruby_prefix="$(ruby -e 'require "rbconfig"; print RbConfig::TOPDIR' 2>/dev/null || true)"
+hide=""
+if [ -n "$ruby_prefix" ] && [ -d "$ruby_prefix" ] && \
+   unshare -m true > /dev/null 2>&1; then
+  mkdir -p "$work/empty"
+  hide="mount --bind $work/empty $ruby_prefix && "
+  echo "==> Hiding the build machine's interpreter at $ruby_prefix"
+elif [ -n "$ruby_prefix" ]; then
+  echo "==> WARNING: cannot hide the build machine's interpreter at $ruby_prefix;" >&2
+  echo "    this run does not prove the image carries its own standard library." >&2
+fi
+
+run_image() {
+  if [ -n "$hide" ]; then
+    unshare -m bash -c "${hide}exec env -i PATH=\"$work/bin\" HOME=\"$work/home\" \
+      ${display_environment[*]} \"$appdir/AppRun\" $1" 2>&1
+  else
+    env -i PATH="$work/bin" HOME="$work/home" "${display_environment[@]}" \
+      "$appdir/AppRun" "$1" 2>&1
+  fi
+}
+
 echo "==> Running the staged application with no Ruby on PATH"
-output="$(env -i PATH="$work/bin" HOME="$work/home" "${display_environment[@]}" \
-  "$appdir/AppRun" capabilities 2>&1)" || {
+output="$(run_image capabilities)" || {
   echo "$output" >&2
   echo "==> The image does not run without a host Ruby." >&2
   exit 1

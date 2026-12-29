@@ -110,9 +110,15 @@ and [VISUAL.md](VISUAL.md).
   the exception. The graphics stack (glibc, Mesa, libGL, Vulkan ICDs, X11,
   Wayland) stays the host's, because bundling a driver breaks rendering on a
   newer machine.
-* `packaging/smoke.sh` runs the staged tree with no interpreter on `PATH`, in
-  CI and before a release is published. A packaging bug of this kind is
-  invisible to every unit test in the project.
+* `packaging/smoke.sh` runs the staged tree with no interpreter on `PATH` and
+  with the build machine's own interpreter hidden in a private mount namespace
+  [v1.0.3], in CI and before a release is published. Both halves matter: a Ruby
+  built without `--enable-load-relative` looks for its standard library under
+  the prefix it was built in, so without hiding that prefix the test passes on
+  the build machine and the image still fails everywhere else. A packaging bug
+  of this kind is invisible to every unit test in the project.
+* **Every launcher names the bundled standard library on `RUBYLIB`** — the
+  interpreter cannot be trusted to find it from its own location.
 * A release is cut only when unit tests, linters, Cucumber and the mandatory
   visual scenarios are green on both platforms, and CHANGELOG has a dated entry.
 * Project files carry a schema version and an upgrade path.
