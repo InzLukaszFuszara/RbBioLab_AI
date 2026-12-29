@@ -39,7 +39,11 @@ module RbBioLab
         amplicon_warnings: "rbbiolab-amplicon-warnings",
         notebook: "rbbiolab-notebook-record",
         notebook_sections: "rbbiolab-notebook-sections",
-        notebook_gaps: "rbbiolab-notebook-gaps"
+        notebook_gaps: "rbbiolab-notebook-gaps",
+        compliance: "rbbiolab-compliance-packet",
+        compliance_verdict: "rbbiolab-compliance-verdict",
+        compliance_sections: "rbbiolab-compliance-sections",
+        compliance_missing: "rbbiolab-compliance-missing"
       }.freeze
     end
   end

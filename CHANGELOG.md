@@ -9,6 +9,68 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-29
+
+The safety, ethics and law gate, complete. Everything that has to be true
+before the work starts, and what is still missing from it.
+
+### Added
+
+* **GMO classification** (`Safety::Gmo`) — contained use or deliberate release,
+  the category, the steps and the authority, under Directive 2009/41/EC,
+  Directive 2001/18/EC and the ustawa z dnia 22 czerwca 2001 r. o
+  mikroorganizmach i organizmach genetycznie zmodyfikowanych, where the
+  Minister of Climate and Environment decides and keeps the register. A
+  lentiviral vector is a modified organism and is notified before the work
+  starts; a ribonucleoprotein, an LNP and a CRISPR-Gold particle are not, and
+  the module says that the clinical-trial regime applies in full regardless.
+  Edited human cells are not a modified organism under these acts, which is
+  said rather than left to inference.
+* **Consent** (`Safety::Consent`) — the elements a record has to carry
+  (purpose, withdrawal, incidental findings, secondary use, retention, date),
+  each with what it is for, because "consent on file" is the sentence under
+  which elements quietly go missing. A use outside the consented purpose, a
+  consent older than five years and open-ended retention are reported.
+* **Genetic data under the GDPR** (`Safety::DataProtection`) — special-category
+  data under Article 9(1), the Article 9(2) ground the record actually
+  supports (explicit consent only while the record is complete), the
+  obligations that follow, and the local-store guarantees: a variant file is
+  referenced by path and never copied into the project file, and nothing in
+  RbBioLab AI sends genetic data to a network service.
+* **Committee workflow** (`Safety::Ethics`) — which committee a study goes to
+  in Poland and on what basis, the documents the submission must carry and
+  what each is for, the decision states, and the sentence that matters most:
+  no answer is not an approval.
+* **Development programme** (`Safety::Programme`) — the stages and what each
+  produces: non-clinical evidence to OECD GLP (21 CFR Part 58 in the United
+  States), manufacturing to EudraLex Volume 4 Part IV, CMC with a potency
+  assay that measures editing rather than protein alone, the trial application
+  (Regulation (EU) No 536/2014 through CTIS, or an IND under 21 CFR Part 312
+  with RMAT, Fast Track and Breakthrough named), first-in-human with a
+  starting dose RbBioLab AI does not calculate, and long-term follow-up.
+* **Submission packet** (`Safety::Packet`) — assembled from what the project
+  already holds and written as Markdown, one file per section plus an index.
+  What RbBioLab AI can answer it answers; what only the investigator can write
+  stays listed as missing. A refused design gets no packet at all.
+* **Curated oversight lists** — the sensitive-gene list grew to 34 entries,
+  each with its reason and the kind of oversight it calls for: enhancement,
+  trait, heritable pressure, oncogenic, risk of loss, or therapeutic but
+  watched. The grouping is RbBioLab AI's own reading of published oversight
+  discussion and says so.
+* Compliance group on the Safety tab, `Gui::CompliancePanel`, the
+  `compliance-packet` visual scenario, and `rbbiolab gmo`, `consent`,
+  `privacy`, `committee`, `programme` and `packet`.
+
+### Fixed
+
+* The research-use-only banner could be pushed off the right edge of the
+  window by a wide ribbon tab or a panel with a long line. Each ribbon tab now
+  scrolls horizontally and each panel is hosted in a scroller. The
+  `compliance-packet` visual scenario is what caught it.
+* `DataProtection` compared a data entry's kind as a symbol, so a project read
+  back from its file was reported as holding no patient data. Kinds are
+  compared as strings now.
+
 ## [0.9.1] - 2026-12-29
 
 CRISPR-Gold, and the path a somatic therapy has to travel in Poland.

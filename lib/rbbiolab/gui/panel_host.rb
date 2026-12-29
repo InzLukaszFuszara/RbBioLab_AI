@@ -11,55 +11,70 @@ module RbBioLab
     # frame around the work and does not grow a method per feature area.
     module PanelHost
       # :call-seq:
-      #   show_plasmid(construct, enzymes: []) -> Gtk::Box
+      #   host(panel) -> Gtk::ScrolledWindow
       #
-      # Shows a construct's map in the work area: a summary line, the features
-      # annotated on it, and the fragments the named enzymes would cut it into.
-      # The panel itself is built by PlasmidPanel.
-      def show_plasmid(construct, enzymes: [])
-        panel = PlasmidPanel.build(self, construct, enzymes)
+      # Puts a panel in the work area inside a scroller. The scroller is not a
+      # detail: a panel whose longest line is wider than the window would
+      # otherwise widen the window itself and push the research-use-only banner
+      # off the edge, which the compliance-packet visual scenario caught.
+      def host(panel)
+        scroller = Gtk::ScrolledWindow.new
+        scroller.set_policy(:automatic, :automatic)
+        scroller.vexpand = true
+        scroller.child = panel
         @work_area.visible = false
-        @root.append(panel)
-        @plasmid_panel = panel
+        @root.append(scroller)
+        scroller
       end
 
       # :call-seq:
-      #   show_delivery(payload, vector: nil) -> Gtk::Box
+      #   show_plasmid(construct, enzymes: []) -> Gtk::ScrolledWindow
+      #
+      # Shows a construct's map in the work area, in a scroller: a summary line, the features
+      # annotated on it, and the fragments the named enzymes would cut it into.
+      # The panel itself is built by PlasmidPanel.
+      def show_plasmid(construct, enzymes: [])
+        @plasmid_panel = host(PlasmidPanel.build(self, construct, enzymes))
+      end
+
+      # :call-seq:
+      #   show_delivery(payload, vector: nil) -> Gtk::ScrolledWindow
       #
       # Shows a delivery plan in the work area: the payload's chemistry, the
       # vector carrying it and the warnings both of them carry. The panel is
       # built by DeliveryPanel.
       def show_delivery(payload, vector: nil)
-        panel = DeliveryPanel.build(self, payload, vector)
-        @work_area.visible = false
-        @root.append(panel)
-        @delivery_panel = panel
+        @delivery_panel = host(DeliveryPanel.build(self, payload, vector))
       end
 
       # :call-seq:
-      #   show_amplicon(report, structural: nil) -> Gtk::Box
+      #   show_amplicon(report, structural: nil) -> Gtk::ScrolledWindow
       #
       # Shows an amplicon report in the work area: the editing rate with its
       # denominator, the alleles behind it, the indel spectrum and the
       # warnings. The panel is built by AmpliconPanel.
       def show_amplicon(report, structural: nil)
-        panel = AmpliconPanel.build(self, report, structural: structural)
-        @work_area.visible = false
-        @root.append(panel)
-        @amplicon_panel = panel
+        @amplicon_panel = host(AmpliconPanel.build(self, report, structural: structural))
       end
 
       # :call-seq:
-      #   show_notebook(document, gaps: []) -> Gtk::Box
+      #   show_notebook(document, gaps: []) -> Gtk::ScrolledWindow
       #
       # Shows the record behind an experiment in the work area: the report's
       # sections, then the gaps the register found. The panel is built by
       # NotebookPanel.
       def show_notebook(document, gaps: [])
-        panel = NotebookPanel.build(self, document, gaps: gaps)
-        @work_area.visible = false
-        @root.append(panel)
-        @notebook_panel = panel
+        @notebook_panel = host(NotebookPanel.build(self, document, gaps: gaps))
+      end
+
+      # :call-seq:
+      #   show_compliance(packet, verdict:) -> Gtk::ScrolledWindow
+      #
+      # Shows the submission packet in the work area: the gate's verdict, the
+      # sections RbBioLab AI prepared, and the documents still to be written.
+      # The panel is built by CompliancePanel.
+      def show_compliance(packet, verdict:)
+        @compliance_panel = host(CompliancePanel.build(self, packet, verdict: verdict))
       end
     end
   end

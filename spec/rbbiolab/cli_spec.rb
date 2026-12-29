@@ -4,6 +4,7 @@
 
 require "json"
 require "stringio"
+require "date"
 require "tmpdir"
 require "rbbiolab/cli"
 
@@ -251,6 +252,80 @@ RSpec.describe RbBioLab::CLI do
       _, output = run("report", "--project", project_file, "--output", path)
       expect(output).to match(/MISSING\s+conclusion is not on record/)
       expect(File.read(path)).to include("Not on record.")
+    end
+  end
+  describe "the compliance commands" do
+    around do |example|
+      Dir.mktmpdir { |dir| @dir = dir and example.run }
+    end
+
+    let(:consent_file) do
+      path = File.join(@dir, "consent.json")
+      File.write(path, JSON.generate(purpose: "HBB correction", withdrawal: true,
+                                     findings: "actionable", secondary_use: "none",
+                                     retention_years: 20, signed_on: Date.today.to_s))
+      path
+    end
+
+    let(:project_file) do
+      path = File.join(@dir, "project.json")
+      project = RbBioLab::Project.new(name: "HBB correction", gene: "HBB",
+                                      design: { target: :somatic, cells: :hspc, purpose: :research })
+      construct = project.add_construct(name: "pX458-HBB-g3", kind: :plasmid)
+      experiment = project.add_experiment(construct_id: construct[:id], title: "editing rate")
+      project.attach_data(experiment_id: experiment[:id], path: "patient.vcf", kind: :vcf)
+      project.save(path)
+    end
+
+    it "classifies a viral vector as contained use" do
+      _, output = run("gmo", "--delivery", "lentivirus")
+      expect(output).to match(/REGIME\s+contained_use/)
+      expect(output).to match(/STEP\s+notification of category 2/)
+    end
+
+    it "raises no GMO obligation for a ribonucleoprotein" do
+      _, output = run("gmo", "--delivery", "rnp")
+      expect(output).to match(/REGIME\s+none/)
+    end
+
+    it "reviews a consent record against the use it is put to" do
+      _, output = run("consent", "--consent", consent_file, "--intent", "muscular dystrophy")
+      expect(output).to match(/COMPLETE\s+true/)
+      expect(output).to match(/WARNING\s+the consented purpose/)
+    end
+
+    it "reports the lawful ground for the project's genetic data" do
+      _, output = run("privacy", "--project", project_file, "--consent", consent_file)
+      expect(output).to match(/SPECIAL\s+true/)
+      expect(output).to match(/GROUND\s+Article 9\(2\)\(a\)/)
+    end
+
+    it "names the committee and what it is owed" do
+      _, output = run("committee", "--study", "clinical_trial", "--documents", "protocol")
+      expect(output).to match(/COMMITTEE\s+Naczelna Komisja Bioetyczna/)
+      expect(output).to match(/MISSING\s+insurance/)
+    end
+
+    it "lays out the development programme" do
+      _, output = run("programme", "--jurisdiction", "us")
+      expect(output).to match(/ENTRY\s+investigational new drug/)
+      expect(output).to match(/STANDARD\s+.*Good Laboratory Practice/)
+    end
+
+    it "writes the submission packet and lists what is still missing" do
+      _, output = run("packet", "--project", project_file, "--consent", consent_file,
+                      "--gene", "HBB", "--context", "hspc", "--delivery", "lentivirus",
+                      "--output", File.join(@dir, "submission"))
+      expect(output).to match(/WROTE.*README\.md/)
+      expect(output).to match(/MISSING\s+investigator_cv/)
+      expect(File.read(File.join(@dir, "submission", "03-gmo.md"))).to include("contained_use")
+    end
+
+    it "refuses to assemble a packet for a germline design" do
+      status, _, errors = run("packet", "--project", project_file, "--context", "embryo",
+                              "--output", File.join(@dir, "submission"))
+      expect(status).to eq(1)
+      expect(errors).to match(/REFUSED/)
     end
   end
 end

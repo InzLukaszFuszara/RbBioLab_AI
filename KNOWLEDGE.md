@@ -560,10 +560,31 @@ before it is implemented; the roadmap version in brackets says when it lands.
   It is a map of the statutes, never a compliance opinion.
 * `Safety::Jurisdiction.non_viral_note(formulation)` **[v0.9.1]** — what a
   formulation with no GMO in it changes about the path, and what it does not.
-* `Safety::DataProtection.check(project)` **[v0.10]** — GDPR special-category
-  handling of genetic data, consent records, retention.
-* `Regulatory.path(programme)` **[v0.10]** — EU/EMA ATMP, FDA IND / RMAT, GLP
-  toxicology, GMP manufacturing, CMC documentation, batch-release specifications.
+* `Safety::Gmo.classify(delivery:, host:, release:)` **[v0.10]** — contained
+  use or deliberate release, the category, the steps and the authority. A viral
+  vector is a modified organism; an RNP, an LNP and a CRISPR-Gold particle are
+  not, and either way the clinical-trial regime applies in full. Edited human
+  cells are not a GMO under these acts.
+* `Safety::Consent.review(record, protocol:)` **[v0.10]** — the elements a
+  consent record must carry and what each is for; a use outside the consented
+  purpose, an ageing consent and open-ended retention are reported, never
+  assumed away.
+* `Safety::DataProtection.check(project, consent:)` **[v0.10]** — genetic data
+  as special-category data under Article 9(1) GDPR, the Article 9(2) ground the
+  record supports, the obligations that follow, and the local-store guarantees.
+  Explicit consent is only claimed while the record is complete.
+* `Safety::Ethics.review(study, provided:)` **[v0.10]** — the committee, its
+  basis, the documents and what each is for. No answer is not an approval.
+* `Safety::Programme.plan(route)` **[v0.10]** — GLP toxicology, GMP
+  manufacturing, CMC with a potency assay that measures editing, the EU trial
+  application or a US IND with RMAT, first-in-human and long-term follow-up.
+  Not a schedule and not an assurance that a package suffices.
+* `Safety::Packet.assemble(project, design:, consent:)` **[v0.10]** — the
+  submission packet, written section by section, with what only the
+  investigator can write left visibly missing. A refused design gets no packet.
+* `SensitiveGenes.kind(gene)` **[v0.10]** — which kind of oversight a listed
+  gene calls for: enhancement, trait, heritable pressure, oncogenic, risk of
+  loss, or therapeutic but watched.
 
 ### Domain 11 — Translational path
 
