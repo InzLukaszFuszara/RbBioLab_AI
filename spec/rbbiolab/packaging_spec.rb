@@ -55,6 +55,16 @@ RSpec.describe "what the packages carry" do
     expect(appimage).to include("ruby_arch")
   end
 
+  # 1.3.0's AppImage ran `rbbiolab capabilities` here and passed, then failed
+  # on a user's desktop at `rbbiolab gui`: the launcher's own require named a
+  # path that does not exist, and the message blamed the GTK4 gems. The smoke
+  # test now starts the launcher too.
+  it "starts the GUI launcher, so a file of the application's own cannot be missing" do
+    smoke = read("packaging/smoke.sh")
+    expect(smoke).to include("run_image gui")
+    expect(smoke).to include("a file of RbBioLab's own is missing")
+  end
+
   it "hides the build machine's interpreter while it tests the image" do
     smoke = read("packaging/smoke.sh")
     expect(smoke).to include("unshare -m")

@@ -98,4 +98,22 @@ if printf '%s' "$output" | grep -q "gui:     gtk4 not installed"; then
   echo "    (no display here, so the GUI bindings were not exercised)"
 fi
 
+# `rbbiolab gui` is the one command whose own files nothing else loads, and a
+# file of RbBioLab's own that did not get staged reads from the outside like a
+# missing gem. Without a display the window cannot open, but the launcher has
+# already loaded its own files by then, so the message tells the two apart.
+echo "==> Checking that the GUI launcher finds its own files"
+gui_output="$(run_image gui || true)"
+if printf '%s' "$gui_output" | grep -q "a file of RbBioLab's own is missing"; then
+  printf '%s\n' "$gui_output" | sed 's/^/    /' >&2
+  echo "==> The image is missing a file of the application itself." >&2
+  exit 1
+fi
+if printf '%s' "$gui_output" | grep -qE "rbbiolab/(lib/)?rbbiolab/.*(cannot load|No such file)"; then
+  printf '%s\n' "$gui_output" | sed 's/^/    /' >&2
+  echo "==> The GUI launcher could not load a file of the application itself." >&2
+  exit 1
+fi
+echo "    (the launcher got as far as GTK)"
+
 echo "==> The image runs on a host with no Ruby"

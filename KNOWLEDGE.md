@@ -50,6 +50,15 @@ and [VISUAL.md](VISUAL.md).
   status line, so no press is silent. The `ribbon-commands` visual scenario
   presses every button through the widget's own `clicked` signal — checking
   that a button was *drawn* is what let 79 dead buttons ship in 1.0.x.
+* **A command no test runs is a command that ships broken.** `rbbiolab gui`
+  was the only command the suites never ran — every other path builds the
+  window through `Gui::MainWindow` — and 1.3.0 shipped with a
+  `require_relative` naming a file that does not exist.
+  `spec/rbbiolab/requires_spec.rb` now reads every `require_relative` and
+  every `require "rbbiolab/…"` in the tree and checks the file is there, and
+  `packaging/smoke.sh` starts the launcher as well as `capabilities`. A
+  LoadError naming one of RbBioLab's own files is reported as a packaging
+  fault, never as a missing gem.
 * **Rendering is Vulkan.** Devices are enumerated and selected through the
   installed Vulkan loader from Ruby with `Fiddle` (`Render::Device`), so no Vulkan
   binding gem and no build step are needed to find out what the machine has. The
