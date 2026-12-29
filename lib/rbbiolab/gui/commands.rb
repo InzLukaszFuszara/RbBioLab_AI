@@ -34,13 +34,6 @@ module RbBioLab
         apply_variants: ["a patient VCF and a guide set", "rbbiolab guides --vcf patient.vcf"],
         add_construct: ["a project and a construct", nil],
         add_experiment: ["a project and an experiment", nil],
-        register: ["a project to register the work in", nil],
-        protocol: ["a protocol to freeze", "rbbiolab protocol --file protocol.md"],
-        inventory: ["a project with stock movements", nil],
-        passages: ["a project with culture records", nil],
-        pipeline: ["a pipeline description", "rbbiolab pipeline --file pipeline.yml"],
-        trail: ["a project with an audit trail", nil],
-        export_report: ["a project to report on", nil],
         run_gate: ["a design to put through the gate",
                    "rbbiolab legal --gene HBB --context hspc --delivery lnp"],
         show_flags: ["a design with flags to show", nil],
@@ -95,7 +88,8 @@ module RbBioLab
                 biodistribution regulatory_path
                 tide cleavage amplicon measured structural p53 readout
                 fetch_structure complex viewer hybridisation folding mfe secondary
-                dynamics kinetics].freeze
+                dynamics kinetics
+                protocol inventory passages register pipeline trail export_report].freeze
 
       # Ids of the commands that ask the user for something first.
       def asks = ASKS
@@ -125,7 +119,8 @@ module RbBioLab
                    biodistribution regulatory_path
                    tide cleavage amplicon measured structural p53 readout
                    fetch_structure complex viewer hybridisation folding mfe secondary
-                   dynamics kinetics].freeze
+                   dynamics kinetics
+                   protocol inventory passages register pipeline trail export_report].freeze
 
       WINDOWS.each { |id| define_method("do_#{id}") { |window| window.ask_command(id) } }
       module_function(*WINDOWS.map { |id| "do_#{id}" })
