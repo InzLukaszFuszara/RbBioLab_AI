@@ -9,6 +9,49 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-29
+
+CRISPR-Gold, and the path a somatic therapy has to travel in Poland.
+
+### Added
+
+* **CRISPR-Gold** (`Delivery::Gold`) — a Cas9 ribonucleoprotein and its repair
+  template carried on a 15 nm gold particle: thiol-linked DNA on the core, the
+  single-stranded donor hybridised to it, the RNP bound through its affinity
+  for guide and donor, a silicate shell and an endosome-disrupting PAsp(DET)
+  layer (Lee et al. 2017, *Nat Biomed Eng* 1:889). Routes for muscle
+  (intramuscular, 5.4 % of dystrophin alleles corrected in mdx muscle against
+  0.3 % without the particle) and brain (intracranial, Lee et al. 2018,
+  *Nat Biomed Eng* 2:497).
+* The formulation carries **no viral genome and no genetically modified
+  organism**, which is what changes its regulatory path; `viral?` and `gmo?`
+  say so. Every formulation also says what the published work does not show:
+  the particle goes only where it is injected, the rates are from mouse
+  tissue, no human study of CRISPR-Gold is published, and the polymer is the
+  component that limits the dose.
+* `Gold.animal_dose` gives the 6 mg/kg Cas9 the founding study injected,
+  scaled to one animal. It refuses a person, as every dose in this project
+  does, and refuses a species no CRISPR-Gold study has dosed rather than
+  scaling between species.
+* **Regulatory path** (`Safety::Jurisdiction`) — the instruments a somatic
+  editing design travels through in the European Union (Regulation (EC)
+  No 1394/2007 on advanced therapy medicinal products, Directive 2001/83/EC
+  Annex I Part IV, Regulation (EU) No 536/2014 on clinical trials) and in
+  Poland on top of them (ustawa z dnia 9 marca 2023 r. o badaniach klinicznych
+  produktów leczniczych stosowanych u ludzi, Dz.U. 2023 poz. 605, art. 9 and
+  art. 15–16; ustawa — Prawo farmaceutyczne, art. 38a for the hospital
+  exemption), with the body that decides each one.
+* A **germline design gets no path at all**: `Article 90(2)` of Regulation (EU)
+  No 536/2014 forbids a gene therapy trial that modifies the subject's germ
+  line genetic identity, and RbBioLab AI refuses such a design before any
+  jurisdiction is consulted. No jurisdiction entry can lift it.
+* Every path carries two sentences that belong on it: this is a map of the
+  statutes and not legal advice, and a permitted path leads to an authorised
+  clinical trial, never to treating someone outside one.
+* CRISPR-Gold on the Delivery tab of the ribbon, Regulatory path on the Safety
+  tab, the delivery panel teaching about gold particles, the
+  `crispr-gold-plan` visual scenario, and `rbbiolab gold` and `rbbiolab legal`.
+
 ## [0.9.0] - 2026-12-29
 
 The record behind the result: protocols, inventory, passages, pipelines, the

@@ -49,6 +49,56 @@ module RbBioLab
         formulation.notes.each { |note| @out.puts("NOTE        #{note}") }
       end
 
+      # +gold+: a CRISPR-Gold particle for a tissue, and the dose a published
+      # animal study used.
+      def command_gold(options)
+        formulation = RbBioLab::Delivery::Gold.compose(
+          (options[:tissue] || "muscle").to_sym, donor: (options[:donor] || "ssodn").to_sym
+        )
+        formulation.layers.each do |layer|
+          @out.puts(format("LAYER     %d %-26s %s", layer.order, layer.name, layer.purpose))
+        end
+        @out.puts("ROUTE       #{formulation.route} (#{formulation.reference})")
+        if formulation.reported_percent
+          @out.puts("REPORTED    #{formulation.reported_percent} % HDR in #{formulation.model}")
+        end
+        print_gold_dose(options) if options[:species]
+        formulation.warnings.each { |warning| @out.puts("WARNING     #{warning}") }
+        formulation.notes.each { |note| @out.puts("NOTE        #{note}") }
+      end
+
+      # +legal+: the regulatory path for a somatic design in a jurisdiction.
+      def command_legal(options)
+        path = RbBioLab::Safety::Jurisdiction.path(
+          options[:jurisdiction] || "pl", design: design_from(options)
+        )
+        @out.puts("JURISDICTION #{path.label}")
+        @out.puts("SCOPE       #{path.scope}")
+        path.steps.each { |step| @out.puts(format("STEP      %d %s", step.order, step_line(step))) }
+        path.blocks.each { |block| @out.puts("BLOCKED     #{block[:instrument]}: #{block[:text]}") }
+        @out.puts("GMO         #{gold_note(options)}") if options[:tissue]
+        path.notes.each { |note| @out.puts("NOTE        #{note}") }
+      end
+
+      # The animal dose line of +gold+.
+      def print_gold_dose(options)
+        dose = RbBioLab::Delivery::Gold.animal_dose(options[:species],
+                                                    weight_kg: options[:weight] || 0.02)
+        @out.puts("DOSE        #{dose[:cas9_mg_per_kg]} mg/kg Cas9 = " \
+                  "#{dose[:cas9_mg]} mg for #{options[:weight] || 0.02} kg, #{dose[:route]}")
+        @out.puts("NOTE        #{dose[:note]}")
+      end
+
+      # One line of the regulatory path.
+      def step_line(step) = "#{step.body} — #{step.what} (#{step.instrument})"
+
+      # What a CRISPR-Gold particle changes about the GMO step.
+      def gold_note(options)
+        RbBioLab::Safety::Jurisdiction.non_viral_note(
+          RbBioLab::Delivery::Gold.compose((options[:tissue] || "muscle").to_sym)
+        )
+      end
+
       # +vector+: what an integrating vector risks in these cells.
       def command_vector(options)
         name = options[:vector] or raise Error, "give --vector"

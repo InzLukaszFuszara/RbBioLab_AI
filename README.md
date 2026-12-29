@@ -164,6 +164,30 @@ the force field it assumed is in the files, and so is the preparation they
 still need. `kinetics` sketches when to sample an animal study from published
 half-lives, and refuses a person, as every dose in the project does.
 
+Plan a non-viral delivery, and read the law that governs it:
+
+```sh
+bin/rbbiolab gold --tissue muscle --species mouse --weight 0.025
+bin/rbbiolab legal --jurisdiction pl --gene DMD --tissue muscle
+```
+
+`gold` composes a CRISPR-Gold particle — a Cas9 ribonucleoprotein and its
+repair template on a 15 nm gold core, injected into the tissue to be edited
+(Lee et al. 2017, *Nat Biomed Eng* 1:889). It carries no viral genome and no
+genetically modified organism, and it says what the published work does not
+show: the particle goes only where it is injected, and no human study of it
+has been published. The dose it gives is the one a published study injected
+into an animal; for a person it refuses, as every dose in this project does.
+
+`legal` lays out the instruments a somatic design travels through — the ATMP
+regulation, the clinical trials regulation, and in Poland the 2023 clinical
+trials act and the hospital-exemption article of the pharmaceutical law — with
+the body that decides each step. A germline design gets no path at all:
+Article 90(2) of Regulation (EU) 536/2014 forbids it, and the gate refuses it
+before a jurisdiction is read. This is a map of the statutes, not legal advice,
+and a permitted path leads to an authorised clinical trial, never to treating
+someone outside one.
+
 Keep the record behind the result, and write the report that comes out of it:
 
 ```sh
