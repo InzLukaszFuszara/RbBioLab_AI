@@ -45,7 +45,7 @@ module RbBioLab
     # Commands the CLI understands.
     COMMANDS = %w[strategy guides editors pegrna modulate insert outcomes offtargets donor \
                   plasmid digest optimise primers assemble cassette structure export \
-                  payload aav lnp gold vector electroporation animal legal \
+                  payload aav lnp gold vector electroporation animal biodistribution legal \
                   amplicon tide cleavage measured structural p53 readout \
                   structure complex duplex folding dynamics kinetics view \
                   protocol inventory passages register pipeline trail report safety \

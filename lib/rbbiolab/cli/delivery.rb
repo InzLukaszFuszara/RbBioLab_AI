@@ -127,6 +127,34 @@ module RbBioLab
         study.notes.each { |note| @out.puts("NOTE        #{note}") }
       end
 
+      # +biodistribution+: where a vector went in a published animal study, and
+      # the share of your own measurements per tissue where you give them.
+      def command_biodistribution(options)
+        species = (options[:species] || "mouse").to_sym
+        return print_measured_tissues(options, species) if options[:tissues]
+
+        report = RbBioLab::Delivery::Biodistribution.report(
+          options[:serotype] || "AAV8", route: (options[:route] || "intravenous").to_sym,
+                                        species: species
+        )
+        @out.puts("VECTOR      #{report.vector} by #{report.route} in #{report.species}")
+        @out.puts("MEASURED    #{report.measured_what}, #{report.time_point}")
+        report.tissues.each { |t| @out.puts("TISSUE      #{t.rank}: #{t.name} — #{t.note}") }
+        @out.puts("SOURCE      #{report.reference}")
+        (report.notes + report.caveats).each { |note| @out.puts("NOTE        #{note}") }
+      end
+
+      # The shares of the measurements given as --tissues NAME=VALUE pairs.
+      def print_measured_tissues(options, species)
+        result = RbBioLab::Delivery::Biodistribution.measured(options[:tissues], species: species)
+        @out.puts("TOTAL       #{result[:total]} #{result[:unit]} over " \
+                  "#{result[:sampled].length} tissue(s)")
+        result[:shares].each do |tissue, share|
+          @out.puts(format("SHARE       %-24s %.1f%%", tissue, share * 100))
+        end
+        result[:notes].each { |note| @out.puts("NOTE        #{note}") }
+      end
+
       # +electroporation+: how much ribonucleoprotein for an ex-vivo reaction.
       def command_electroporation(options)
         cell_type = options[:cell_type] or raise Error, "give --cell-type"

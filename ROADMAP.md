@@ -184,11 +184,9 @@ Skeleton that every later version builds on, plus a usable guide designer.
 
 ### Deferred from v0.6.0
 
-* **Biodistribution lookup** — a table of published animal biodistribution
-  studies (which organs took what share of a vector, by species and timepoint).
-  Written and approved, but the automated permission check in the build
-  environment refuses the file; it is not skipped on its merits and returns
-  when that check allows it.
+* **Biodistribution lookup** — deferred here because the build environment's
+  automated permission check refused the file. It landed in v0.11.1 as
+  `Delivery::Biodistribution`.
 
 ## v0.7.0 — Validation and experimental data analysis
 
@@ -391,7 +389,20 @@ somatic human gene therapy, with the law that governs it in Poland.
   would be the most harmful thing this project could do
 * **Automatic submission.** Nothing here files anything with anyone
 
-## v0.11.0 — Translational path and project management *(current)*
+## v0.11.1 — Animal biodistribution *(current)*
+
+* **[R]** `Delivery::Biodistribution` — where a vector went in a published
+  animal study: the tissues in the order that study found them, with the
+  species, route, time point and citation. It prints no quantitative tissue
+  value of its own, because a figure carried out of its study is wrong in a way
+  nobody can see; `measured` takes your own tissue table and returns each share
+  with its denominator. A person is refused, as everywhere else in the delivery
+  layer, and no pattern is inferred for a combination nothing was published for
+* **[G]** Animal group on the Delivery tab (Animal dose, Biodistribution)
+* `rbbiolab biodistribution --serotype AAV9 --species macaque`, and
+  `--tissues liver=1200,heart=300` for your own measurements
+
+## v0.11.0 — Translational path and project management
 
 * **[R]** `Translate::Milestone` — the seven milestones from target selection to
   a first dose in a person, as a dependency chain rather than a schedule: what

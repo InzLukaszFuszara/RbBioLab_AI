@@ -192,3 +192,60 @@ Then("RbBioLab AI refuses to convert it") do
   expect(@refusal).to be_a(RbBioLab::SafetyRefusal)
   expect(@refusal.message).to match(/does not calculate a dose for a person/)
 end
+
+When("I ask where AAV9 went after an intravenous dose in a macaque") do
+  @distribution = RbBioLab::Delivery::Biodistribution.report(:AAV9, route: :intravenous,
+                                                                    species: :macaque)
+end
+
+When("I ask where AAV8 went in a person") do
+  @refusal = begin
+    RbBioLab::Delivery::Biodistribution.report(:AAV8, species: :human)
+    nil
+  rescue RbBioLab::SafetyRefusal => e
+    e
+  end
+end
+
+When("I ask where AAV8 went after an intrathecal dose in a mouse") do
+  @error = begin
+    RbBioLab::Delivery::Biodistribution.report(:AAV8, route: :intrathecal, species: :mouse)
+    nil
+  rescue RbBioLab::Error => e
+    e
+  end
+end
+
+Then("the liver is first and the dorsal root ganglia are on the list") do
+  expect(@distribution.order.first).to eq("liver")
+  expect(@distribution.order).to include("dorsal root ganglia")
+end
+
+Then("the study it comes from is named") do
+  expect(@distribution.reference).to include("Mol Ther")
+end
+
+Then("no quantitative tissue value is printed") do
+  expect(@distribution.tissues.map(&:note).grep(/\d+\s*(vg|copies)/)).to be_empty
+end
+
+Then("it says nothing is on record and infers nothing") do
+  expect(@error.message).to include("no published distribution on record")
+  expect(@error.message).to include("does not infer one")
+end
+
+Given("tissue measurements of {int} in liver and {int} in heart") do |liver, heart|
+  @measurements = { liver: liver, heart: heart }
+end
+
+When("I ask for the share each tissue holds") do
+  @shares = RbBioLab::Delivery::Biodistribution.measured(@measurements)
+end
+
+Then("the liver holds {int} per cent of what I sampled") do |percent|
+  expect(@shares[:shares]["liver"] * 100).to be_within(0.1).of(percent)
+end
+
+Then("it says a tissue I did not sample is absent from every share") do
+  expect(@shares[:notes].join(" ")).to include("absent from every share")
+end

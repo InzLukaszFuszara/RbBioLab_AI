@@ -158,6 +158,9 @@ module RbBioLab
         parser.on("--copies N", Integer, "vector copies per cell") { |v| options[:copies] = v }
         parser.on("--cells N", Integer, "cells in one reaction") { |v| options[:cells] = v }
         parser.on("--species NAME", "animal species for a vector dose") { |v| options[:species] = v }
+        parser.on("--tissues LIST", Array, "TISSUE=VALUE pairs you measured") do |v|
+          options[:tissues] = v.to_h { |pair| pair.split("=", 2) }
+        end
         parser.on("--weight KG", Float, "one animal's weight") { |v| options[:weight] = v }
         parser.on("--level NAME", "low, mid or high in the published range") { |v| options[:level] = v }
         parser.on("--jurisdiction CODE", "pl or eu, for the regulatory path") do |v|
