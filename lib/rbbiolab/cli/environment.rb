@@ -38,6 +38,31 @@ module RbBioLab
           @out.puts("gui:     #{caps[:gui] ? "gtk4 available" : "gtk4 not installed"}")
         end
       end
+
+      # +gui+: start the GTK4 application.
+      def command_gui(_options)
+        require_relative "gui/application"
+        Gui::Application.new.run
+      rescue LoadError => e
+        raise Error, gui_load_failure(e)
+      end
+
+      # Why the window did not start. A gem that is not installed and a gem whose
+      # compiled part cannot load are different faults with different answers,
+      # and telling someone to install a gem they already have sends them the
+      # wrong way — which is what 1.2.0's packaged Windows build did.
+      def gui_load_failure(error)
+        message = error.message
+        if message.match?(/\.so|\.dll|\.bundle/)
+          "the GTK4 bindings are installed but could not be loaded: #{message}. " \
+            "In a packaged build this means a library is missing from the package " \
+            "or does not match the one the bindings were built against; please " \
+            "report it with this line. Running from a source checkout, reinstall " \
+            "the gem group 'gui'."
+        else
+          "GTK4 bindings are not installed (#{message}); install the gem group 'gui'"
+        end
+      end
     end
   end
 end

@@ -630,6 +630,19 @@ rest were engineering choices wearing a licence's clothes.
   1.0.3. Where the kernel refuses the namespace it says, loudly, that the run
   proves less
 
+## v1.1.2 — The Windows package's window starts
+
+* **[P]** A dependency is staged from MSYS2 whenever MSYS2 holds a library of
+  that name. Staging only what `ldd` resolved under `/ucrt64/bin` left the GTK
+  libraries beside RubyInstaller's older copies of what they load, and
+  `cairo.so` died on the user's machine with "the specified procedure could not
+  be found"
+* **[P]** The build compares every staged library with the one the gems were
+  built against and fails on a mixture, because the fault cannot show on the
+  build machine, where the missing half is still on PATH
+* **[R]** A library that is installed and will not load no longer answers
+  "install the gem group 'gui'"
+
 ## v1.1.0 — The ribbon does something
 
 * **[G]** Every ribbon button is connected to a command and every press

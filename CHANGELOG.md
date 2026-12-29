@@ -9,6 +9,30 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-29
+
+### Fixed
+
+* **The Windows package's window would not start.** `rbbiolab.cmd gui` on a
+  machine with no MSYS2 answered
+  `127: The specified procedure could not be found — …/cairo-1.18.5/lib/cairo.so`.
+  The GTK libraries were staged from MSYS2 while the libraries they load —
+  `zlib1.dll`, `libffi-8.dll`, `libwinpthread-1.dll` and the rest of the shared
+  names — stayed RubyInstaller's older copies: `ldd` runs with the build
+  machine's PATH, which has RubyInstaller's own bin on it, so those names
+  resolved there and the staging step skipped them as system libraries. Either
+  whole set works; the mixture loads and then cannot find the export it wants.
+  A dependency is now staged whenever MSYS2 holds a library of that name,
+  whatever path `ldd` resolved it to.
+* **The build now checks its own closure.** Every staged library is compared by
+  digest with the one the gems were built against, and a mixture fails the
+  build instead of being shipped. The fault could not show on the build
+  machine, where the missing half is still on PATH.
+* **A failing library no longer reports a missing gem.** `install the gem group
+  'gui'` was the wrong answer to a `cairo.so` that is installed and will not
+  load; the message now says which library failed and that a packaged build
+  means the package is at fault.
+
 ## [1.1.1] - 2026-12-29
 
 The plan for a complete GUI, and two commands that collided.

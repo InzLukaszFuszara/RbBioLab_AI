@@ -126,6 +126,16 @@ if ($SkipGui) {
         throw "the MSYS2 ucrt64 tree was not found; GTK4 cannot be staged"
     }
     # Every DLL the gems' extensions load, and everything those load in turn.
+    #
+    # A dependency is staged when MSYS2 has a library of that name, whatever
+    # path ldd resolved it to. ldd runs with the build machine's PATH, which
+    # has RubyInstaller's own bin on it, so a library that exists in both —
+    # zlib1.dll, libffi-8.dll, libwinpthread-1.dll — resolves there and used to
+    # be skipped as though it were a system library. The MSYS2 build of GTK
+    # was then staged beside RubyInstaller's older copies of what it loads, and
+    # on the user's machine cairo.so died with "the specified procedure could
+    # not be found": the DLL was there, the export it wanted was not. Either
+    # whole set works; the mixture does not.
     $wanted = [System.Collections.Generic.HashSet[string]]::new()
     $queue = [System.Collections.Generic.Queue[string]]::new()
     Get-ChildItem -Recurse -Filter "*.so" $gemHome | ForEach-Object { $queue.Enqueue($_.FullName) }
@@ -136,18 +146,35 @@ if ($SkipGui) {
         $lines = & ridk exec ldd $posix 2>$null
         foreach ($line in $lines) {
             if ($line -notmatch '=>\s+(\S+)') { continue }
-            $resolved = $matches[1]
-            if ($resolved -notmatch '/ucrt64/bin/') { continue }  # system DLLs stay the host's
-            $name = Split-Path $resolved -Leaf
+            $name = Split-Path $matches[1] -Leaf
+            # Not in MSYS2: a Windows system library, which stays the host's.
+            if (-not (Test-Path (Join-Path "$ucrt\bin" $name))) { continue }
             if (-not $wanted.Add($name)) { continue }
             $queue.Enqueue((Join-Path "$ucrt\bin" $name))
         }
     }
     foreach ($name in $wanted) {
-        $source = Join-Path "$ucrt\bin" $name
-        if (Test-Path $source) { Copy-Item $source "$stage\ruby\bin\$name" -Force }
+        Copy-Item (Join-Path "$ucrt\bin" $name) "$stage\ruby\bin\$name" -Force
     }
     Write-Host "    $($wanted.Count) library/libraries staged"
+
+    # What was staged is checked against what MSYS2 holds, by digest, because a
+    # mixed set loads on the build machine — where the missing half is still on
+    # PATH — and fails on the user's. A build that cannot be loaded there is
+    # not worth shipping, so this fails the build rather than warning.
+    Write-Host "==> Checking the staged library closure"
+    $mixed = @()
+    foreach ($name in $wanted) {
+        $staged = Join-Path "$stage\ruby\bin" $name
+        if (-not (Test-Path $staged)) { $mixed += "$name is missing from the package"; continue }
+        $here = (Get-FileHash -Algorithm SHA256 $staged).Hash
+        $there = (Get-FileHash -Algorithm SHA256 (Join-Path "$ucrt\bin" $name)).Hash
+        if ($here -ne $there) { $mixed += "$name is not the library the gems were built against" }
+    }
+    if ($mixed.Count -gt 0) {
+        throw "the staged libraries are a mixture, and the GUI would not start on a machine without MSYS2:`n  " + ($mixed -join "`n  ")
+    }
+    Write-Host "    $($wanted.Count) library/libraries verified"
 
     # GObject introspection reads the GUI's API from typelibs at runtime.
     if (Test-Path "$ucrt\lib\girepository-1.0") {
