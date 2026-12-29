@@ -749,6 +749,28 @@ before it is implemented; the roadmap version in brackets says when it lands.
 * `Gui::MainWindow#show_wizard` / `#select_wizard_step` **[v0.3]** — the wizard panel
   and its steps, which the `wizard-strategy` visual scenario drives.
 * `Gui::PlasmidEditor` **[v0.5]** — plasmid maps.
+* `RbBioLab::Parameters` **[v1.2]** — every input the application takes, declared
+  once: `all`, `group`, `fetch`, `defaults` and `convert`, which turns what was
+  typed into the value a command reads and refuses a word where a number belongs,
+  naming the flag either front end showed. `CLI::Options` builds the parser and
+  the help text from it; `Gui::Form` builds the fields.
+* `Gui::Document` **[v1.2]** — what the window has open: `open(kind, path)` for
+  FASTA, GenBank, GFF3, VCF, a reference, a genome and a project, `save_project`,
+  `set` for a choice, `options` (the same keys a flag would set) and `summary`.
+  It holds no widgets, so it loads and is tested without a display.
+* `Gui::Form` **[v1.2]** — a command's parameters as a model: `fields`, `set`,
+  `value`, `choices` (from the domain's own lists), `values`, `missing` and
+  `needs`. A cleared field is not given rather than empty.
+* `Gui::Result` **[v1.2]** — a command's answer as a model: `table`, `report`,
+  `sequence` and `refusal`, each carrying the rationale sentences beside the rows,
+  with `to_json` so the window and `--json` render one description.
+* `Gui::Work` **[v1.2]** — a long command on its own thread with a token it is
+  expected to look at: `start`, `cancel`, `state`, `value`. `Gui::WorkHost` is the
+  window's side: it polls, so every widget is still touched from the main loop.
+* `Gui::FileHost`, `Gui::FormHost`, `Gui::WorkAreaHost` **[v1.2]** — the window's
+  side of opening files, showing a form and its answer, and the work area's panes.
+  The file chooser is a callable the window holds, because a native dialog cannot
+  be driven by a visual scenario.
 * **The complete-GUI plan** **[v1.1.1]** — ROADMAP.md's window inventory maps every
   command the CLI understands to the window that will cover it. Three pieces carry
   all of them: `Gui::Document` (what the window has open, so one window's answer is

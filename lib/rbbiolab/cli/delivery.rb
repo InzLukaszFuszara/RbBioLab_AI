@@ -159,7 +159,7 @@ module RbBioLab
       def command_electroporation(options)
         cell_type = options[:cell_type] or raise Error, "give --cell-type"
         plan = RbBioLab::Delivery::Dose.electroporation(cell_type.to_sym,
-                                                        cells: options[:cells] || 1_000_000,
+                                                        cells: options[:cell_count] || 1_000_000,
                                                         intent: options[:intent])
         @out.puts("CELLS       #{plan.cells} #{plan.cell_type}")
         @out.puts("PROTEIN     #{plan.protein_pmol} pmol")

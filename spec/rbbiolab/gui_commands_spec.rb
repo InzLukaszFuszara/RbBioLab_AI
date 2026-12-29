@@ -4,6 +4,8 @@
 
 require "spec_helper"
 require "rbbiolab/gui/commands"
+require "rbbiolab/gui/document"
+require "rbbiolab/gui/form"
 require "rbbiolab/cli"
 
 # The window these run against is a stand-in: the commands are checked here
@@ -11,17 +13,43 @@ require "rbbiolab/cli"
 # window. Both are needed — this says what a command answers, that one says the
 # button is connected to it at all.
 class FakeWindow
-  attr_reader :reports, :projects, :sources
+  attr_reader :reports, :projects, :sources, :document, :forms
 
   def initialize
     @reports = []
     @projects = []
     @sources = []
+    @forms = []
+    @document = RbBioLab::Gui::Document.new
   end
 
   def show_report(title, lines) = @reports << [title, Array(lines)]
   def show_sources(sources) = @sources = sources
-  def open_project(project) = @projects << project
+
+  def open_project(project)
+    @document.project = project
+    @projects << project
+  end
+
+  # There is no chooser without a display, so a file command answers the way
+  # it does when the user closes the chooser without choosing one.
+  def open_file(_kind, id: nil)
+    answer(id, "Opening a file was cancelled.")
+  end
+
+  def save_project_file
+    answer(:save_project,
+           @document.project ? "Saving the project was cancelled." : "There is no project open.")
+  end
+
+  def ask(command, keys, required: [])
+    @forms << RbBioLab::Gui::Form.new(command, keys, required: required)
+    answer(command, "#{command}: #{keys.join(", ")} — enter and press Run.")
+  end
+
+  private
+
+  def answer(id, text) = RbBioLab::Gui::Commands::Response.new(id: id, kind: :needs, text: text)
 end
 
 RSpec.describe RbBioLab::Gui::Commands do
@@ -63,10 +91,18 @@ RSpec.describe RbBioLab::Gui::Commands do
   end
 
   it "carries out the commands that need nothing first" do
-    expect(described_class.runnable).to include(:cache_status, :biodistribution, :milestones)
-    described_class.runnable.each do |id|
+    expect(described_class.immediate).to include(:cache_status, :biodistribution, :milestones)
+    described_class.immediate.each do |id|
       command = commands.find { |entry| entry[:id] == id }
       expect(described_class.run(window, command)).to be_done
+    end
+  end
+
+  it "asks the user for the files and the fields the other live commands need" do
+    expect(described_class.asks).to include(:open_fasta, :save_project, :choose_nuclease)
+    described_class.asks.each do |id|
+      command = commands.find { |entry| entry[:id] == id }
+      expect(described_class.run(window, command).text).not_to be_empty
     end
   end
 

@@ -39,4 +39,10 @@ module RbBioLab
 
   # Raised when a native kernel is requested explicitly but is not loadable.
   class NativeUnavailableError < Error; end
+
+  # Raised when a value given for a parameter is not what that parameter takes:
+  # a word where a number belongs, for instance. The message names the flag, so
+  # it reads the same whether the value came from a flag or from a field in a
+  # window.
+  class ValidationError < Error; end
 end

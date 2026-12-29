@@ -690,17 +690,37 @@ A command window is then a `Form` over a command's parameters and a `Result`
 over its answer, declared in one place, and the ten commands that already run
 from the ribbon become ordinary cases of it.
 
-## v1.2.0 — Files, the project and the form framework
+## v1.2.0 — Files, the project and the form framework *(released)*
 
-* **[G]** Open and save: FASTA, GenBank, GFF3, VCF, reference FASTA, genome
-  FASTA, project file, audit trail, protocol, inventory. Recent files. Save
-  and Save As, with the schema-2 migration already in `Project::Upgrade`
-* **[G]** `Gui::Document`, `Gui::Form`, `Gui::Result` as above
-* **[G]** Long commands — a genome-wide off-target scan, a report export — run
-  off the main loop with progress and a cancel that really cancels
+* **[R]** **[P]** `RbBioLab::Parameters`: all 121 inputs declared once — key,
+  flag, argument, kind, help, default, allowed choices. The command line's
+  parser and its help text are built from it, and so are the window's fields,
+  so neither front end can ask for something the other does not understand.
+  Writing it turned up three flags that named two things each: `--sample`,
+  `--cells` and `--evidence`, now `--trace`, `--cell-count` and
+  `--evidence-file`
+* **[G]** `Gui::Document`: the project, the sequence, the reference, the
+  patient VCF, the annotations and the choices made so far, kept under the keys
+  the command line names them by
+* **[G]** Open FASTA, Open GenBank, GFF3, VCF, Open project and Save do
+  something. The chooser is held by the window rather than built into the
+  command, so a visual scenario presses the real button and everything after
+  the choice is the code the user runs
+* **[G]** `Gui::Form` and `Gui::Result`: a command's parameters and its answer,
+  both as models with no widgets, so what a window asks and what it shows can
+  be checked without a display
+* **[G]** `Gui::Work`: a long command on a thread of its own, handed a token it
+  is expected to look at, so Cancel stops the work and not only the listening
 * **[G]** Errors arrive in the window as the sentences the domain layer wrote,
   never as a backtrace
-* **[V]** `gui-open-save`, `gui-form-fields`, `gui-cancel-long-command`
+* **[V]** `open-and-save`, `command-form`. 24 scenarios in all
+
+### Still not promised
+
+* **Nineteen of the ribbon's commands carry out their work; the rest still say
+  what they need.** The windows for them are v1.3.0 and after
+* **No recent-files list, and no Save As yet.** Save writes back to where the
+  project came from, and asks once where it has nowhere to write, `gui-cancel-long-command`
 
 ## v1.3.0 — Target and design windows
 

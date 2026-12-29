@@ -59,6 +59,7 @@ module RbBioLab
       #
       # Puts a project in the window and refreshes the dashboard.
       def open_project(project)
+        @document.project = project
         @project = project
         refresh_dashboard
         project

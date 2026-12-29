@@ -9,6 +9,54 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-29
+
+The window opens files, keeps what is open, and asks for what a command needs.
+Nineteen ribbon commands carry out their work now, where ten did in 1.1.0.
+
+### Added
+
+* **One declaration of every input.** `RbBioLab::Parameters` holds all 121 of
+  them — key, flag, argument, kind, help, default, allowed choices — and both
+  front ends read it. The command line's parser and its help text are built
+  from it, so a flag cannot be added without appearing in the help, and a flag
+  that was removed cannot linger there. The window builds its fields from the
+  same declarations, so it can only ask for what the command line understands.
+* **`Gui::Document`: what the window has open.** A project, a target sequence,
+  a reference, a patient VCF, the annotations and the choices made so far, kept
+  under the keys the command line names them by. A file is named once and every
+  command finds it.
+* **The window opens and saves files.** Open FASTA, Open GenBank, GFF3, VCF,
+  Open project and Save are commands that do something: the chooser answers
+  with a path, the reader reads it, and the status line says what the window
+  now holds. A file the reader refuses is refused in the reader's own words.
+  Which file is chosen comes from a chooser the window holds rather than a
+  dialog buried in the command, because a native dialog cannot be driven by a
+  visual scenario and a scenario that stopped at the dialog would prove only
+  that the dialog opens.
+* **`Gui::Form`: a command's parameters as a form.** Declared as a list of
+  parameter keys; the label, the field, the choices, the default and how the
+  text becomes a value all come from the declaration. It says what is still
+  needed rather than running with a value the command would have had to invent.
+* **`Gui::Result`: a command's answer.** A table, a report, a sequence or a
+  refusal, with the rationale sentences carried beside the rows, and the same
+  description rendering in the window and as JSON.
+* **`Gui::Work`: a long command off the main loop, with a cancel that works.**
+  The command is handed a token and is expected to look at it, so Cancel stops
+  the work rather than only stopping the window from listening. The window
+  polls; every widget is still touched from the main loop alone.
+* **Two visual scenarios**, `open-and-save` and `command-form`, driven through
+  the real buttons and fields.
+
+### Fixed
+
+* **Three flags named two things each.** `--sample` was both a Sanger trace and
+  a VCF sample, `--cells` both the size of a reaction and the cells that are
+  edited, and `--evidence` both a list of functional evidence and a file of
+  evidence for a gate. Whichever was declared last won, so one of each pair did
+  something other than what the help text said. They are now `--trace`,
+  `--cell-count` and `--evidence-file`, each declared once.
+
 ## [1.1.1] - 2026-12-29
 
 The plan for a complete GUI, and two commands that collided.

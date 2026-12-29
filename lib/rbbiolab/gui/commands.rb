@@ -31,19 +31,10 @@ module RbBioLab
       # Commands that need something before they can run, with the command
       # line that does the same work now. The text is what the window shows.
       NEEDS = {
-        open_project: ["a project file to open", "rbbiolab capabilities"],
-        save_project: ["a project to save", nil],
-        open_fasta: ["a FASTA file to open", "rbbiolab guides --fasta target.fa --gene HBB"],
-        open_genbank: ["a GenBank file to open", "rbbiolab plasmid --file construct.gb"],
         target_context: ["a target cell type", "rbbiolab strategy --gene HBB --context hspc"],
         mechanism: ["a gene and a variant", "rbbiolab strategy --gene HBB --variant E6V"],
         strategy: ["a gene and a target cell type", "rbbiolab strategy --gene HBB --context hspc"],
         wizard: ["a strategy to walk through", "rbbiolab strategy --gene HBB --context hspc"],
-        choose_assembly: ["an assembly to work against", "rbbiolab capabilities"],
-        load_gff3: ["a GFF3 file to load", "rbbiolab guides --gff3 region.gff3"],
-        load_vcf: ["a VCF file to load", "rbbiolab guides --vcf patient.vcf"],
-        offline_mode: ["a cache to work from offline", "rbbiolab capabilities"],
-        choose_nuclease: ["a nuclease to design against", "rbbiolab guides --nuclease spcas9"],
         find_guides: ["a target sequence", "rbbiolab guides --fasta target.fa --gene HBB"],
         scan_offtargets: ["a guide and a reference genome",
                           "rbbiolab offtargets --spacer GTTGCCCCACAGGGCAGTAA --reference genome.fa"],
@@ -135,6 +126,20 @@ module RbBioLab
         respond_to?("do_#{id}") || NEEDS.key?(id)
       end
 
+      # The commands that ask the user for something before they can answer: a
+      # file from the chooser, or the fields of a form. They run — the window
+      # does the asking — but what they answer depends on what comes back, so
+      # they are not among the commands that simply carry out their work.
+      ASKS = %i[open_fasta open_genbank load_gff3 load_vcf open_project save_project
+                choose_nuclease choose_assembly offline_mode].freeze
+
+      # Ids of the commands that ask the user for something first.
+      def asks = ASKS
+
+      # Ids of the commands that carry out their work with what the window
+      # already has, asking for nothing.
+      def immediate = runnable - ASKS
+
       # Ids of the commands that run now, rather than saying what they need.
       def runnable
         Ribbon::TABS.flat_map { |tab| tab[:groups] }
@@ -142,6 +147,39 @@ module RbBioLab
                     .map { |command| command[:id] }
                     .select { |id| respond_to?("do_#{id}") }
       end
+
+      # -- the commands that open and save files ------------------------------
+
+      # A FASTA file: its first record becomes the target sequence.
+      def do_open_fasta(window) = window.open_file(:fasta, id: :open_fasta)
+
+      # A GenBank file: the sequence and the features annotated on it.
+      def do_open_genbank(window) = window.open_file(:genbank, id: :open_genbank)
+
+      # A GFF3 file, overlaid on whatever sequence is open.
+      def do_load_gff3(window) = window.open_file(:gff3, id: :load_gff3)
+
+      # A patient VCF, overlaid on the candidates.
+      def do_load_vcf(window) = window.open_file(:vcf, id: :load_vcf)
+
+      # A project file, upgraded on the way in where it was written by an
+      # older version.
+      def do_open_project(window) = window.open_file(:project, id: :open_project)
+
+      # The open project, written back to where it came from.
+      def do_save_project(window) = window.save_project_file
+
+      # -- the commands that set what the next command works from -------------
+
+      # The nuclease the designer will work against.
+      def do_choose_nuclease(window) = window.ask(:choose_nuclease, %i[nuclease])
+
+      # The reference assembly the project works against.
+      def do_choose_assembly(window) = window.ask(:choose_assembly, %i[assembly])
+
+      # Whether to go to the network at all. Off, nothing is fetched: the local
+      # cache answers or the command says what is missing from it.
+      def do_offline_mode(window) = window.ask(:offline_mode, %i[offline])
 
       # -- the commands that run with what the application already has --------
 
@@ -151,7 +189,7 @@ module RbBioLab
         window.open_project(project)
         Response.new(id: :new_project,
                      text: "New project \"#{project.name}\", held in memory. " \
-                           "Saving it to a file arrives in a later version.",
+                           "Save writes it to a file.",
                      kind: :shown)
       end
 

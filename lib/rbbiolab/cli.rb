@@ -281,27 +281,12 @@ module RbBioLab
       TEXT
     end
 
-    # The option list of +rbbiolab help+.
+    # The option list of +rbbiolab help+, built from the one declaration of
+    # each flag, so a flag cannot be added without appearing here and a flag
+    # that was removed cannot linger.
     def help_options
-      <<~TEXT
-        Options:
-          --fasta PATH --genbank PATH --reference PATH
-          --nuclease NAME (#{Design::Nuclease.names.join(", ")})
-          --spacer BASES --max-mismatches N --max-bulge N --top N --genome PATH
-          --gene SYMBOL --context NAME --delivery NAME --intent TEXT
-          --consequence NAME --inheritance NAME --zygosity NAME --cell-type NAME
-          --evidence LIST --last-exon --not-cell-autonomous
-          --position N --from BASE --to BASES --delete N --editor NAME
-          --cut-site N --tss N --effector NAME --orientation NAME
-          --cargo N --system NAME --model NAME
-          --tissue NAME --donor NAME --species NAME --weight KG --jurisdiction CODE
-          --variants PATH --chromosome NAME --sample NAME --assembly NAME --offline
-          --project PATH --experiment ID --protocol PATH --revise PATH
-          --inventory PATH --item NAME --kind NAME --amount N --unit NAME
-          --location TEXT --lot TEXT --expires DATE --consume
-          --passage N --passages LIST --containers LIST --audit PATH --seal
-          --json
-      TEXT
+      ["Options:", *option_lines,
+       "Nucleases: #{Design::Nuclease.names.join(", ")}"].join("\n")
     end
 
     # One ranked entry as a hash, for +--json+.
