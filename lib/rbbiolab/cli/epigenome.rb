@@ -46,6 +46,72 @@ module RbBioLab
         claims.each { |claim| @out.puts("CLAIM       #{claim}") }
       end
 
+      # The chromatin data the +guides+ command was given, as the hash
+      # RbBioLab.design_guides takes, or nil when no track was named. Each track
+      # is read for the biosample the user named: the designer refuses to rank
+      # for chromatin without a cell type, because an answer read in the wrong
+      # cells looks exactly like one read in the right cells.
+      def chromatin_from(options)
+        tracks = chromatin_tracks(options)
+        return nil if tracks.empty?
+
+        cell_type = options[:cell_type] || options[:context]
+        raise Error, RbBioLab::Epigenome::NO_CELL_TYPE if cell_type.nil?
+
+        tracks.merge(cell_type: cell_type, chromosome: options[:chromosome] || "seq",
+                     offset: (options[:sequence_start] || 1) - 1)
+      end
+
+      # The tracks named by --accessibility, --nucleosome, --tracks and
+      # --methylation-track, each read for the cell type the user named.
+      def chromatin_tracks(options)
+        cell_type = options[:cell_type] || options[:context]
+        {
+          accessibility: chromatin_track(options[:accessibility], :atac, cell_type),
+          nucleosome: chromatin_track(options[:nucleosome], :nucleosome, cell_type),
+          methylation: chromatin_track(options[:methylation_track], :wgbs, cell_type, graph: true),
+          marks: mark_tracks_for(options, cell_type)
+        }.reject { |_, value| value.nil? || value == [] }
+      end
+
+      # One track file, or nil when the flag was not given.
+      def chromatin_track(path, assay, cell_type, graph: false)
+        return nil if path.nil?
+        raise Error, RbBioLab::Epigenome::NO_CELL_TYPE if cell_type.nil?
+
+        reader = graph ? :read_bed_graph : :read_bed
+        RbBioLab::Epigenome::Track.public_send(reader, path, cell_type: cell_type, assay: assay,
+                                                             source: File.basename(path),
+                                                             evidence: :replicated)
+      end
+
+      # The mark tracks named as NAME=PATH by --tracks.
+      def mark_tracks_for(options, cell_type)
+        Array(options[:tracks]).map do |entry|
+          assay, path = entry.to_s.split("=", 2)
+          raise Error, "--tracks takes NAME=PATH entries" if path.nil?
+
+          chromatin_track(path, assay, cell_type)
+        end
+      end
+
+      # What the chromatin reading says about the candidates it flagged, and what
+      # the term is. The sequence score and the chromatin term are printed as two
+      # columns and explained as two measurements, never averaged into one.
+      def print_chromatin_notes(ranked)
+        readings = ranked.filter_map { |entry| entry[:chromatin] }
+        return if readings.empty?
+
+        @out.puts
+        @out.puts("chromatin read in #{readings.first.cell_type.label}")
+        readings.select(&:flagged?).each do |reading|
+          @out.puts("#{reading.guide.spacer}:")
+          reading.flags.each { |flag| @out.puts("  flag: #{flag}") }
+          reading.advice.each { |line| @out.puts("  try:  #{line}") }
+        end
+        readings.first.claims.each { |claim| @out.puts("NOTE          #{claim}") }
+      end
+
       # +biosamples+: the cell types an epigenetic answer can be about.
       def command_biosamples(options)
         samples = RbBioLab::Epigenome::CellType.all

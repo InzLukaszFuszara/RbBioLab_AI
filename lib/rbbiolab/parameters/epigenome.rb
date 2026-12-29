@@ -33,6 +33,20 @@ module RbBioLab
           help: "several mark tracks, comma-separated, as NAME=PATH" }
       ].freeze
 
+      # What the guide designer reads when it ranks for chromatin as well as
+      # for sequence (v2.2.0). Each file is the user's own; the cell type comes
+      # from --cell-type, which the designer refuses to do without.
+      DESIGN = [
+        { key: :accessibility, flag: "--accessibility", arg: "PATH", kind: :file,
+          help: "ATAC-seq or DNase-seq peaks to read the candidates against" },
+        { key: :nucleosome, flag: "--nucleosome", arg: "PATH", kind: :file,
+          help: "nucleosome calls, to place the cut site against the dyad" },
+        { key: :methylation_track, flag: "--methylation-track", arg: "PATH", kind: :file,
+          help: "per-CpG methylation, to read the protospacer and the PAM" },
+        { key: :sequence_start, flag: "--sequence-start", arg: "N", kind: :integer,
+          help: "genome position of the first base of the sequence, 1-based" }
+      ].freeze
+
       # Methylation, its coverage and the comparison a difference is read from.
       METHYLATION = [
         { key: :coverage_column, flag: "--coverage-column", arg: "N", kind: :integer,

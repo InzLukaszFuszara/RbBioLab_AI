@@ -171,7 +171,8 @@ module RbBioLab
                                                 design: design.empty? ? nil : design,
                                                 variants: variants,
                                                 chromosome: options[:chromosome],
-                                                sample: options[:sample])
+                                                sample: options[:sample],
+                                                chromatin: chromatin_from(options))
       if options[:json]
         @out.puts JSON.pretty_generate(ranked.map { |e| guide_hash(e) })
       else
@@ -294,6 +295,7 @@ module RbBioLab
         on_target: entry[:on_target].round(4),
         specificity: entry[:specificity].round(4),
         rank_score: entry[:rank_score].round(4),
+        chromatin: entry[:chromatin]&.to_h,
         off_targets: entry[:off_targets].first(20).map(&:to_h)
       )
     end
@@ -301,16 +303,19 @@ module RbBioLab
     # The human-readable candidate table.
     def print_guide_table(ranked)
       assessed = ranked.any? { |entry| entry[:assessment] }
-      @out.printf("%-26s %-8s %-6s %-9s %-7s %-7s %-4s%s\n",
+      read = ranked.any? { |entry| entry[:chromatin] }
+      @out.printf("%-26s %-8s %-6s %-9s %-7s %-7s %-4s%s%s\n",
                   "SPACER", "PAM", "STRAND", "START", "ON-TGT", "SPEC", "OFF",
-                  assessed ? " PATIENT" : "")
+                  read ? " CHROMATIN" : "", assessed ? " PATIENT" : "")
       ranked.each do |entry|
         guide = entry[:guide]
-        @out.printf("%-26s %-8s %-6s %-9d %-7.3f %-7.3f %-4d%s\n",
+        @out.printf("%-26s %-8s %-6s %-9d %-7.3f %-7.3f %-4d%s%s\n",
                     guide.spacer, guide.pam, guide.strand, guide.start,
                     entry[:on_target], entry[:specificity], entry[:off_targets].length,
+                    read ? " #{entry[:chromatin]&.column || "no data"}" : "",
                     assessed ? " #{entry[:assessment]&.status || "valid"}" : "")
       end
+      print_chromatin_notes(ranked) if read
       print_variant_notes(ranked) if assessed
     end
 

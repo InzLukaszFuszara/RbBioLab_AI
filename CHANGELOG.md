@@ -9,6 +9,47 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-29
+
+### Added
+
+* **Chromatin-aware guide design** (module 15). `Design::Chromatin` reads the
+  chromatin at each candidate's own position — accessibility, the cut site's
+  distance from the nucleosome dyad, repressive marks over the target, and CpG
+  methylation in the protospacer and the PAM — and answers with a term, the
+  claims behind it, the flags it raises and the alternatives to try.
+* `RbBioLab.design_guides` takes `chromatin:` and each ranked entry gains
+  `:chromatin`. The rank is `on_target * specificity * chromatin`, and the three
+  stay separate values: the candidate table of the command line and of the
+  window both show the chromatin term as **its own column beside the sequence
+  score**, because the two disagree often and which one is wrong is the user's
+  question to judge.
+* The `guides` command takes `--accessibility`, `--nucleosome`,
+  `--methylation-track`, `--tracks` and `--sequence-start`, and the Find guides
+  window asks for the same files. **The designer refuses to rank for chromatin
+  without a cell type**, by name, rather than defaulting to one.
+* A target in H3K9me3 or H3K27me3 is flagged with what to expect — low
+  efficiency despite a good sequence score — and four alternatives: move the
+  target window, pre-activate the locus, change modality, or measure the actual
+  target cells. A flagged candidate stays in the table, the way one the
+  patient's own variants invalidate does.
+* Two visual scenarios, `chromatin-scored-guides` and
+  `closed-chromatin-warning`.
+
+### Changed
+
+* CpG methylation moves the chromatin term **only for a nuclease whose own
+  recognition is methylation-sensitive** (AceCas9's first PAM cytosine, Das et
+  al. 2020, Nat Commun 11:6346). For SpCas9 and the rest it is reported and the
+  term is left alone: SpCas9 cleavage is not blocked by CpG methylation, and
+  what methylation does affect here is cloning, where a methylation-sensitive
+  restriction enzyme will not cut what the map says it will. Penalising every
+  methylated candidate also pushed it out of a top-N view, hiding the very note
+  that explained the penalty.
+* The guide designer's chromatin handling lives in `Gui::GuideChromatin` and
+  the CLI's in `CLI::Epigenome`, keeping `DesignWindows` and `CLI` under the
+  length limit.
+
 ## [2.1.0] - 2026-12-29
 
 ### Added

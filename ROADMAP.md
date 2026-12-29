@@ -1017,8 +1017,8 @@ starts and the second is the command line's own summary.
 
 # Scope extension: modules 14 to 25
 
-Asked for on 2026-12-29, as a plan. v2.1.0 has since been built and is marked
-released; everything after it is still a plan.
+Asked for on 2026-12-29, as a plan. v2.1.0 and v2.2.0 have since been built and
+are marked released; everything after them is still a plan.
 
 Three things shape the order. First, most of these modules extend ones that
 exist: chromatin data extends the reference layer (module 1), chromatin-aware
@@ -1091,7 +1091,7 @@ and the honesty attributes. Nothing here scores a guide.
 average tracks across cell types to produce a "general" answer; and it will
 not report a methylation clock as an age, a prognosis or a health claim.
 
-## v2.2.0 — Chromatin-aware guide design
+## v2.2.0 — Chromatin-aware guide design (released)
 
 Module 15, extending module 3. The same guide can differ by an order of
 magnitude in efficiency between cell types, so this is a change to how
