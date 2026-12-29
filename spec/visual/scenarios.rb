@@ -35,6 +35,7 @@ module Visual
       epigenome-repression epigenome-activation
       epigenome-methylation dcas9-binding-offtargets tad-neighbours
       proteome-sources effector-fusion intein-split
+      protein-consequence imprinted-locus-warning
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -968,6 +969,83 @@ module Visual
                       "the window says nothing ships with the application")
       harness.expect_text("RESTRICTED", where: "the source table")
       harness.finish
+    end
+
+    # What an edit leaves behind, through the window's own controls: a
+    # transcript that escapes decay shown as making a protein, and a surviving
+    # product named as a dominant-negative in the title.
+    def protein_consequence
+      harness = GuiHarness.new("protein-consequence")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:epigenome)
+      run_window(harness, :transcript,
+                 { allele: last_exon_allele, junctions: "60" }, "Transcript and decay")
+      transcript = harness.window.result
+      harness.finding(transcript&.title.to_s.include?("escapes decay") ? :INFO : :ERROR,
+                      "a transcript that escapes decay is shown as making a protein: " \
+                      "#{transcript&.title}")
+      harness.finding(Array(transcript&.notes).join(" ").include?("not a measurement") ? :INFO : :ERROR,
+                      "the window says decay here is a rule and not a measurement")
+      run_window(harness, :truncation,
+                 { residues_kept: 400, protein_domains: protein_domain_table },
+                 "Surviving product")
+      truncation_findings(harness)
+      harness.finish
+    end
+
+    # What the truncation answer has to show on screen.
+    def truncation_findings(harness)
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      harness.finding(answer&.title.to_s.include?("dominant-negative is in play") ? :INFO : :ERROR,
+                      "the interference is named in the title: #{answer&.title}")
+      harness.finding(text.include?("a good knockout score may be the wrong answer") ? :INFO : :ERROR,
+                      "the window says a good knockout score can be the wrong answer")
+      harness.finding(text.include?("measured, not predicted") ? :INFO : :ERROR,
+                      "no probability of interference is shown")
+      harness.expect_text("kinase", where: "the domain table")
+    end
+
+    # The hard warning at an imprinted locus, with the parental allele named on
+    # screen rather than in a note the user can scroll past.
+    def imprinted_locus_warning
+      harness = GuiHarness.new("imprinted-locus-warning")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:epigenome)
+      run_window(harness, :regulation,
+                 { fasta: imprinted_region, chromosome: "chr11",
+                   start: 1_999_500, stop: 2_000_500 },
+                 "Regulation around the edit")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      harness.finding(answer&.title.to_s.include?("IMPRINTED LOCUS") ? :INFO : :ERROR,
+                      "the imprinting warning is in the title: #{answer&.title}")
+      harness.finding(text.include?("allele carries the mark") ? :INFO : :ERROR,
+                      "the parental allele carrying the mark is named")
+      harness.finding(text.include?("Phase the alleles") ? :INFO : :ERROR,
+                      "the window asks for the alleles to be phased")
+      harness.finding(text.include?("will look normal") ? :INFO : :WARNING,
+                      "the window says an assay reading both alleles together looks normal")
+      harness.expect_text("IMPRINTED", where: "the result title")
+      harness.finish
+    end
+
+    # An allele whose stop codon sits in the last exon.
+    def last_exon_allele
+      @last_exon_allele ||= write_track("allele.fa", ">allele\nATG#{"AAG" * 100}TAA\n")
+    end
+
+    # A domain table where the catalytic domain is beyond the truncation.
+    def protein_domain_table
+      @protein_domain_table ||= write_track("domains.csv",
+                                            "coiled-coil,oligomerisation,10,120\n" \
+                                            "DNA-binding,binding,150,300\n" \
+                                            "kinase,catalytic,500,780\n")
+    end
+
+    # A CpG-rich region at an imprinting control region.
+    def imprinted_region
+      @imprinted_region ||= write_track("imprinted.fa", ">region\n#{"CG" * 200}\n")
     end
 
     # Laying out a fusion through the window's own controls: the arrangement

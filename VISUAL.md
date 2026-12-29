@@ -152,6 +152,8 @@ These are mandatory from v0.1 and must never regress:
 | `proteome-sources` | GUI | every proteome source with its licence on screen and the restricted ones marked, shown before anything is fetched |
 | `effector-fusion` | GUI | a fusion laid out on screen with its cargo budget, and the sentence that it is a layout and not an assembled construct |
 | `intein-split` | GUI | both halves checked against the AAV allowance, and a split inside a domain warned about in the title |
+| `protein-consequence` | GUI | a transcript that escapes decay shown as making a protein, and a surviving product named as a dominant-negative in the title |
+| `imprinted-locus-warning` | GUI | the imprinting warning in the result title, with the parental allele that carries the mark named on screen |
 | `vulkan-track-render` | render | the guide track draws and the camera pans |
 | `genome-track-render` | render | annotations, candidates and patient variants draw in one view |
 | `plasmid-map-render` | render | a plasmid draws linearised, and the report says it is linearised |

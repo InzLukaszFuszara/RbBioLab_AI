@@ -9,6 +9,54 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-29
+
+### Added
+
+* What an edit leaves behind (module 19), extending module 3: for every
+  predicted repair allele, the question the efficiency number does not answer.
+* `Consequence::Protein`: translation, reading frame, the position of the new
+  stop, and nonsense-mediated decay by the 50–55 nucleotide rule — with the
+  last-exon escape, the reinitiation window near the start codon and the
+  intronless transcript named as escapes rather than applied silently.
+* `Consequence::Truncation`: which annotated domains survive a shortened
+  product, and whether the combination that puts a dominant-negative in play —
+  a surviving binding or oligomerisation domain with the catalytic domain gone
+  — is present.
+* `Consequence::Bystander`: a base editor's window read position by position
+  as synonymous, missense, nonsense, start-lost or stop-lost, with the intended
+  edit separated from the bystanders.
+* `Consequence::Regulatory`: CpG islands, CTCF and splicing-silencer consensus
+  motifs, TATA boxes and annotated elements the edit removes in whole or in
+  part, plus the imprinting warning for an edit touching a control region.
+* `Consequence::Position`: integration site, promoter choice, the cassette's
+  own CpG density, cHS4, UCOE and S/MAR elements.
+* `Consequence::Alleles`: the predicted repair products ranked by what they
+  leave behind, shown beside the ranking by frequency.
+* Six commands — `transcript`, `truncation`, `bystanders`, `regulation`,
+  `silencing` and `alleles` — and six windows in a Consequence group on the
+  Epigenome ribbon tab.
+* Visual scenarios `protein-consequence` and `imprinted-locus-warning`.
+
+### Promises this version makes
+
+* **Decay is a rule, not a measurement.** It is the 50–55 nucleotide rule
+  applied to the junctions given, with the exceptions named where they can be
+  seen, and an allele that escapes it is reported as making a protein.
+* **A good knockout score can be the wrong answer.** Where the surviving
+  product keeps what it needs to join a complex and has lost what it needs to
+  work, the answer says a dominant-negative is in play, in the title rather
+  than in a footnote.
+* **Interference is measured, never scored.** No probability of a
+  dominant-negative effect is given.
+* **Both allele rankings are shown.** The frequency ranking and the consequence
+  ranking disagree, and which one matters depends on what the edit is for.
+* **An imprinted locus is a hard warning with the parental allele named**, and
+  the answer says that every assay reading both alleles together will look
+  normal.
+* **No probability of silencing.** The cassette answer lists what is known to
+  matter and says plainly that the number cannot be given.
+
 ## [2.6.0] - 2026-12-29
 
 ### Added
