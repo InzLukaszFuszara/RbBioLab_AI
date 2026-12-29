@@ -75,8 +75,20 @@ if ($digest -ne $RubyDigest.ToLower()) {
 }
 $unpacked = Join-Path ([IO.Path]::GetTempPath()) "rubyinstaller-$RubyVersion"
 if (Test-Path $unpacked) { Remove-Item -Recurse -Force $unpacked }
-& 7z x -o"$unpacked" $archive | Out-Null
-if ($LASTEXITCODE -ne 0) { throw "could not unpack the interpreter; is 7-Zip on PATH?" }
+# A PATH that has MSYS2 on it — any machine with RubyInstaller's devkit —
+# resolves "7z" to a shell script, which PowerShell refuses to run in a
+# pipeline ("Cannot run a document in the middle of a pipeline"). The real
+# executable is found by name and path instead.
+$sevenZip = @(
+    "$env:ProgramFiles\7-Zip\7z.exe",
+    "${env:ProgramFiles(x86)}\7-Zip\7z.exe"
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $sevenZip) {
+    $sevenZip = (Get-Command 7z.exe -CommandType Application -ErrorAction SilentlyContinue).Source
+}
+if (-not $sevenZip) { throw "7-Zip (7z.exe) was not found; the interpreter cannot be unpacked" }
+& $sevenZip x -o"$unpacked" $archive | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "could not unpack the interpreter with $sevenZip" }
 $inner = Get-ChildItem -Directory $unpacked | Select-Object -First 1
 Copy-Item -Recurse $inner.FullName "$stage\ruby"
 # The release does not compile anything, so the headers and static libraries
@@ -101,6 +113,11 @@ if ($SkipGui) {
     Write-Host "==> Building the GUI gems against the build machine's toolchain"
     & ridk exec gem install gtk4 --no-document --install-dir $gemHome
     if ($LASTEXITCODE -ne 0) { throw "the GUI gems did not build" }
+
+    # The leftovers of compiling a gem — Makefiles holding the build machine's
+    # paths, object files, logs — are used by nothing at runtime.
+    Get-ChildItem -Recurse -Include "Makefile", "*.o", "mkmf.log", "gem_make.out" $gemHome -ErrorAction SilentlyContinue |
+        Remove-Item -Force -ErrorAction SilentlyContinue
 
     Write-Host "==> Staging the GTK4 libraries and typelibs"
     $ucrt = & ridk exec cygpath -w /ucrt64
