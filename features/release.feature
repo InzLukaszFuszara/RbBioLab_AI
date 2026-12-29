@@ -27,3 +27,13 @@ Feature: What the first stable release promises
   Scenario: The performance targets are stated, not implied
     When I ask what performance is expected
     Then every measurement the harness takes has a floor
+
+  Scenario: A release is built from a tag and published by a person
+    When I read the release workflow
+    Then it builds both artefacts and leaves a draft release
+    And it fails a tag that disagrees with the version in the source
+
+  Scenario: An unsigned build says so
+    When I read the release workflow
+    Then the release notes say when an artefact is unsigned
+    And every secret it reads is documented for whoever has to add it

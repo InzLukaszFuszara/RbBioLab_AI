@@ -1,0 +1,277 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Release
+
+# Builds the two release artefacts, checks that the Linux build is
+# reproducible, signs both where the keys are configured, and publishes them
+# as a draft release when a version tag is pushed.
+#
+# Nothing here signs with a key that is not there. A run without the signing
+# secrets still produces artefacts and says, in the job summary and in the
+# release notes, that they are unsigned — so an unsigned build is never
+# mistaken for a signed one.
+#
+#   git tag -s v1.0.0 -m "RbBioLab AI 1.0.0" && git push origin v1.0.0
+#
+# Running it by hand from the Actions tab builds and checks without publishing,
+# unless "publish" is ticked.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Create a draft GitHub release from this run"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: AppImage (Linux x86_64)
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      signed: ${{ steps.build.outputs.signed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The build takes SOURCE_DATE_EPOCH from the commit it builds.
+          fetch-depth: 0
+
+      - name: Install GTK4 and the Vulkan loader
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgtk-4-dev pkg-config libvulkan1 mesa-vulkan-drivers \
+            file desktop-file-utils zsync
+          sudo apt-get install -y --no-install-recommends libgirepository1.0-dev \
+            || sudo apt-get install -y --no-install-recommends libgirepository-2.0-dev
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Read the version
+        id: version
+        run: |
+          version="$(ruby -Ilib -e 'require "rbbiolab/version"; print RbBioLab::VERSION')"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Building RbBioLab AI $version" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Refuse a tag that disagrees with lib/rbbiolab/version.rb
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version="${{ steps.version.outputs.version }}"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match lib/rbbiolab/version.rb ($version)"
+            exit 1
+          fi
+
+      - name: Install appimagetool
+        run: |
+          set -euo pipefail
+          url="https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
+          fallback="https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage"
+          curl -fsSL -o "$RUNNER_TEMP/appimagetool.AppImage" "$url" \
+            || curl -fsSL -o "$RUNNER_TEMP/appimagetool.AppImage" "$fallback"
+          chmod +x "$RUNNER_TEMP/appimagetool.AppImage"
+          # The runner has no FUSE, so the tool runs from its extracted form.
+          ( cd "$RUNNER_TEMP" && ./appimagetool.AppImage --appimage-extract > /dev/null )
+          printf '#!/usr/bin/env bash\nexec %s/squashfs-root/AppRun "$@"\n' "$RUNNER_TEMP" \
+            | sudo tee /usr/local/bin/appimagetool > /dev/null
+          sudo chmod +x /usr/local/bin/appimagetool
+          appimagetool --version
+
+      - name: Check that the build is reproducible
+        run: packaging/verify.sh "$RUNNER_TEMP/reproducibility"
+
+      - name: Import the signing key
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.RELEASE_GPG_PRIVATE_KEY }}
+        run: |
+          # The secrets context is not available in a step condition, so the
+          # absence of a key is handled here rather than by skipping the step.
+          if [ -z "${GPG_PRIVATE_KEY:-}" ]; then
+            echo "No RELEASE_GPG_PRIVATE_KEY is configured; this build will be unsigned."
+            exit 0
+          fi
+          printf '%s' "$GPG_PRIVATE_KEY" | gpg --batch --import
+
+      - name: Build the AppImage
+        id: build
+        env:
+          RBBIOLAB_SIGNING_KEY: ${{ secrets.RELEASE_GPG_KEY_ID }}
+          RBBIOLAB_SIGNING_PASSPHRASE: ${{ secrets.RELEASE_GPG_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          packaging/appimage/build.sh "$GITHUB_WORKSPACE/pkg"
+          if ls pkg/RbBioLabAI-*.AppImage.asc > /dev/null 2>&1; then
+            echo "signed=yes" >> "$GITHUB_OUTPUT"
+            echo "The AppImage is signed with ${RBBIOLAB_SIGNING_KEY}." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "signed=no" >> "$GITHUB_OUTPUT"
+            echo "**The AppImage is UNSIGNED.** Add the RELEASE_GPG_* secrets to sign it." \
+              >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Remove the signing key from the runner
+        if: always()
+        run: rm -rf ~/.gnupg
+
+      - name: Upload the Linux artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: appimage
+          path: |
+            pkg/RbBioLabAI-*.AppImage
+            pkg/RbBioLabAI-*.AppImage.sha256
+            pkg/RbBioLabAI-*.AppImage.asc
+            pkg/RbBioLabAI.AppDir/SHA256SUMS
+          if-no-files-found: error
+
+  windows:
+    name: Windows x86_64 (MSVC)
+    runs-on: windows-latest
+    outputs:
+      signed: ${{ steps.build.outputs.signed }}
+      launcher: ${{ steps.build.outputs.launcher }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Set up Rust with the MSVC target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Install the launcher packer
+        continue-on-error: true
+        run: gem install ocra --no-document
+
+      - name: Write the signing certificate
+        shell: pwsh
+        env:
+          SIGNING_PFX_BASE64: ${{ secrets.WINDOWS_SIGNING_PFX_BASE64 }}
+        run: |
+          if (-not $env:SIGNING_PFX_BASE64) {
+            Write-Host "No WINDOWS_SIGNING_PFX_BASE64 is configured; this build will be unsigned."
+            exit 0
+          }
+          $pfx = Join-Path $env:RUNNER_TEMP "signing.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGNING_PFX_BASE64))
+          "RBBIOLAB_SIGNING_CERT=$pfx" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Build the staged release
+        id: build
+        shell: pwsh
+        env:
+          RBBIOLAB_SIGNING_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PASSWORD }}
+        run: |
+          & "$env:GITHUB_WORKSPACE/packaging/windows/build.ps1" -OutputDirectory pkg
+          $stage = Get-ChildItem -Directory pkg | Select-Object -First 1
+          $launcher = Join-Path $stage.FullName "rbbiolab.exe"
+          if (Test-Path $launcher) {
+            "launcher=yes" | Out-File -Append $env:GITHUB_OUTPUT
+            $signature = Get-AuthenticodeSignature $launcher
+            if ($signature.Status -eq "Valid") {
+              "signed=yes" | Out-File -Append $env:GITHUB_OUTPUT
+              "The Windows launcher is Authenticode-signed." | Out-File -Append $env:GITHUB_STEP_SUMMARY
+            } else {
+              "signed=no" | Out-File -Append $env:GITHUB_OUTPUT
+              "**rbbiolab.exe is UNSIGNED** (signature status: $($signature.Status)). Add the WINDOWS_SIGNING_* secrets to sign it; unsigned, SmartScreen warns whoever downloads it." |
+                Out-File -Append $env:GITHUB_STEP_SUMMARY
+            }
+          } else {
+            "launcher=no" | Out-File -Append $env:GITHUB_OUTPUT
+            "signed=no" | Out-File -Append $env:GITHUB_OUTPUT
+            "**No rbbiolab.exe was produced**: the launcher packer did not install, so the artefact is the staged folder, which runs with ``ruby rbbiolab.rb``." |
+              Out-File -Append $env:GITHUB_STEP_SUMMARY
+          }
+          Compress-Archive -Path "$($stage.FullName)\*" -DestinationPath "pkg/$($stage.Name).zip"
+          $hash = (Get-FileHash -Algorithm SHA256 "pkg/$($stage.Name).zip").Hash.ToLower()
+          "$hash  $($stage.Name).zip" | Set-Content -Encoding ascii "pkg/$($stage.Name).zip.sha256"
+
+      - name: Remove the signing certificate from the runner
+        if: always()
+        shell: pwsh
+        run: Remove-Item (Join-Path $env:RUNNER_TEMP "signing.pfx") -Force -ErrorAction SilentlyContinue
+
+      - name: Upload the Windows artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            pkg/*.zip
+            pkg/*.zip.sha256
+          if-no-files-found: error
+
+  publish:
+    name: Publish the release
+    needs: [linux, windows]
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect the artefacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artefacts
+
+      - name: Write the release notes
+        env:
+          VERSION: ${{ needs.linux.outputs.version }}
+          LINUX_SIGNED: ${{ needs.linux.outputs.signed }}
+          WINDOWS_SIGNED: ${{ needs.windows.outputs.signed }}
+          WINDOWS_LAUNCHER: ${{ needs.windows.outputs.launcher }}
+        run: |
+          {
+            echo "RbBioLab AI $VERSION"
+            echo
+            echo "Research use only. This software designs genome edits in silico; it does"
+            echo "not validate them, and it calculates no dose for a person."
+            echo
+            if [ "$LINUX_SIGNED" = "yes" ]; then
+              echo "- The AppImage is signed. Verify it with \`gpg --verify RbBioLabAI-$VERSION-x86_64.AppImage.asc\`."
+            else
+              echo "- **The AppImage is NOT signed.** No signing key was configured for this build."
+            fi
+            if [ "$WINDOWS_LAUNCHER" != "yes" ]; then
+              echo "- **The Windows download is the staged folder, not an .exe**: the launcher packer"
+              echo "  did not install on the build machine. It runs with \`ruby rbbiolab.rb\`."
+            elif [ "$WINDOWS_SIGNED" = "yes" ]; then
+              echo "- The Windows launcher is Authenticode-signed."
+            else
+              echo "- **The Windows build is NOT signed.** Windows SmartScreen will warn whoever downloads it."
+            fi
+            echo "- Every file has a .sha256 beside it, SHA256SUMS lists everything staged into"
+            echo "  the AppImage, and the Linux build is reproducible: this run built it twice"
+            echo "  and compared the digests."
+            echo
+            echo "See CHANGELOG.md for what is in this version."
+          } > notes.md
+
+      - name: Create the draft release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artefacts/**/*
+          body_path: notes.md
+          draft: true
+          name: RbBioLab AI ${{ needs.linux.outputs.version }}

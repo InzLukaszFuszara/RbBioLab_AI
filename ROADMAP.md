@@ -559,3 +559,33 @@ rest were engineering choices wearing a licence's clothes.
 * **A published Windows build.** The MSVC script is complete and was not run
   here: this container is Linux, and claiming a tested Windows build would be
   claiming something nobody checked
+
+## v1.0.1 — Releases that build themselves
+
+* **[P]** `.github/workflows/release.yml` — a version tag builds both artefacts
+  on hosted runners, checks reproducibility by building the Linux tree twice
+  and comparing the digests, signs where a key is configured, and leaves a
+  draft release with the artefacts and their digests for a person to publish.
+  A tag that disagrees with `lib/rbbiolab/version.rb` fails the run
+* **[P]** Signing from repository secrets, never faked: the AppImage script
+  takes a passphrase from the environment for a machine with no terminal and
+  verifies the signature it wrote; a run with no key says in the job summary
+  and in the release notes that the artefact is unsigned
+* **[P]** `RELEASING.md` — the secrets and the repository settings that only
+  the owner can add, with what happens without each one
+* **[P]** CI builds the staged tree twice on every pull request and runs
+  `rake bench`, so reproducibility and the performance floors are checked
+  rather than remembered
+* **[R]** `spec/rbbiolab/release_workflow_spec.rb` — the workflow's promises
+  read back from the file: a draft rather than a release, write access only in
+  the publishing job, signing material removed whatever happens, no secret
+  printed into a log, and every secret it reads documented
+
+### Still not promised
+
+* **A tested Windows build.** The job runs on a Windows runner, but the
+  launcher is packed only where `ocra` installs; where it does not, the
+  artefact is the staged folder and the notes say so instead of promising an
+  `.exe`
+* **Reproducibility on Windows.** The script writes the same kind of manifest;
+  no job compares two Windows builds yet

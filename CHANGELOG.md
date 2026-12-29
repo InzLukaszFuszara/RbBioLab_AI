@@ -9,6 +9,38 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-29
+
+Releases are built by CI now, so a release is something anyone can reproduce
+from a tag instead of something one machine did once.
+
+### Added
+
+* **Release workflow** (`.github/workflows/release.yml`) — a version tag builds
+  the Linux AppImage and the Windows x86_64 (MSVC) staged folder, checks that
+  the Linux build is reproducible by building it twice and comparing the
+  digests, signs each artefact where its key is configured, and attaches the
+  artefacts and their `.sha256` files to a **draft** release for a person to
+  read and publish. A tag that disagrees with `lib/rbbiolab/version.rb` fails
+  the run rather than producing a release nobody can reason about afterwards.
+* **RELEASING.md** — the five secrets the workflow reads, what each one is,
+  what happens without it, and the repository settings that cannot be changed
+  from a build machine. Unsigned is a documented outcome, not a silent one: the
+  job summary and the release notes say so in plain words.
+* **Passphrase-based signing** — `packaging/appimage/build.sh` takes
+  `RBBIOLAB_SIGNING_PASSPHRASE` for a build machine with no terminal to type
+  one into, and verifies the signature it just wrote, because a signature that
+  does not check out would otherwise be found by whoever downloads it.
+* **CI checks the staged tree is reproducible** on every pull request, without
+  `appimagetool`: the build stops after staging, which is the part the manifest
+  covers. `rake bench` now runs in CI too, so a performance floor is a check
+  rather than a thing someone remembers to run.
+
+### Fixed
+
+* The AppImage script no longer leaves an unverified signature behind: it runs
+  `gpg --verify` on what it wrote.
+
 ## [1.0.0] - 2026-12-29
 
 The first stable release. Two promises: a plug-in written against this version

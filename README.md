@@ -235,6 +235,15 @@ Signing is explicit: set `RBBIOLAB_SIGNING_KEY` for the AppImage or
 `RBBIOLAB_SIGNING_CERT` for the Windows launcher, and a build without a key
 says in plain words that it is unsigned.
 
+Releases are built by CI. Pushing a version tag runs
+[`.github/workflows/release.yml`](.github/workflows/release.yml), which builds
+both artefacts on hosted runners, checks the Linux build twice over for
+reproducibility, signs each one where its key is in the repository's secrets,
+and leaves a draft release for a person to read and publish — it never
+publishes by itself and never signs with a key that is not there.
+[RELEASING.md](RELEASING.md) lists the secrets and settings only the repository
+owner can add, and what happens without each of them.
+
 Work out secondary structure and fold an RNA without anyone else's binary:
 
 ```sh
@@ -330,6 +339,7 @@ to the network.
 * [ROADMAP.md](ROADMAP.md) — versions v0.1 → v1.0 with growing feature coverage
 * [VISUAL.md](VISUAL.md) — visual-test rules (PNG sequences, INFO / WARNING / ERROR)
 * [CHANGELOG.md](CHANGELOG.md) — what changed, per release
+* [RELEASING.md](RELEASING.md) — how a release is built, signed and published
 * API reference: `rake rdoc` → `doc/index.html`
 
 ## Safety gate
