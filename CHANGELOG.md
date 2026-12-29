@@ -9,6 +9,44 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-29
+
+The target and design commands have windows. Thirty of the ribbon's commands
+carry out their work now, where nineteen did in 1.2.0.
+
+### Added
+
+* **Eleven windows**, each a form of parameters the command line also takes and
+  a runner that calls the same domain code the command line calls — so the two
+  front ends cannot drift into answering differently:
+  * **Target cells** — what editing these cells can and cannot do. A germline
+    cell type is refused by the safety gate in the domain layer and shown as a
+    refusal; nothing in the window reaches that decision.
+  * **Mechanism** — the classification with the sentences behind it. An
+    uncertain verdict is shown as a verdict, because a guess printed as a
+    mechanism is worse than an open question.
+  * **Strategy** and **Wizard** — the ranked strategies with their rationale,
+    and the wizard opening on the plan the form just built.
+  * **Find guides** — the candidate table, kept in the document so the
+    off-target scanner has its input without being told twice.
+  * **Off-targets** — a reference or a genome, with each hit's bulge beside its
+    mismatches.
+  * **Repair outcomes**, **Base editor**, **Prime editing**, **CRISPRa /
+    CRISPRi**, **Large insertion**.
+* **The scoring model's version travels with every ranked answer**, so a
+  built-in heuristic is never mistaken for a licensed predictor.
+* **A genome-wide scan runs off the main loop** and can be cancelled; a scan of
+  what is already in memory does not, because a thread that finishes before the
+  window redraws buys nothing.
+* Three visual scenarios — `design-guides`, `design-offtargets`,
+  `design-editors` — each driven through the window's own buttons and fields.
+
+### Fixed
+
+* **A table's heading lined up with nothing.** The heading was drawn in the
+  proportional face above rows in the monospace one; both are monospace now,
+  each column as wide as its widest cell.
+
 ## [1.2.1] - 2026-12-29
 
 ### Removed

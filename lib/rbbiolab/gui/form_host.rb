@@ -4,6 +4,7 @@
 
 require_relative "form"
 require_relative "result"
+require_relative "design_windows"
 
 module RbBioLab
   module Gui
@@ -58,6 +59,46 @@ module RbBioLab
       end
 
       # :call-seq:
+      #   ask_command(id) -> Commands::Response
+      #
+      # Opens a command's window: the form it needs, prefilled from what is
+      # open, and a Run that carries the command out and shows its answer.
+      def ask_command(id)
+        id = id.to_sym
+        form = DesignWindows.form(id, @document)
+        show_form(form, run: ->(values) { run_command(id, values) })
+        Commands::Response.new(id: id, kind: :needs,
+                               text: "#{id.to_s.tr("_", " ").capitalize}: " \
+                                     "#{form.needs || "press Run"}.")
+      end
+
+      # Carries out a command and shows what it answered. An error the domain
+      # layer raised is shown as the sentence it wrote: it says what to do
+      # next, which a backtrace does not.
+      def run_command(id, values)
+        return run_wizard(values) if id == :wizard
+
+        if DesignWindows.long?(id, @document)
+          start_work(DesignWindows.label(id)) { |token| DesignWindows.run(id, @document, values, token) }
+          return "#{DesignWindows.label(id)}… press Cancel to stop it."
+        end
+
+        result = DesignWindows.run(id, @document, values)
+        show_result(result)
+        result.summary
+      rescue RbBioLab::Error => e
+        e.message
+      end
+
+      # The wizard walks the plan's steps rather than showing it as a table,
+      # so it opens on the plan the form just built.
+      def run_wizard(values)
+        plan = DesignWindows.plan(@document, values)
+        show_wizard(plan)
+        "Wizard open on #{plan.gene}: #{plan.strategies.length} strategy(ies) ranked."
+      end
+
+      # :call-seq:
       #   enter(key, text) -> value
       #
       # Types into a field of the form on screen, as a user does, and returns
@@ -108,12 +149,22 @@ module RbBioLab
       def append_body(panel, result)
         case result.kind
         when :table
-          panel.append(line(result.columns.join("  ")))
-          result.rows.each { |row| panel.append(monospace(row.join("  "))) }
+          table_lines(result).each { |text| panel.append(monospace(text)) }
         when :sequence
           result.lines.each { |bases| panel.append(monospace(bases)) }
         else
           result.lines.each { |text| panel.append(line(text)) }
+        end
+      end
+
+      # A table as lines, each column as wide as its widest cell, heading
+      # included — a heading in one face above rows in another lines up with
+      # nothing, which is how a table stops being readable.
+      def table_lines(result)
+        rows = [result.columns, *result.rows].map { |row| row.map(&:to_s) }
+        widths = rows.first.each_index.map { |index| rows.map { |row| row[index].to_s.length }.max }
+        rows.map do |row|
+          row.each_with_index.map { |cell, index| cell.ljust(widths[index]) }.join("  ").rstrip
         end
       end
 

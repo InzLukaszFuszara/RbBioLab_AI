@@ -5,6 +5,7 @@
 require "rbbiolab/gui/commands"
 require "rbbiolab/gui/document"
 require "rbbiolab/gui/form"
+require "rbbiolab/gui/design_windows"
 
 Then("the ribbon has the tabs {string}") do |titles|
   labels = RbBioLab::Gui::Ribbon::TABS.map { |tab| tab[:label] }
@@ -73,12 +74,22 @@ class RecordingWindow
     RbBioLab::Gui::Commands::Response.new(id: :save_project, kind: :needs, text: text)
   end
 
+  # The design windows ask for their parameters the same way; without a display
+  # there is no form to fill in, so the stand-in records what was asked for.
+  def ask_command(id)
+    form = RbBioLab::Gui::DesignWindows.form(id, @document)
+    @forms << form
+    answer(id, "#{id}: #{form.needs || "press Run"}.")
+  end
+
   def ask(command, keys, required: [])
     @forms << RbBioLab::Gui::Form.new(command, keys, required: required)
     flags = keys.map { |key| RbBioLab::Parameters.fetch(key)[:flag] }.join(", ")
     RbBioLab::Gui::Commands::Response.new(id: command, kind: :needs,
                                           text: "#{command}: #{flags} — enter and press Run.")
   end
+
+  def answer(id, text) = RbBioLab::Gui::Commands::Response.new(id: id, kind: :needs, text: text)
 end
 
 When("I press every command in the ribbon") do
@@ -97,7 +108,7 @@ Then("the ones that cannot run yet say what to do next") do
   waiting = @responses.reject { |_id, response| response.done? }
   expect(waiting).not_to be_empty
   waiting.each_value do |response|
-    expect(response.text).to match(/needs|cancelled|press Run|no project open/),
+    expect(response.text).to match(/needs|needed|cancelled|press Run|no project open/),
                              "#{response.id} says #{response.text.inspect}"
   end
   with_cli = waiting.count { |_id, response| response.text.include?("rbbiolab ") }

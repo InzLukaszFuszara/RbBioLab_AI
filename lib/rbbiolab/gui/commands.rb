@@ -31,19 +31,7 @@ module RbBioLab
       # Commands that need something before they can run, with the command
       # line that does the same work now. The text is what the window shows.
       NEEDS = {
-        target_context: ["a target cell type", "rbbiolab strategy --gene HBB --context hspc"],
-        mechanism: ["a gene and a variant", "rbbiolab strategy --gene HBB --variant E6V"],
-        strategy: ["a gene and a target cell type", "rbbiolab strategy --gene HBB --context hspc"],
-        wizard: ["a strategy to walk through", "rbbiolab strategy --gene HBB --context hspc"],
-        find_guides: ["a target sequence", "rbbiolab guides --fasta target.fa --gene HBB"],
-        scan_offtargets: ["a guide and a reference genome",
-                          "rbbiolab offtargets --spacer GTTGCCCCACAGGGCAGTAA --reference genome.fa"],
         apply_variants: ["a patient VCF and a guide set", "rbbiolab guides --vcf patient.vcf"],
-        repair_outcomes: ["a cut site", "rbbiolab outcomes --spacer GTTGCCCCACAGGGCAGTAA"],
-        base_editor: ["a target base", "rbbiolab editors --gene HBB --variant E6V"],
-        prime_editor: ["an intended edit", "rbbiolab pegrna --gene HBB --edit GAG>GTG"],
-        modulator: ["a gene to modulate", "rbbiolab modulate --gene HBB --direction up"],
-        integrase: ["a cargo to insert", "rbbiolab insert --cargo cassette.fa"],
         donor: ["an edit to repair towards", "rbbiolab donor --gene HBB --edit GAG>GTG"],
         plasmid: ["a construct to map", "rbbiolab plasmid --file construct.gb"],
         digest: ["a construct and an enzyme", "rbbiolab digest --file construct.gb --enzyme EcoRI"],
@@ -131,7 +119,9 @@ module RbBioLab
       # does the asking — but what they answer depends on what comes back, so
       # they are not among the commands that simply carry out their work.
       ASKS = %i[open_fasta open_genbank load_gff3 load_vcf open_project save_project
-                choose_nuclease choose_assembly offline_mode].freeze
+                choose_nuclease choose_assembly offline_mode
+                target_context mechanism strategy wizard find_guides scan_offtargets
+                repair_outcomes base_editor prime_editor modulator integrase].freeze
 
       # Ids of the commands that ask the user for something first.
       def asks = ASKS
@@ -147,6 +137,17 @@ module RbBioLab
                     .map { |command| command[:id] }
                     .select { |id| respond_to?("do_#{id}") }
       end
+
+      # -- the windows of the Home and Design tabs ---------------------------
+      #
+      # Each opens the form its command needs and carries the command out when
+      # Run is pressed; DesignWindows holds what each asks for and what it
+      # answers.
+      WINDOWS = %i[target_context mechanism strategy wizard find_guides scan_offtargets
+                   repair_outcomes base_editor prime_editor modulator integrase].freeze
+
+      WINDOWS.each { |id| define_method("do_#{id}") { |window| window.ask_command(id) } }
+      module_function(*WINDOWS.map { |id| "do_#{id}" })
 
       # -- the commands that open and save files ------------------------------
 

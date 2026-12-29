@@ -6,6 +6,7 @@ require "spec_helper"
 require "rbbiolab/gui/commands"
 require "rbbiolab/gui/document"
 require "rbbiolab/gui/form"
+require "rbbiolab/gui/design_windows"
 require "rbbiolab/cli"
 
 # The window these run against is a stand-in: the commands are checked here
@@ -47,6 +48,14 @@ class FakeWindow
     answer(command, "#{command}: #{keys.join(", ")} — enter and press Run.")
   end
 
+  # The design windows ask for their parameters the same way; without a display
+  # there is no form to fill in, so the stand-in records what was asked for.
+  def ask_command(id)
+    form = RbBioLab::Gui::DesignWindows.form(id, @document)
+    @forms << form
+    answer(id, "#{id}: #{form.needs || "press Run"}.")
+  end
+
   private
 
   def answer(id, text) = RbBioLab::Gui::Commands::Response.new(id: id, kind: :needs, text: text)
@@ -73,12 +82,22 @@ RSpec.describe RbBioLab::Gui::Commands do
     end
   end
 
-  it "tells a command that cannot run yet what it needs" do
+  # Find guides has had a window since v1.3.0, so it asks rather than sending
+  # the user away. The commands still waiting for a window say what they need
+  # and name the command line that does the work today.
+  it "tells a command that has no window yet what it needs" do
+    donor = commands.find { |command| command[:id] == :donor }
+    response = described_class.run(window, donor)
+    expect(response).not_to be_done
+    expect(response.text).to include("needs an edit to repair towards")
+    expect(response.text).to include("rbbiolab donor")
+  end
+
+  it "opens a form for a command that has a window" do
     find_guides = commands.find { |command| command[:id] == :find_guides }
     response = described_class.run(window, find_guides)
-    expect(response).not_to be_done
-    expect(response.text).to include("needs a target sequence")
-    expect(response.text).to include("rbbiolab guides")
+    expect(response.text).to include("press Run")
+    expect(window.forms.last.fields.map { |field| field[:key] }).to include(:nuclease)
   end
 
   it "names only real command-line commands in that advice" do
