@@ -371,9 +371,11 @@ to the network.
 ## Documentation
 
 * [KNOWLEDGE.md](KNOWLEDGE.md) — project rules and the description of every function in the roadmap and the visual-test system
-* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v1.2 with growing feature coverage,
-  then the plan for a complete GUI: every command of the command line mapped to
-  the window that will cover it
+* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v2.0.1, built and documented, then
+  two plans: the complete GUI (every command of the command line mapped to the
+  window that covers it) and the scope extension of modules 14 to 25
+  (v2.1.0 → v3.0.0: chromatin, the epigenome, the proteome and the pipelines
+  and interface they need — planned, not built)
 * [VISUAL.md](VISUAL.md) — visual-test rules (PNG sequences, INFO / WARNING / ERROR)
 * [CHANGELOG.md](CHANGELOG.md) — what changed, per release
 * [RELEASING.md](RELEASING.md) — how a release is built, signed and published

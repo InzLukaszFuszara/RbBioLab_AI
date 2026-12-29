@@ -9,6 +9,27 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [2.0.2] - 2026-12-29
+
+### Added
+
+* ROADMAP.md: **Scope extension: modules 14 to 25** — thirteen planned versions
+  (v2.1.0 to v3.0.0) covering chromatin and epigenome reference data,
+  chromatin-aware guide design, epigenome editing as a second modality,
+  proteome reference data, effector protein engineering, protein and regulatory
+  consequence prediction, immunogenicity and immunopeptidomics, multi-omic
+  validation, analysis pipelines including the variant FASTA, product
+  characterisation and biomarkers, multi-omic integration and modelling, and
+  the interface the extended data needs. Nothing in it is implemented: this
+  release changes the plan and the documents only, as v1.1.1 did for the GUI
+  plan.
+* `spec/rbbiolab/gui_plan_spec.rb` reads the extension back out of ROADMAP.md,
+  so the plan cannot quietly lose its own rules: a version per module, the cell
+  type as the axis of every answer, an evidence level on every claim, the
+  germline refusal and the no-human-dose rule carried into the new modality,
+  the third-party tools that cannot be shipped, and the variant FASTA as the
+  gap the pipelines fill.
+
 ## [2.0.1] - 2026-12-29
 
 ### Fixed

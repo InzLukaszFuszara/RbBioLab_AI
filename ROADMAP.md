@@ -1003,3 +1003,403 @@ starts and the second is the command line's own summary.
   for someone else to run
 * **No window sends the project anywhere.** Genetic and patient data stays in
   the local project store, and there is no upload button to add later
+
+---
+
+# Scope extension: modules 14 to 25
+
+Asked for on 2026-12-29, as a plan. Nothing below is built yet.
+
+Three things shape the order. First, most of these modules extend ones that
+exist: chromatin data extends the reference layer (module 1), chromatin-aware
+scoring extends guide design (module 3), proteome consequences extend the
+repair-outcome prediction (module 3), and so on — so each new version lands on
+code that is already there rather than beside it. Second, the **cell type is
+the new axis of the whole application**: a chromatin state read in HEK293 says
+almost nothing about an HSPC or a hepatocyte, so the cell type stops being a
+setting and becomes something every answer carries. Third, **epigenome editing
+is a second modality, not a feature**: it has its own off-target question, its
+own durability question and its own regulatory question, and it gets its own
+versions rather than a checkbox in the guide designer.
+
+Two rules run through all of it and are listed with the first version that
+needs them, because they are the difference between a tool a reviewer trusts
+and one they do not:
+
+* **An evidence level on every claim.** Molecular epigenetics and consumer
+  "epigenetic biohacking" use the same words. Every statement this application
+  stores — a mark, a clock, a durability figure — carries what it rests on and
+  how strong that is, and the interface shows it beside the claim rather than
+  in a footnote.
+* **Imprinting and the germline.** Somatic editing stays separated from
+  anything touching the germline, as it already is; imprinted loci and their
+  control regions become a risk category of their own; and a claim of
+  transgenerational epigenetic inheritance is reported as contested where it
+  is contested.
+
+## v2.1.0 — Chromatin and the epigenome as reference data
+
+Module 14, extending module 1. Data only: readers, a cache, a cell-type axis,
+and the honesty attributes. Nothing here scores a guide.
+
+* **[R]** Source registry entries for ENCODE, Roadmap Epigenomics, BLUEPRINT
+  and IHEC, each with its licence, attribution and restricted flag, fetched
+  into the user's cache and never redistributed — the rule the reference layer
+  has followed since v0.2.0
+* **[R]** Histone marks (H3K4me1, H3K4me3, H3K27ac, H3K27me3, H3K9me3,
+  H3K36me3) and ChromHMM segmentations, read as intervals with the biosample
+  they came from attached to every interval
+* **[R]** Accessibility: DNase-seq, ATAC-seq and single-cell ATAC, with the
+  **cell type required, not defaulted**. A query without one is refused by
+  name, because the answer from the wrong cell type looks exactly like the
+  answer from the right one
+* **[R]** DNA methylation: WGBS and EM-seq tracks, per-CpG, with differentially
+  methylated regions, CpG islands and their shores and shelves, and a register
+  of imprinted loci and their imprinting control regions
+* **[R]** 3D architecture: Hi-C and Micro-C contact data, TAD boundaries, loops
+  and CTCF sites **with motif orientation**, because a convergent pair and a
+  divergent pair are not the same site
+* **[R]** Cis-regulatory elements (ENCODE cCRE), enhancer-to-promoter links
+  from ABC and eQTL evidence, and transcription-factor motifs from JASPAR and
+  HOCOMOCO
+* **[R]** Repeats and transposable elements, which the silencing risk in
+  v2.7.0 reads
+* **[R]** Methylation clocks (Horvath, PhenoAge, DunedinPACE) as biomarkers,
+  each carrying its evidence level and the population it was trained on; the
+  application reports a clock's output and never calls it a biological age
+* **[R]** `Evidence::Level` — every claim in the knowledge base carries one of
+  a small ordered set (measured here, published and replicated, published
+  once, inferred, contested), and the level travels with the claim into every
+  report and every window
+* **[G]** The cell-type selector becomes a first-class control of the window,
+  beside the open sequence and the open project, not a preference: it is shown
+  wherever an answer depends on it, and an answer carries the cell type it was
+  computed for
+* **[V]** `chromatin-sources`, `cell-type-selector`
+
+**What it will not do.** It will not ship anyone's track data; it will not
+average tracks across cell types to produce a "general" answer; and it will
+not report a methylation clock as an age, a prognosis or a health claim.
+
+## v2.2.0 — Chromatin-aware guide design
+
+Module 15, extending module 3. The same guide can differ by an order of
+magnitude in efficiency between cell types, so this is a change to how
+candidates are ranked, not a new panel.
+
+* **[R]** Accessibility and nucleosome-occupancy tracks overlaid on candidates,
+  with the cut site placed relative to the nucleosome dyad and the linker
+* **[R]** A chromatin term in the score, reported as its own column beside the
+  sequence score, never silently folded into one number — the two disagree
+  often, and which one is wrong is the user's question to judge
+* **[R]** A warning for targets in H3K9me3 or H3K27me3: low efficiency is
+  expected despite a good sequence score, with the alternatives named
+  (pre-activate the locus, move the target window, change modality)
+* **[R]** CpG methylation in the protospacer and the PAM: the effect on binding
+  kinetics, which Cas variants are sensitive, and the consequence for cloning,
+  where a methylation-sensitive restriction enzyme will not cut what the map
+  says it will
+* **[R]** Accessibility profiles for therapeutically relevant primary cells,
+  not only model lines, with the biosample named in the answer
+* **[G]** The candidate table gains a chromatin column and the cell type it was
+  read in; the guide designer refuses to rank for chromatin without a cell type
+* **[V]** `chromatin-scored-guides`, `closed-chromatin-warning`
+
+**What it will not do.** It will not predict an efficiency in percent for a
+cell type nobody measured, and it will not drop a candidate for chromatin
+alone: a flagged candidate stays in the table with its reason, the way a
+patient-variant-invalidated candidate does.
+
+## v2.3.0 — Epigenome editing: repression and activation
+
+Module 16, first half. A modality without a double-strand break, and therefore
+without indels, translocations or that class of genotoxicity — which is a
+different risk profile, not the absence of risk.
+
+* **[R]** Repressors: dCas9-KRAB, KRAB-MeCP2, ZIM3-KRAB, SID, each with what it
+  was shown to do and in what system
+* **[R]** A positioning calculator relative to the transcription start site
+  (roughly −50 to +300 nt), built from annotation and CAGE data, including
+  genes with several TSSs, where a single position is a guess
+* **[R]** Enhancer repression for genes whose promoter is not the lever
+* **[R]** Activators: VP64, VPR, SAM, SunTag and p300 — with p300 noted as the
+  one that works from an enhancer
+* **[R]** Guide combinations for synergy, and expression graded rather than
+  switched: the dose question for an activator is how much, not whether
+* **[G]** A modality window beside the nuclease one, with the same safety gate
+  in front of it
+* **[V]** `epigenome-repression`, `epigenome-activation`
+
+**What it will not do.** It will not promise a fold-change. It will not treat
+"no double-strand break" as "no risk", and the gate refuses a germline context
+here exactly as it does for a nuclease.
+
+## v2.4.0 — Epigenome editing: methylation, histones, architecture
+
+Module 16, second half, including the off-target question that belongs to this
+modality alone.
+
+* **[R]** Writing and erasing methylation: DNMT3A-3L and TET1-CD, and the
+  hit-and-run systems (CRISPRoff, CRISPRon) whose point is a mitotically
+  heritable effect after one exposure
+* **[R]** A CpG-density map for the target with an estimate of how many sites
+  must be methylated for the effect to hold — the estimate carries its evidence
+  level, because this is where published numbers are thin
+* **[R]** Histone modifiers: LSD1 for enhancers, HDACs, EZH2/PRC2, with the
+  predicted spread of the mark from the binding site
+* **[R]** 3D architecture: targeting TAD boundaries and CTCF sites, and with it
+  **an automatic list of every gene in the domain the target sits in**, because
+  moving a boundary is not a single-gene intervention
+* **[R]** `Epigenome::Binding` — the off-target model this modality needs.
+  dCas9 binds hundreds to thousands of partially complementary sites without
+  cutting, and recruits its effector at each one. The mismatch tolerance for
+  binding is wider than for cutting, so the nuclease off-target score is the
+  wrong model, and using it would understate the question
+* **[R]** Durability against reversibility as a declared design choice, with
+  multiplexing, reactivation kinetics and dosing recorded beside it
+* **[V]** `epigenome-methylation`, `dcas9-binding-offtargets`, `tad-neighbours`
+
+**What it will not do.** It will not claim a silencing is permanent, and it
+will not report a heritable epigenetic effect in a patient's offspring as a
+prediction of anything: the germline separation stands, and transgenerational
+claims are reported as contested.
+
+## v2.5.0 — The proteome as reference data
+
+Module 17, extending module 1. Data only, same cache and licence discipline.
+
+* **[R]** UniProt and SwissProt: domains, variants, post-translational
+  modifications, isoforms — the client exists since v0.2.0 and grows a feature
+  reader
+* **[R]** InterPro and Pfam for domain assignment; PDB and AlphaFold DB for
+  structures, which the model layer already reads
+* **[R]** Human Protein Atlas and PaxDb for abundance and localisation
+* **[R]** STRING, BioGRID and CORUM for interactions and complexes; Reactome
+  for pathways
+* **[R]** PhosphoSitePlus and dbPTM for modification sites; IEDB for epitopes
+* **[R]** PRIDE, PeptideAtlas and MassIVE for spectra and DIA libraries
+* **[V]** `proteome-sources`
+
+**What it will not do.** It will not redistribute a database whose terms
+forbid it, and the source registry says which those are before a fetch, not
+after.
+
+## v2.6.0 — Engineering the effector protein
+
+Module 18, extending modules 3 and 5: the editor stops being a black box and
+becomes a construct the application designs.
+
+* **[R]** Fusion construction: linker choice (flexible GS, rigid EAAAK), domain
+  order, nuclear-localisation signals (two bpNLS as the common arrangement),
+  tags — for base and prime editors and for the epigenetic effectors of v2.3.0
+  and v2.4.0
+* **[R]** Intein split for the AAV packaging limit, choosing the split point so
+  that it does not fall inside a functional domain
+* **[R]** Temporal and spatial control: degrons (dTAG, auxin), anti-CRISPRs,
+  inducible systems — which matter most for an epigenetic effector, where a
+  short exposure is supposed to leave a lasting mark
+* **[R]** Stability and solubility prediction (ΔΔG, aggregation propensity,
+  pI), and the DNA interface modelled for PAM variants and high-fidelity
+  variants
+* **[R]** Coding-sequence optimisation: codons, cryptic splice sites, 5′UTR
+  structure — the codon optimiser of v0.5 applied to the editor itself
+* **[V]** `effector-fusion`, `intein-split`
+
+**What it will not do.** It will not ship a protein sequence of anyone's
+editor: as with promoters and markers, the catalogue holds length, source and
+licence, and the sequence comes from the user's own file.
+
+## v2.7.0 — What an edit does to the protein and to regulation
+
+Module 19, extending module 3. For every predicted repair allele, the question
+the efficiency number does not answer: what is left afterwards.
+
+* **[R]** Translation, reading frame, stop position and nonsense-mediated decay
+  prediction by the 50–55 nt rule, with the rule's exceptions named
+* **[R]** Truncated products: whether a binding or oligomerisation domain
+  survives, and therefore whether a dominant-negative is in play — the case
+  where a good knockout score is the wrong answer
+* **[R]** The change mapped onto the 3D structure and the domain map: lost PTM
+  sites, lost targeting signals, lost catalytic residues, disturbed interaction
+  interfaces
+* **[R]** For base editors, bystander edits classified separately as
+  synonymous, missense or nonsense
+* **[R]** Regulatory consequences: a broken CpG island, CTCF site, TF motif or
+  splicing silencer; an enhancer removed in whole or in part
+* **[R]** Cassette position effects: silencing risk by integration site,
+  transgene CpG content, promoter choice (CAG and CMV silence in vivo, EF1α and
+  endogenous promoters hold better), cHS4 insulators, UCOE and S/MAR elements
+* **[R]** A hard warning for an imprinted locus, naming the parental allele
+* **[G]** Strategies compared by predicted protein and regulatory outcome, not
+  by cutting efficiency — a different ranking, shown beside the old one
+* **[V]** `protein-consequence`, `imprinted-locus-warning`
+
+## v2.8.0 — Immunogenicity and immunopeptidomics
+
+Module 20, extending modules 6 and 7.
+
+* **[R]** MHC class I and II epitope prediction for Cas proteins, deaminases,
+  reverse transcriptases, epigenetic domains, AAV capsid and selection markers.
+  **MHCflurry is Apache-2.0 and can be a dependency; NetMHCpan is a DTU
+  academic licence and is not redistributable** — it stays a registered
+  plug-in, as the licence review of v0.12.0 established
+* **[R]** Neoantigens from indels, frameshifts and fusions: sequences that are
+  not in the reference proteome, which is exactly what the edit created
+* **[R]** Deimmunisation: iterative removal of T-cell epitopes while function
+  is held, coupled to the stability prediction of v2.6.0, so the two are not
+  optimised against each other by accident
+* **[R]** Pre-existing immunity: published anti-SpCas9, anti-SaCas9 and
+  anti-AAV antibody frequencies, with their populations, and what they imply
+  for eligibility and for a second dose
+* **[R]** Empirical verification by immunopeptidomics (HLA immunoprecipitation
+  and mass spectrometry) — the design is a hypothesis and this is the
+  experiment that tests it
+* **[V]** `epitope-map`, `pre-existing-immunity`
+
+**What it will not do.** It will not say a construct is safe for a patient,
+and it will not predict a clinical immune response from a binding score.
+
+## v2.9.0 — Multi-omic validation
+
+Module 21, extending module 7: the assays, their inputs and what each one can
+and cannot settle.
+
+* **[R]** Epigenetic assays: ATAC-seq and scATAC, CUT&RUN and CUT&Tag (less
+  material than ChIP-seq, which is what makes primary cells possible),
+  WGBS/EM-seq and targeted bisulfite amplicons, Hi-C, HiChIP and 4C, and
+  **ChIP-seq against dCas9 as the direct map of where the effector actually
+  bound**, off-target sites included
+* **[R]** Long reads (nanopore, PacBio) as a category of their own: sequence
+  and methylation on the same molecule, which is the only way to phase an
+  edited allele with its epigenetic state. Short reads cannot do this, and the
+  plan says so rather than listing them as equivalent
+* **[R]** Proteomics: proteotypic peptide design for targeted MS (PRM/MRM) —
+  uniqueness, a protease chosen so that the edited region is covered at all,
+  labelled standards; DDA/DIA and TMT for discovery; pulse-SILAC for half-life;
+  thermal proteome profiling; AP-MS and BioID interactomics, including Cas9's
+  own interactome; PTM-omics; top-down for isoforms and truncations
+* **[R]** Single-cell: Multiome (ATAC and RNA from one cell), scNMT-seq,
+  snmC-seq — because a population mean hides the mosaic an edit leaves behind
+* **[V]** `long-read-phasing`, `peptide-coverage-of-the-edit`
+
+## v2.10.0 — Analysis pipelines, and the FASTA nobody writes
+
+Module 22, extending module 12. The pipeline writer writes workflows and runs
+nothing, which stays true here.
+
+* **[R]** Epigenetics: Bismark and BWA-meth, modkit for MM/ML tags, MACS3,
+  DiffBind and csaw, methylKit, DSS and metilene, ChromHMM, chromVAR, TOBIAS,
+  cooltools and HiCExplorer
+* **[R]** Proteomics: Comet (Apache-2.0) and Sage (MIT) as the open route;
+  **MSFragger is academic-use-only and DIA-NN has required a paid licence
+  since 1.9.2**, so both are hand-offs and neither is bundled or assumed;
+  false-discovery control at the three levels; MSstats and limma; GSEA
+* **[R]** **The variant FASTA, which is the point of this version.** A search
+  database containing the patient's own alleles and every predicted edit
+  product. Without it the peptides from the edited region are systematically
+  undetectable — the spectra are there and have nothing to match against — and
+  standard proteomics pipelines do not build one. This is the gap in the field
+  that this application is placed to fill, and it falls out of work already
+  done: v2.7.0 predicts the alleles
+* **[R]** Reproducibility: images pinned by digest, database and parameter
+  versions recorded, the whole run in the audit trail — the v0.9 rules extended
+  to the new tools
+* **[V]** `variant-fasta`, `epigenetics-pipeline`
+
+## v2.11.0 — Product characterisation and biomarkers
+
+Module 23, extending modules 10 and 11.
+
+* **[R]** RNP: Cas protein identity and purity (intact mass, peptide mapping),
+  protein-to-guide ratio, aggregation
+* **[R]** Impurities: host-cell proteins by MS, residual enzymes, endotoxin
+* **[R]** AAV: VP1:VP2:VP3 stoichiometry, empty against full capsids, capsid
+  PTMs
+* **[R]** Cell products: population purity, residual Cas9, and the product's
+  own epigenetic profile as a quality attribute
+* **[R]** Stability: deamidation, methionine oxidation, degradation maps
+* **[R]** Patient biomarkers: plasma proteome (Olink, SomaScan), complement
+  activation (C3a, C5a, sC5b-9, which matter at high AAV doses), cytokine
+  panels, antibody kinetics, and methylation clocks as a research readout with
+  their evidence level attached
+* **[R]** Durability of an epigenetic therapy as its own regulatory question:
+  does the effect hold without redosing, and what happens in dividing cells
+* **[V]** `product-attributes`, `complement-biomarkers`
+
+**What it will not do.** It will not set a specification, release a batch or
+say that an attribute is within limits: limits are the sponsor's and the
+regulator's, and the application reports the measurement and what it was
+compared against.
+
+## v2.12.0 — Multi-omic integration and modelling
+
+Module 24, extending module 8. One causal chain through the whole application:
+
+> effector binding or DNA edit → chromatin state → methylation → transcript →
+> protein → phenotype
+
+* **[R]** Disagreement detection, which is what the chain is for: high editing
+  efficiency with no change in protein points at NMD, translation or stability;
+  chromatin repression with no fall in protein points at a long half-life. Each
+  of these is a sentence the application can write and a user can act on
+* **[R]** Allele-specific expression and methylation
+* **[R]** Durability verified by measuring at three levels in parallel rather
+  than inferring it from one
+* **[R]** QSP models fed by protein data, with the expression threshold a
+  phenotype needs. **These remain animal and in-vitro models.** The
+  no-human-dose rule is unchanged: a population pharmacology model of human
+  patients is that refusal under another name, which is why it was left out in
+  v0.8 and stays out
+* **[V]** `causal-chain`, `disagreement-report`
+
+## v3.0.0 — The interface the data needs
+
+Module 25, extending module 13. The genome browser stops being an extra and
+becomes the main instrument, which is a large enough change to the shape of
+the application to be a major version.
+
+* **[G]** A multi-track browser (IGV/JBrowse in kind, the project's own in
+  implementation): accessibility, histone marks, per-CpG methylation, ChromHMM
+  states, cCREs, with guide candidates and predicted dCas9 binding sites drawn
+  over them
+* **[G]** Amplicon methylation heat maps at single-read resolution
+* **[G]** Arc diagrams for loops, contact matrices with TAD boundaries, and a
+  "genes within reach" panel for the selected target
+* **[G]** A 3D structure viewer with variants mapped onto it
+* **[G]** A linear protein view carrying domains, PTMs, epitopes and peptide
+  coverage in one track
+* **[G]** A spectrum viewer with ion annotation
+* **[V]** The renderer earns its keep here: contact matrices and dense tracks
+  are what the instanced Vulkan pipeline was for, and the visual suite grows a
+  scenario per view
+
+## Safety, ethics and law: what modules 14 to 25 add
+
+Extends module 10, and these are conditions of release for the versions above,
+not a later tidy-up.
+
+* **Epigenetic inheritance and imprinting.** Somatic editing stays separated
+  from any intervention in germ cells — the gate's existing refusal, which no
+  modality here relaxes. Imprinting disorders become a risk category of their
+  own in the gate, raised by an imprinted locus or its control region.
+  Transgenerational epigenetic inheritance in humans is reported as contested,
+  with the evidence level that says so
+* **Evidence hygiene.** Every claim in the knowledge base carries its evidence
+  level, so that well-founded molecular epigenetics is distinguishable, in the
+  interface and in every report, from consumer "epigenetic biohacking":
+  methylation diets, supplements that "reset expression", direct-to-consumer
+  biological-age tests. For a tool with this subject matter that is not a
+  decoration, it is the condition of being believed at all
+
+## Still not promised, in the extended scope
+
+* **No clinical claim from a prediction.** Not an efficiency, not an immune
+  response, not a durability
+* **No human dose, and no population pharmacology model of human patients**,
+  for the reason given in v0.8 and restated in v2.12.0
+* **No "general" answer where the cell type decides.** The application would
+  rather refuse than average tracks across biosamples
+* **No execution of another program.** The pipeline writer writes files; the
+  user runs them, on their own machine, with the licences they hold
+* **No upload.** Genetic, epigenetic and patient data stays in the local
+  project store, in the extended scope as in the current one

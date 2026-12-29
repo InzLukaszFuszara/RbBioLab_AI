@@ -68,4 +68,50 @@ RSpec.describe RbBioLab::CLI do
     missing = described_class::COMMANDS.reject { |name| cli.respond_to?("command_#{name}", true) }
     expect(missing).to be_empty
   end
+
+  # The scope extension of 2026-12-29 (modules 14 to 25) is a plan, and a plan
+  # that quietly loses one of its own rules is worse than no plan. These are
+  # the three the extension turns on, so they are read back out of the file.
+  describe "the extended scope, modules 14 to 25" do
+    let(:roadmap) { File.read(File.expand_path("../../ROADMAP.md", __dir__), encoding: "UTF-8") }
+    let(:extension) { roadmap.split("# Scope extension: modules 14 to 25").last.to_s }
+
+    it "plans a version for each of the twelve modules" do
+      versions = extension.scan(/^## (v\d+\.\d+\.\d+) —/).flatten
+      expect(versions.length).to eq(13)
+      expect(versions.uniq).to eq(versions)
+      expect(versions.last).to eq("v3.0.0")
+    end
+
+    it "keeps the cell type out of the settings" do
+      text = extension.gsub(/\s+/, " ")
+      expect(text).to include("the **cell type is the new axis of the whole application**")
+      expect(text).to include("the cell type stops being a setting")
+    end
+
+    it "gives every claim an evidence level, so epigenetics is told from biohacking" do
+      expect(extension).to include("Evidence::Level")
+      expect(extension.gsub(/\s+/, " ")).to include("epigenetic biohacking")
+    end
+
+    it "keeps the germline refusal and the no-human-dose rule in the new modality" do
+      text = extension.gsub(/\s+/, " ")
+      expect(text).to include("the gate refuses a germline context here exactly as it does " \
+                              "for a nuclease")
+      expect(text).to include("No human dose, and no population pharmacology model of human " \
+                              "patients")
+    end
+
+    it "says which third-party tools cannot be shipped" do
+      text = extension.gsub(/\s+/, " ")
+      expect(text).to include("NetMHCpan is a DTU academic licence and is not redistributable")
+      expect(text).to include("MSFragger is academic-use-only and DIA-NN has required a paid " \
+                              "licence since 1.9.2")
+    end
+
+    it "names the variant FASTA as the gap it fills" do
+      expect(extension.gsub(/\s+/, " "))
+        .to include("the peptides from the edited region are systematically undetectable")
+    end
+  end
 end
