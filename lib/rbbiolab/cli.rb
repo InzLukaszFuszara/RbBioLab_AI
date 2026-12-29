@@ -226,14 +226,6 @@ module RbBioLab
       end
     end
 
-    # +gui+: start the GTK4 application.
-    def command_gui(_options)
-      require_relative "gui/application"
-      Gui::Application.new.run
-    rescue LoadError => e
-      raise Error, "GTK4 bindings are not installed (#{e.message}); install the gem group 'gui'"
-    end
-
     # +version+: print the version.
     def command_version(_options) = @out.puts(RbBioLab::VERSION)
 

@@ -85,4 +85,21 @@ RSpec.describe "what the packages carry" do
     expect(smoke).to include("Hiding the build machine's interpreter")
     expect(smoke).to include("this run does not prove the image carries its own standard library")
   end
+  # 1.2.0's Windows package started its interpreter, found cairo.so, and died
+  # with "the specified procedure could not be found": the GTK libraries came
+  # from MSYS2 and what they load came from RubyInstaller, because ldd had
+  # resolved the shared names to the build machine's own Ruby. Either set
+  # works; the mixture does not.
+  describe "the Windows library closure" do
+    it "stages a dependency MSYS2 holds, wherever ldd resolved it" do
+      expect(windows).to include("if (-not (Test-Path (Join-Path \"$ucrt\\bin\" $name))) { continue }")
+      expect(windows).not_to match(%r{notmatch '/ucrt64/bin/'})
+    end
+
+    it "checks every staged library against the one the gems were built against" do
+      expect(windows).to include("Checking the staged library closure")
+      expect(windows).to match(/is not the library the gems were built against/)
+      expect(windows).to match(/throw "the staged libraries are a mixture/)
+    end
+  end
 end
