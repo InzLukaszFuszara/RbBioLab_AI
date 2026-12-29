@@ -4,6 +4,7 @@
 
 require_relative "form"
 require_relative "result"
+require_relative "guide_chromatin"
 
 module RbBioLab
   module Gui
@@ -32,7 +33,9 @@ module RbBioLab
                     required: %i[consequence cell_type] },
         wizard: { keys: %i[gene consequence cell_type inheritance zygosity evidence last_exon],
                   required: %i[consequence cell_type] },
-        find_guides: { keys: %i[nuclease top max_mismatches gene context delivery intent],
+        find_guides: { keys: %i[nuclease top max_mismatches gene context delivery intent
+                                cell_type accessibility nucleosome methylation_track tracks
+                                chromosome sequence_start],
                        required: [] },
         scan_offtargets: { keys: %i[spacer max_mismatches max_bulge top], required: %i[spacer] },
         repair_outcomes: { keys: %i[cut_site top], required: %i[cut_site] },
@@ -159,28 +162,34 @@ module RbBioLab
           max_mismatches: values[:max_mismatches] || 3,
           design: design.empty? ? nil : design,
           variants: document.variants.empty? ? nil : document.variants,
-          chromosome: document[:chromosome], sample: document[:sample]
+          chromosome: values[:chromosome] || document[:chromosome], sample: document[:sample],
+          chromatin: GuideChromatin.option(values)
         )
         document.guides = ranked
-        assessed = ranked.any? { |entry| entry[:assessment] }
-        rows = ranked.map { |entry| guide_row(entry, assessed) }
-        Result.table("Candidates", guide_columns(assessed), rows,
-                     notes: guide_notes(ranked) + [MODEL])
+        shown = { assessed: ranked.any? { |entry| entry[:assessment] },
+                  read: ranked.any? { |entry| entry[:chromatin] } }
+        rows = ranked.map { |entry| guide_row(entry, shown) }
+        Result.table("Candidates", guide_columns(shown), rows,
+                     notes: guide_notes(ranked) + GuideChromatin.notes(ranked) + [MODEL])
       end
 
-      # One candidate as a row.
-      def guide_row(entry, assessed)
+      # One candidate as a row. The chromatin term is a column of its own
+      # beside the sequence score, never multiplied into it on screen: the two
+      # disagree often, and which is wrong is the user's question.
+      def guide_row(entry, shown)
         guide = entry[:guide]
         row = [guide.spacer, guide.pam, guide.strand, guide.start,
                format("%.3f", entry[:on_target]), format("%.3f", entry[:specificity]),
                entry[:off_targets].length]
-        assessed ? row << (entry[:assessment]&.status || :valid) : row
+        row << (entry[:chromatin]&.column || "no data") if shown[:read]
+        shown[:assessed] ? row << (entry[:assessment]&.status || :valid) : row
       end
 
       # The candidate table's headings.
-      def guide_columns(assessed)
+      def guide_columns(shown)
         columns = %w[SPACER PAM STRAND START ON-TGT SPEC OFF]
-        assessed ? columns + %w[PATIENT] : columns
+        columns += %w[CHROMATIN] if shown[:read]
+        shown[:assessed] ? columns + %w[PATIENT] : columns
       end
 
       # Why a patient's variants invalidated or altered a candidate.

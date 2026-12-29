@@ -31,6 +31,7 @@ module Visual
       safety-gate-window safety-compliance
       keyboard-access application-windows ribbon-icons file-dialog
       epigenome-cell-type epigenome-evidence
+      chromatin-scored-guides closed-chromatin-warning
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -941,6 +942,65 @@ module Visual
       harness.finding(Array(estimate&.notes).join(" ").include?("not quoted") ? :INFO : :ERROR,
                       "no cost is shown that was not quoted")
       harness.finish
+    end
+
+    # The guide designer with chromatin data in it: the candidate table gains a
+    # column of its own, and the scenario reads the column off the screen
+    # rather than off the result object, because a column that exists and is
+    # not drawn is the failure this is looking for.
+    def chromatin_scored_guides
+      harness = GuiHarness.new("chromatin-scored-guides")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:design)
+      run_window(harness, :find_guides,
+                 { cell_type: "hspc", accessibility: open_peak_track, chromosome: "chr11",
+                   sequence_start: 1, top: 5 }, "Find guides")
+      await_result(harness, "Candidates")
+      table = harness.window.result
+      harness.finding(Array(table&.columns).include?("CHROMATIN") ? :INFO : :ERROR,
+                      "the candidate table has a chromatin column: #{Array(table&.columns).join(", ")}")
+      harness.finding(Array(table&.columns).include?("ON-TGT") ? :INFO : :ERROR,
+                      "the sequence score keeps its own column beside it")
+      harness.expect_text("CHROMATIN", where: "the candidate table")
+      harness.finding(Array(table&.notes).join(" ").include?("CD34+") ? :INFO : :ERROR,
+                      "the cells the chromatin was read in are named on screen")
+      harness.finish
+    end
+
+    # A target in closed chromatin: the candidate stays in the table, with the
+    # reason and the alternatives, and the window says the term is a heuristic.
+    def closed_chromatin_warning
+      harness = GuiHarness.new("closed-chromatin-warning")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:design)
+      run_window(harness, :find_guides,
+                 { cell_type: "hspc", accessibility: closed_peak_track, chromosome: "chr11",
+                   sequence_start: 1, top: 5 }, "Find guides")
+      await_result(harness, "Candidates")
+      table = harness.window.result
+      notes = Array(table&.notes).join(" ")
+      harness.finding(Array(table&.rows).length.positive? ? :INFO : :ERROR,
+                      "a flagged candidate stays in the table: #{Array(table&.rows).length} row(s)")
+      harness.finding(notes.include?("closed chromatin") ? :INFO : :ERROR,
+                      "the reason is on screen, not only in the term")
+      harness.finding(notes.include?("move the target window") ? :INFO : :ERROR,
+                      "the alternatives are named")
+      harness.finding(notes.include?("not a predicted editing efficiency") ? :INFO : :ERROR,
+                      "the term says what it is not")
+      harness.expect_text("closed chromatin", where: "the notes under the table")
+      harness.finish
+    end
+
+    # An accessibility track that covers the example sequence, and one that
+    # covers nothing near it. Both are written here: no chromatin data ships
+    # with the project.
+    def open_peak_track
+      @open_peak_track ||= write_track("open.bed", "chr11\t0\t20000\tpeak\t900\t.")
+    end
+
+    # The same, placed far from the sequence, so every candidate is closed.
+    def closed_peak_track
+      @closed_peak_track ||= write_track("closed.bed", "chr11\t900000\t901000\tpeak\t900\t.")
     end
 
     # The Epigenome tab, driven through its own controls. The claim this tab

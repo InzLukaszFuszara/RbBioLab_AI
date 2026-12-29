@@ -881,6 +881,20 @@ before it is implemented; the roadmap version in brackets says when it lands.
   and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
   `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
   against `CLI::COMMANDS`, so a command with no planned window fails the suite.
+* **Chromatin-aware guide design** **[v2.2.0]** — `Design::Chromatin` reads
+  accessibility, nucleosome occupancy, repressive marks and CpG methylation at
+  each candidate's own position and answers with a term between 0 and 1, the
+  claims behind it and the alternatives for a flagged target. The rules: the
+  term is **a column of its own beside the sequence score**, never folded into
+  it on screen, because the two disagree often; the designer **refuses to rank
+  for chromatin without a cell type**; a flagged candidate **stays in the
+  table** with its reason; no efficiency in percent is given for a cell type
+  nobody measured, and the term says in words that it is a heuristic of this
+  project's own with the weights declared in `Design::Chromatin::COMPONENTS`.
+  Methylation moves the term only for a nuclease whose recognition is
+  methylation-sensitive — for SpCas9 it is reported, with what it does affect:
+  cloning, where a methylation-sensitive restriction enzyme will not cut what
+  the map says it will.
 * **Chromatin and the epigenome** **[v2.1.0]** — `RbBioLab::Epigenome` reads
   histone marks and ChromHMM states, accessibility, per-CpG methylation with
   islands, shores, shelves and differentially methylated regions, contact

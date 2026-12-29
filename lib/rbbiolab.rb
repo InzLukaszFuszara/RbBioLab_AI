@@ -66,6 +66,7 @@ require_relative "rbbiolab/model/folding"
 require_relative "rbbiolab/model/dynamics"
 require_relative "rbbiolab/model/kinetics"
 require_relative "rbbiolab/render/molecular_view"
+require_relative "rbbiolab/design/chromatin"
 require_relative "rbbiolab/design/modulator"
 require_relative "rbbiolab/design/integrase"
 require_relative "rbbiolab/data/source"
@@ -193,23 +194,38 @@ module RbBioLab
   # :call-seq:
   #   RbBioLab.design_guides(sequence, nuclease: :SpCas9, top: nil, reference: nil,
   #                          max_mismatches: 3, design: nil, variants: nil,
-  #                          chromosome: nil, sample: nil) -> array of hash
+  #                          chromosome: nil, sample: nil, chromatin: nil) -> array of hash
   #
   # The end-to-end design step: find candidates, score them on-target,
   # optionally scan +reference+ for off-targets and derive a specificity,
-  # optionally overlay the patient's +variants+, then return the candidates
-  # ranked by <tt>on_target * specificity</tt>.
+  # optionally overlay the patient's +variants+, optionally read the chromatin
+  # at each candidate's own position, then return the candidates ranked.
   #
-  # Each entry is <tt>{ guide:, on_target:, specificity:, rank_score:,
-  # off_targets:, assessment: }</tt>, where +assessment+ is the
-  # Design::GuideAssessment when variants were given and +nil+ otherwise.
+  # Each entry is <tt>{ guide:, on_target:, specificity:, chromatin:,
+  # rank_score:, off_targets:, assessment: }</tt>, where +assessment+ is the
+  # Design::GuideAssessment when variants were given and +chromatin+ is the
+  # Design::Chromatin::Reading when chromatin data was given, +nil+ otherwise.
+  #
+  # The ranking is <tt>on_target * specificity</tt>, multiplied by the
+  # chromatin term where there is one. The three stay in the entry as separate
+  # values and the tables show them as separate columns: a sequence score and a
+  # chromatin reading disagree often, and which of them is wrong is the user's
+  # question to judge, not something to settle by averaging.
+  #
   # A candidate the patient's variants invalidate is ranked last and marked,
   # never dropped: the user has to see that their own genome rejected a
-  # reference-based design. When +design+ is given it is passed through the
-  # safety gate first, so a refused design produces no guides at all.
+  # reference-based design. A candidate in closed chromatin is flagged the same
+  # way and also kept. When +design+ is given it is passed through the safety
+  # gate first, so a refused design produces no guides at all.
+  #
+  # +chromatin+ is a hash: <tt>cell_type:</tt> (required — the designer refuses
+  # to rank for chromatin without one), <tt>chromosome:</tt>,
+  # <tt>offset:</tt> (the 0-based genome coordinate of the sequence's first
+  # base) and any of <tt>accessibility:</tt>, <tt>nucleosome:</tt>,
+  # <tt>marks:</tt> and <tt>methylation:</tt> as Epigenome::Track objects.
   def design_guides(sequence, nuclease: :SpCas9, top: nil, reference: nil,
                     max_mismatches: 3, design: nil, variants: nil,
-                    chromosome: nil, sample: nil)
+                    chromosome: nil, sample: nil, chromatin: nil)
     Safety::Gate.enforce!(design) if design
 
     finder = Design::GuideFinder.new
@@ -226,16 +242,33 @@ module RbBioLab
       hits = reference ? Design::OffTarget.scan(guide, reference, max_mismatches: max_mismatches) : []
       on_target = Design::Scoring.on_target(guide)
       specificity = reference ? Design::OffTarget.specificity(guide, hits) : 1.0
-      assessment = assessments[guide]
+      reading = chromatin_reading(guide, chromatin)
       {
         guide: guide, on_target: on_target, specificity: specificity,
-        rank_score: on_target * specificity, assessment: assessment,
-        off_targets: hits.reject(&:on_target?)
+        chromatin: reading, rank_score: on_target * specificity * (reading&.term || 1.0),
+        assessment: assessments[guide], off_targets: hits.reject(&:on_target?)
       }
     end
 
     ranked.sort_by! { |entry| [usable_rank(entry), -entry[:rank_score], entry[:guide].start] }
     top ? ranked.first(top) : ranked
+  end
+
+  # The chromatin at one candidate's own position, or nil when the caller gave
+  # no chromatin data. The cell type is required and a missing one is refused
+  # by Design::Chromatin: ranking by chromatin without saying which cells it
+  # was read in would be an answer nobody could check.
+  def chromatin_reading(guide, chromatin)
+    return nil if chromatin.nil? || chromatin.empty?
+
+    options = chromatin.transform_keys(&:to_sym)
+    Design::Chromatin.assess(guide, cell_type: options[:cell_type],
+                                    chromosome: options[:chromosome] || guide.reference_id || "seq",
+                                    offset: options[:offset] || 0,
+                                    accessibility: options[:accessibility],
+                                    nucleosome: options[:nucleosome],
+                                    marks: options[:marks] || [],
+                                    methylation: options[:methylation])
   end
 
   # Sort key that pushes a candidate the patient's variants invalidated to the
