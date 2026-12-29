@@ -47,7 +47,7 @@ module RbBioLab
                   plasmid digest optimise primers assemble cassette structure export \
                   payload aav lnp gold vector electroporation animal biodistribution legal \
                   amplicon tide cleavage measured structural p53 readout \
-                  structure complex duplex folding dynamics kinetics view \
+                  structure complex duplex folding mfe secondary dynamics kinetics view \
                   protocol inventory passages register pipeline trail report safety \
                   gmo consent privacy committee programme packet \
                   milestones gate models studies estimate dossier \

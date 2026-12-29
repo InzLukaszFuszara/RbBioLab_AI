@@ -171,7 +171,9 @@ module RbBioLab
             { label: "Energetics",
               commands: [
                 { id: :hybridisation, label: "Duplex energy", action: "app.model-hybridisation" },
-                { id: :folding, label: "Guide folding", action: "app.model-folding" }
+                { id: :folding, label: "Guide folding", action: "app.model-folding" },
+                { id: :mfe, label: "RNA fold", action: "app.model-mfe" },
+                { id: :secondary, label: "Secondary structure", action: "app.model-secondary" }
               ] },
             { label: "Simulation",
               commands: [

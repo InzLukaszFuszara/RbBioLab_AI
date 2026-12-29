@@ -49,3 +49,24 @@ in any report that uses the dataset.
 OMIM and any other dataset with research-use-only or non-commercial terms is
 marked `restricted: true` in the data registry; the application refuses to bundle
 restricted data into an export unless the user confirms they hold a licence.
+
+## Software this project may not ship, and what it does instead
+
+Checked on 2026-12-29 by reading each project's own licence file or licence
+page, not from memory. The first question is always whether the licence is the
+obstacle, because for several tools everyone assumes it is and it is not.
+
+| Software | Licence as published | May RbBioLab AI ship it? | What this project does |
+|---|---|---|---|
+| ViennaRNA (RNA folding) | Free for research, education and commercial use, but "not redistributed for any fee, other than media costs", and inclusion in a commercial product needs the authors' agreement | **No** — those restrictions cannot ride along inside a GPL-3 work | `Model::Folding`: our own Zuker–Stiegler implementation, measured stacking parameters, own loop penalties, clearly marked |
+| inDelphi (repair outcomes) | "Limited Copyright License for Research Use by Non-Profit and Government Institutions": non-commercial only, unmodified code may not be redistributed | **No** | `Design::RepairOutcome`: the published Bae et al. 2014 microhomology method, implemented here; inDelphi can be installed locally behind the plug-in API |
+| NetMHCpan (epitope prediction) | DTU Health Tech academic licence: download on request, academic use, commercial use needs a separate licence, redistribution not permitted | **No** | Nothing is predicted. `Assay::Response` reports measured pre-existing immunity from the literature instead |
+| DSSP 4 | BSD-2-Clause | Yes, legally | Not bundled anyway: it is an external C++ binary an AppImage and an MSVC build would both have to carry. `Model::SecondaryStructure` does the assignment in-process from the published Kabsch–Sander method |
+| Azimuth / Rule Set 2 | BSD-3-Clause (Microsoft Research) | Yes, legally | Not bundled: it is a Python 2 model with pickled weights. It installs behind `Scoring::Models`, and the built-in scorer is RbBioLab AI's own |
+| FORECasT / SelfTarget | MIT | Yes, legally | Same: installs behind `RepairOutcome::Models` rather than being reimplemented |
+| AlphaFold 2 parameters | CC BY 4.0 since the 2022 relicensing (previously CC BY-NC 4.0) | Yes, legally | Running the predictor is out of scope; predicted models are fetched from AlphaFold DB, which is CC BY 4.0 |
+| GROMACS / OpenMM | LGPL-2.1 / MIT | Yes, legally | `Model::Dynamics` writes inputs and runs nothing, so no engine ships |
+
+So of everything this project leaves out, only three omissions are caused by a
+licence: ViennaRNA, inDelphi and NetMHCpan. The rest are engineering choices,
+and this file says which is which so that nobody has to guess.

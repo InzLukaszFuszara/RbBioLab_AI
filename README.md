@@ -210,6 +210,27 @@ what the project already holds and leaves the documents only the investigator
 can write listed as missing — and a refused design gets no packet at all,
 because there is nothing to submit.
 
+Work out secondary structure and fold an RNA without anyone else's binary:
+
+```sh
+bin/rbbiolab secondary --file examples/1A8O.pdb
+bin/rbbiolab mfe --spacer GUUUUAGAGCUAGAAAUAGCAAG
+```
+
+`secondary` assigns helices, strands and turns from the coordinates by the
+published Kabsch and Sander hydrogen-bond energy, implemented in this project,
+and compares the result with the HELIX and SHEET records the depositor wrote —
+a difference is not called an error on either side. `mfe` folds an RNA by the
+Zuker recursion, also implemented here, because ViennaRNA's terms do not allow
+a GPL-3 application to ship it. Its stacking parameters are measured; its loop
+penalties are this project's own, and every fold says so, because the structure
+is meaningful where the absolute free energy would be overstated. A complete
+parameter table of your own can be passed in.
+
+THIRD_PARTY_LICENSES.md lists every tool this project leaves out, its licence
+as published, and whether the licence is really the reason it is absent — for
+most of them it is not.
+
 See where a vector went in a published animal study, and what your own
 measurements say:
 

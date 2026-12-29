@@ -9,6 +9,48 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-29
+
+Our own code where a third party's licence forbids shipping theirs — and an
+honest list of where the licence was never the obstacle.
+
+### Added
+
+* **Secondary structure from coordinates** (`Model::SecondaryStructure`) — the
+  Kabsch and Sander (1983) electrostatic hydrogen-bond energy, the amide
+  hydrogen placed along the preceding residue's carbonyl, and the turn and
+  bridge patterns read off the bond map: helices (H, G, I), strands and
+  bridges (E, B) and turns (T), with segments, per-chain code strings and the
+  share of residues in each. Hydrogen bonds between chains are counted, so an
+  inter-chain beta-sheet is found. `agreement` compares the assignment with the
+  depositor's own HELIX or SHEET records and says that a difference is not an
+  error on either side. On the examples in the test suite it agrees residue for
+  residue: 1A8O's five helices and 2BEG's two strand ranges.
+* **RNA minimum-free-energy folding** (`Model::Folding`) — the Zuker and
+  Stiegler (1981) recursion with traceback, dot-bracket output and base pairs.
+  Stacking uses the measured nearest-neighbour set already in the project
+  (Xia et al. 1998) and hairpin initiation the published table (Mathews et al.
+  1999); bulge, internal and multibranch penalties are this project's own and
+  are marked `own` in `PARAMETERS`. Every fold states that its absolute free
+  energy is this parameter set's, not a measurement, and `mfe(stacks:)` takes
+  a complete table of your own.
+* **Licence gap analysis** (THIRD_PARTY_LICENSES.md) — each tool this project
+  leaves out, with its licence as published, whether a GPL-3 application may
+  ship it, and what RbBioLab AI does instead. Of everything omitted, three
+  omissions are caused by a licence (ViennaRNA, inDelphi, NetMHCpan); the rest
+  were engineering choices, and the file now says which is which.
+* **CLI** — `rbbiolab secondary` and `rbbiolab mfe`; RNA fold and Secondary
+  structure on the ribbon's Model tab.
+* **Example data** — `examples/1A8O.pdb`, a deposited structure under CC0, so
+  the assignment is checked against a real file rather than a fixture written
+  to pass.
+
+### Unchanged on purpose
+
+* No protein structure predictor, no MHC binding predictor, no molecular
+  dynamics engine and no population-pharmacology model. ROADMAP.md says why
+  each one is not feasible rather than leaving it to inference.
+
 ## [0.11.1] - 2026-12-29
 
 ### Added
