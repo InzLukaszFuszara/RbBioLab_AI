@@ -881,6 +881,18 @@ before it is implemented; the roadmap version in brackets says when it lands.
   and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
   `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
   against `CLI::COMMANDS`, so a command with no planned window fails the suite.
+* **The proteome as reference data** **[v2.5.0]** — thirteen proteome sources in
+  the registry, `Proteome::Catalogue` (which source for which kind of data, and
+  its terms, **before** a fetch), `Proteome::Features` (UniProt domains,
+  modifications, variants and isoforms), `Proteome::Abundance` (PaxDb, Human
+  Protein Atlas localisation) and `Proteome::Interactions` (STRING, BioGRID,
+  CORUM). The rules: **nothing is redistributed and a restricted source is
+  never fetched for the user or put in an export**; **a STRING score is an
+  association, not a measured interaction**, so edges keep their channels and
+  take the level of the strongest one; **no copies per cell** from parts per
+  million; **a protein missing from a file was not measured**, which is not
+  absence; and the isoform warning travels with every entry, because an edit
+  lands in one isoform and not another.
 * **Writing and erasing a mark** **[v2.4.0]** — `Epigenome::Writers`
   (DNMT3A-3L, CRISPRoff, CRISPRon, TET1-CD, LSD1, HDAC3, EZH2),
   `Design::MarkEdit` (CpG density in reach, how many sites the effect would

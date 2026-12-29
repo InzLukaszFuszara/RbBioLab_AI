@@ -9,6 +9,42 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-29
+
+### Added
+
+* The proteome as reference data (module 17), extending module 1: the same
+  cache, the same source registry and the same licence discipline.
+* Thirteen proteome sources in the registry: InterPro, Human Protein Atlas,
+  PaxDb, STRING, BioGRID, CORUM, Reactome, PhosphoSitePlus, dbPTM, IEDB, PRIDE
+  Archive, PeptideAtlas and MassIVE.
+* `Proteome::Catalogue`: which source provides which kind of data, and on what
+  terms, answered before a fetch rather than after it. PhosphoSitePlus and
+  dbPTM are marked restricted.
+* `Proteome::Features`: domains, modifications, sequence variants and isoforms
+  from a UniProt download, in JSON or as a tab-separated export. Every answer
+  carries the warning that an edit lands in one isoform and not another.
+* `Proteome::Abundance`: PaxDb abundances and Human Protein Atlas
+  localisations, with the tissue carried on every reading.
+* `Proteome::Interactions`: STRING, BioGRID and CORUM, each read as the kind of
+  statement it is — an association with its channels, an experiment with its
+  method, a complex with its subunits.
+* Commands `proteome`, `protein`, `abundance` and `partners`, four windows in
+  the Epigenome tab's new Proteome group, `features/proteome.feature`, and the
+  visual scenario `proteome-sources`.
+
+### What this version does not do
+
+* It redistributes nothing: every reader reads the user's own file, and a
+  restricted source is never fetched for them or placed inside an export.
+* It does not print an association as a measured interaction. A STRING score is
+  a confidence in a functional association, much of it inferred from
+  co-expression and text mining.
+* It gives no copies per cell: converting parts per million needs a cell volume
+  and a total protein content the file does not carry.
+* A protein missing from a file is reported as not measured, which is not the
+  same as absent from the tissue.
+
 ## [2.4.0] - 2026-12-29
 
 ### Added
