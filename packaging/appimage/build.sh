@@ -97,6 +97,13 @@ development_gems="rspec rubocop cucumber rdoc rbs typeprof debug parser ast
   diff-lcs regexp_parser parallel ruby-progressbar unicode-display_width
   unicode-emoji lint_roller language_server-protocol rainbow multi_test
   memoist3 sys-uname test-unit power_assert builder mini_mime"
+# What is left over from compiling a gem: a Makefile holding the build
+# machine's paths, object files, and the logs. None of it is used at runtime,
+# and all of it differs between two builds of the same source.
+find "$runtime/lib/ruby/gems/$ruby_api" \
+     \( -name 'Makefile' -o -name '*.o' -o -name 'mkmf.log' -o -name 'gem_make.out' \
+        -o -name '*.log' \) -delete 2>/dev/null || true
+
 for gem_name in $development_gems; do
   rm -rf "$runtime/lib/ruby/gems/$ruby_api/gems/$gem_name"-*
   rm -f  "$runtime/lib/ruby/gems/$ruby_api/specifications/$gem_name"-*.gemspec
@@ -111,10 +118,24 @@ staged_gems="$runtime/lib/ruby/gems/$ruby_api"
 if GEM_HOME="$staged_gems" GEM_PATH="$staged_gems" "$runtime/bin/ruby" \
      -e 'Gem::Specification.find_by_name("gtk4")' > /dev/null 2>&1; then
   echo "    the GUI gems came with the interpreter"
-elif gem install gtk4 --no-document --install-dir "$staged_gems" > /dev/null 2>&1; then
-  echo "    the GUI gems were built into the image"
 else
-  echo "==> The GUI gems could not be staged; this image will run the command line only" >&2
+  # Compiled once into a cache beside the output, then copied in. Compiling
+  # them per build would make two builds of the same source differ, because two
+  # compilations of the same extension do not produce the same bytes.
+  gem_cache="${RBBIOLAB_GEM_CACHE:-$root/pkg/.gui-gems}"
+  if [ ! -d "$gem_cache/gems" ]; then
+    echo "==> Building the GUI gems into $gem_cache"
+    mkdir -p "$gem_cache"
+    gem install gtk4 --no-document --install-dir "$gem_cache" > /dev/null 2>&1 || true
+  fi
+  if [ -d "$gem_cache/gems" ]; then
+    mkdir -p "$staged_gems"
+    cp -r "$gem_cache"/* "$staged_gems/"
+    rm -rf "$staged_gems/cache"
+    echo "    the GUI gems were copied in from $gem_cache"
+  else
+    echo "==> The GUI gems could not be staged; this image will run the command line only" >&2
+  fi
 fi
 
 # ---------------------------------------------------------------------------

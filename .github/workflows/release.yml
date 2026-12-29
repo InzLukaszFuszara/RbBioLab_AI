@@ -94,6 +94,13 @@ jobs:
             exit 1
           fi
 
+      # The image carries the GUI gems, and a gem with a native extension is
+      # only byte-identical to itself if it is compiled once: run #4's
+      # reproducibility check failed because each of the two comparison builds
+      # compiled gtk4 again and the two .so files differ.
+      - name: Install the GUI gems
+        run: gem install gtk4 --no-document
+
       - name: Install appimagetool
         run: |
           set -euo pipefail

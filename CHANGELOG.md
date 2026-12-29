@@ -9,6 +9,19 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+### Fixed
+
+* **The release workflow's reproducibility check.** Run #4 failed it: each of
+  the two comparison builds compiled the GUI gems again, and two compilations
+  of the same extension do not produce the same bytes. The gems are compiled
+  once into a cache beside the output and copied into the image, the leftovers
+  of compiling them — Makefiles holding the build machine's paths, object
+  files, logs — are pruned from both packages, and the workflow installs them
+  before the check rather than during it.
+* **The Windows build's unpacking step.** `7z` resolves to an MSYS2 shell
+  script on any machine with RubyInstaller's devkit, and PowerShell refuses to
+  run one in a pipeline. The real `7z.exe` is now found by path and by name.
+
 ## [1.0.2] - 2026-12-29
 
 A release that carries its own interpreter. 1.0.1's AppImage asked the host for
