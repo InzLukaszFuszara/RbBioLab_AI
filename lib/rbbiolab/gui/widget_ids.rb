@@ -17,6 +17,8 @@ module RbBioLab
       ALL = {
         ribbon: Ribbon::WIDGET_ID,
         banner: "rbbiolab-research-use-banner",
+        status: "rbbiolab-status-line",
+        report: "rbbiolab-report-panel",
         dashboard: "rbbiolab-project-dashboard",
         sequence_view: "rbbiolab-sequence-view",
         guide_table: "rbbiolab-guide-table",

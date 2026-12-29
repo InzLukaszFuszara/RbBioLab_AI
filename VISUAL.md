@@ -117,6 +117,7 @@ These are mandatory from v0.1 and must never regress:
 | `translational-path` | GUI | the gates, the questions the models leave open, the outstanding dossier |
 | `rna-fold` | GUI | a fold with its dot-bracket aligned under the sequence, and the caveat beside the energy |
 | `reference-sources` | GUI | every data source with its licence, restricted ones marked |
+| `ribbon-commands` | GUI | every ribbon button pressed through its own `clicked` signal; a button that answers nothing is an ERROR |
 | `vulkan-track-render` | render | the guide track draws and the camera pans |
 | `genome-track-render` | render | annotations, candidates and patient variants draw in one view |
 | `plasmid-map-render` | render | a plasmid draws linearised, and the report says it is linearised |
@@ -142,6 +143,15 @@ Text that a step promises is checked against the window's own record of what it
 displayed (`MainWindow#texts`), and recorded as INFO when present and ERROR when
 not; the screenshot beside it is what a reviewer uses to confirm the text is also
 legible and in the right place.
+
+**A scenario that drives a control must drive the control, not the method
+behind it** (from v1.1.0). Calling `window.show_sources(...)` proves that the
+panel draws; it proves nothing about the button that is supposed to open it.
+Every one of the ribbon's 79 buttons was drawn, named and photographed up to
+v1.0.3 while connected to nothing, and no scenario could see it. A scenario
+that claims a control works presses it — `MainWindow#click_command` emits the
+widget's own `clicked` signal — and checks what came back; a control that
+answers nothing is an ERROR.
 
 A GUI scenario is reported **skipped**, never passed, when the `gtk4` bindings
 are missing or no display is available.

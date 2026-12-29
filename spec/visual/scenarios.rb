@@ -19,7 +19,7 @@ module Visual
       guide-table-sorting offtarget-mismatch-view germline-block-dialog
       wizard-strategy plasmid-editor delivery-planner amplicon-report
       notebook-record crispr-gold-plan compliance-packet translational-path
-      rna-fold reference-sources
+      rna-fold reference-sources ribbon-commands
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -451,6 +451,65 @@ module Visual
         harness.finding(:ERROR, "a restricted source was listed without its mark")
       end
       harness.finish
+    end
+
+    # Every ribbon button, pressed. Up to v1.0.3 the ribbon was drawn, named
+    # and photographed, and nothing was connected to it: every button did
+    # nothing when it was pressed. A scenario that checks a button was *drawn*
+    # cannot see that, so this one presses each of them through the widget's
+    # own "clicked" signal and reads what came back. A button connected to
+    # nothing answers nothing here, and that is an ERROR.
+    def ribbon_commands
+      harness = GuiHarness.new("ribbon-commands", sequence: target)
+      silent = []
+      failed = []
+
+      RbBioLab::Gui::Ribbon::TABS.each do |tab|
+        harness.click("select the ribbon's #{tab[:label]} tab",
+                      expected: "the #{tab[:label]} tab shows its groups",
+                      widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+          harness.window.select_ribbon_tab(tab[:id])
+        end
+
+        commands = tab[:groups].flat_map { |group| group[:commands] }
+        commands.each do |command|
+          response = press(harness, command, silent, failed)
+          next unless response&.done?
+
+          harness.click("press #{command[:label]} on the #{tab[:label]} tab",
+                        expected: response.text,
+                        widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:status]) do
+            # The press already happened; this captures the frame it produced.
+          end
+          harness.expect_text(response.text, where: "the status line")
+        end
+      end
+
+      ribbon_findings(harness, silent, failed)
+      harness.finish
+    end
+
+    # Presses one button and records what it answered.
+    def press(harness, command, silent, failed)
+      response = harness.window.click_command(command[:id])
+      silent << command[:label] if response.nil? || response.text.to_s.strip.empty?
+      response
+    rescue StandardError => e
+      failed << "#{command[:label]}: #{e.class}"
+      nil
+    end
+
+    # What pressing every button added up to.
+    def ribbon_findings(harness, silent, failed)
+      runnable = RbBioLab::Gui::Commands.runnable.length
+      total = RbBioLab::Gui::Ribbon::TABS.flat_map { |tab| tab[:groups] }
+                                         .flat_map { |group| group[:commands] }.length
+      harness.finding(:INFO, "#{total} ribbon button(s) pressed; #{runnable} carried out " \
+                             "their work, the rest said what they need")
+      silent.each do |label|
+        harness.finding(:ERROR, "#{label} answered nothing when it was pressed")
+      end
+      failed.each { |failure| harness.finding(:ERROR, "#{failure} raised when it was pressed") }
     end
 
     # The translational path: the gates, the model gaps and the dossier's holes.

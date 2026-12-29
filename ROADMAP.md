@@ -629,3 +629,23 @@ rest were engineering choices wearing a licence's clothes.
   that is only true where it runs. It reproduces 1.0.2's failure and passes on
   1.0.3. Where the kernel refuses the namespace it says, loudly, that the run
   proves less
+
+## v1.1.0 — The ribbon does something
+
+* **[G]** Every ribbon button is connected to a command and every press
+  answers on a new status line. Ten commands run with what the application
+  already has; the rest say what they need and name the command line that
+  does the work today
+* **[G]** `Gui::Commands` holds one entry per ribbon command, and
+  `Gui::CommandHost` gives the window the press, the button registry and the
+  status line. A command added to the ribbon with no answer fails a spec
+* **[G]** One panel at a time: a second panel used to stack under the first
+* **[V]** `ribbon-commands` — all 79 buttons pressed through the widget's own
+  `clicked` signal, with an ERROR for any that answers nothing. 22 scenarios
+  in all
+
+### Still not promised
+
+* **The window is not the command line.** Most commands still need a file or a
+  question answered, and say so instead of pretending. Opening files from the
+  window, and saving a project from it, are the next versions' work
