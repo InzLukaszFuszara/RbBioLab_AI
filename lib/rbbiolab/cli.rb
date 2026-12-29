@@ -14,6 +14,7 @@ require_relative "cli/model"
 require_relative "cli/lab"
 require_relative "cli/regulatory"
 require_relative "cli/compliance"
+require_relative "cli/translational"
 require_relative "cli/environment"
 
 module RbBioLab
@@ -38,6 +39,7 @@ module RbBioLab
     include Lab
     include Regulatory
     include Compliance
+    include Translational
     include Environment
 
     # Commands the CLI understands.
@@ -48,6 +50,7 @@ module RbBioLab
                   structure complex duplex folding dynamics kinetics view \
                   protocol inventory passages register pipeline trail report safety \
                   gmo consent privacy committee programme packet \
+                  milestones gate models studies estimate dossier \
                   cache capabilities gui version help].freeze
 
     # :call-seq:

@@ -76,6 +76,18 @@ module RbBioLab
       def show_compliance(packet, verdict:)
         @compliance_panel = host(CompliancePanel.build(self, packet, verdict: verdict))
       end
+
+      # :call-seq:
+      #   show_programme(dossier, verdicts: [], gaps: [], span: nil) -> Gtk::ScrolledWindow
+      #
+      # Shows the translational path in the work area: the gates and what each
+      # one is waiting on, the questions the animal models leave unanswered,
+      # the planning range, and the dossier's outstanding documents. The panel
+      # is built by ProgrammePanel.
+      def show_programme(dossier, verdicts: [], gaps: [], span: nil)
+        @programme_panel = host(ProgrammePanel.build(self, dossier, verdicts: verdicts,
+                                                                    gaps: gaps, span: span))
+      end
     end
   end
 end

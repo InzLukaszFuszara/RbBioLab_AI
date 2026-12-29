@@ -30,6 +30,7 @@ module RbBioLab
           model_options(parser, options)
           lab_options(parser, options)
           lab_item_options(parser, options)
+          translational_options(parser, options)
           parser.on("--json", "emit JSON") { options[:json] = true }
         end.parse(argv)
         options
@@ -227,6 +228,32 @@ module RbBioLab
         parser.on("--release", "the organism leaves the laboratory") { options[:release] = true }
         parser.on("--audit PATH", "a sealed audit trail") { |v| options[:audit] = v }
         parser.on("--seal", "seal the trail instead of verifying one") { options[:seal] = true }
+      end
+
+      # The translational path: milestones, gates, models, studies and money.
+      def translational_options(parser, options)
+        parser.on("--milestone NAME", "a milestone of the translational path") do |v|
+          options[:milestone] = v
+        end
+        parser.on("--evidence PATH", "evidence for a gate, as JSON") { |v| options[:evidence] = v }
+        parser.on("--models LIST", Array, "animal models in the programme") do |v|
+          options[:models] = v
+        end
+        parser.on("--question NAME", "engraftment, phenotype, immunity or anatomy") do |v|
+          options[:question] = v
+        end
+        parser.on("--cells NAME", "the cells that are edited") { |v| options[:cells] = v }
+        parser.on("--expanded", "the cells are expanded in culture") { options[:expanded] = true }
+        parser.on("--local", "the product is given locally, not systemically") do
+          options[:local] = true
+        end
+        parser.on("--quotes PATH", "quoted costs per milestone, as JSON") do |v|
+          options[:quotes] = v
+        end
+        parser.on("--held LIST", Array, "dossier documents already written") do |v|
+          options[:held] = v
+        end
+        parser.on("--serial", "run the milestones one after another") { options[:serial] = true }
       end
 
       # The inventory item, the passages and the containers a run was in.

@@ -18,7 +18,7 @@ module Visual
       app-startup ribbon-tabs project-dashboard sequence-view-scroll
       guide-table-sorting offtarget-mismatch-view germline-block-dialog
       wizard-strategy plasmid-editor delivery-planner amplicon-report
-      notebook-record crispr-gold-plan compliance-packet
+      notebook-record crispr-gold-plan compliance-packet translational-path
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -388,6 +388,53 @@ module Visual
                   secondary_use: :none, retention_years: 20, signed_on: Date.today.to_s }
       RbBioLab::Safety::Packet.assemble(project, design: design, consent: consent,
                                                  provided: %w[protocol consent_form])
+    end
+
+    # The translational path: the gates, the model gaps and the dossier's holes.
+    def translational_path
+      harness = GuiHarness.new("translational-path", project: project, sequence: target)
+      design = { gene: "HBB", context: :hspc, delivery: "lentivirus", cells: :hspc,
+                 strategy: "knock-in" }
+      dossier = RbBioLab::Translate::Dossier.assemble(project, design: design,
+                                                               delivery: :lentivirus,
+                                                               cells: :hspc)
+      verdicts = translational_verdicts
+      gaps = RbBioLab::Translate::AnimalModel.gaps(%i[nsg mdx])
+      span = RbBioLab::Translate::Estimate.duration
+
+      harness.click("select the ribbon's Programme tab",
+                    expected: "the Programme tab shows the Path, Evidence and " \
+                              "Planning groups",
+                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:programme)
+      end
+      harness.click("open the translational path from the ribbon's Programme tab",
+                    expected: "a panel with #{verdicts.length} gate verdict(s), " \
+                              "#{gaps.length} unanswered model question(s) and " \
+                              "#{dossier.outstanding.length} outstanding document(s)",
+                    widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:programme]) do
+        harness.window.show_programme(dossier, verdicts: verdicts, gaps: gaps, span: span)
+      end
+      harness.expect_text("insufficient_evidence", where: "the gate that cannot be judged")
+      harness.expect_text("GAP", where: "the unanswered model question")
+      harness.expect_text("OUTSTANDING", where: "an outstanding dossier document")
+
+      verdicts.each { |v| harness.finding(:INFO, "gate #{v.milestone}: #{v.outcome}") }
+      gaps.each do |gap|
+        harness.finding(:WARNING, "no animal model in this programme answers #{gap}")
+      end
+      if harness.window.texts.grep(/insufficient_evidence/).empty?
+        harness.finding(:ERROR, "a gate that cannot be judged was not shown as such")
+      end
+      harness.finish
+    end
+
+    # Two gates: one passed, one that cannot be judged yet.
+    def translational_verdicts
+      [RbBioLab::Translate::Decision.judge(:target_selection,
+                                           evidence: { mechanism: true, strategy: true }),
+       RbBioLab::Translate::Decision.judge(:lead_selection,
+                                           evidence: { editing_rate: { pass: true } })]
     end
 
     # The CRISPR-Gold particle, and the path it would have to travel.

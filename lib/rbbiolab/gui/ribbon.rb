@@ -223,6 +223,26 @@ module RbBioLab
                 { id: :packet, label: "Packet", action: "app.safety-packet" }
               ] }
           ]
+        },
+        {
+          id: :programme, label: "Programme",
+          groups: [
+            { label: "Path",
+              commands: [
+                { id: :milestones, label: "Milestones", action: "app.programme-milestones" },
+                { id: :gate, label: "Go / no-go", action: "app.programme-gate" }
+              ] },
+            { label: "Evidence",
+              commands: [
+                { id: :animal_models, label: "Animal models", action: "app.programme-models" },
+                { id: :safety_studies, label: "Safety studies", action: "app.programme-studies" }
+              ] },
+            { label: "Planning",
+              commands: [
+                { id: :estimate, label: "Time and cost", action: "app.programme-estimate" },
+                { id: :dossier, label: "Dossier", action: "app.programme-dossier" }
+              ] }
+          ]
         }
       ].freeze
 
