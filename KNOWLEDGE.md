@@ -759,6 +759,12 @@ before it is implemented; the roadmap version in brackets says when it lands.
 * `Gui::MainWindow#show_wizard` / `#select_wizard_step` **[v0.3]** — the wizard panel
   and its steps, which the `wizard-strategy` visual scenario drives.
 * `Gui::PlasmidEditor` **[v0.5]** — plasmid maps.
+* `Gui::ValidationWindows` **[v1.6]** — the windows of the Validation tab. No
+  rate is shown without what it rests on: reads analysed and discarded for an
+  amplicon, R² and upstream aberrance for a decomposition, the cleaved share
+  of a lane, the alignment count for a structural share. `read_trace` takes an
+  ABIF file or the scan table some sequencers export instead, decided by the
+  file. The amplicon window is the only one here that leaves the main loop.
 * `Gui::DeliveryWindows` **[v1.5]** — the windows of the Delivery tab and the
   regulatory path. The no-human-dose refusal is raised in the domain layer and
   shown in the window as a refusal, never as a dialog; biodistribution adds no

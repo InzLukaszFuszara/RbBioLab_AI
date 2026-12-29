@@ -24,6 +24,7 @@ module Visual
       design-guides design-offtargets design-editors
       construct-donor construct-map construct-cassette
       delivery-planner-window delivery-animal-refusal
+      validation-amplicon validation-sanger
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -709,6 +710,90 @@ module Visual
                       "the refusal says in the window why: #{shown[0, 80].inspect}")
       harness.expect_text("does not calculate a dose for a person", where: "the result pane")
       harness.finish
+    end
+
+    # The amplicon window driven through its own form: the editing rate with
+    # the reads it was counted from.
+    def validation_amplicon
+      harness = GuiHarness.new("validation-amplicon")
+      open_example(harness)
+      harness.click("select the ribbon's Validation tab",
+                    expected: "the Validation tab shows its groups",
+                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:validation)
+      end
+      fastq, amplicon = amplicon_run
+      run_window(harness, :amplicon,
+                 { fastq: fastq, amplicon: amplicon, position: "40" }, "Amplicon")
+      result = harness.window.result
+      notes = Array(result&.notes).join(" ")
+      harness.finding(result&.title.to_s.match?(/% edited of \d+ read/) ? :INFO : :ERROR,
+                      "the rate is shown with the reads behind it: #{result&.title.inspect}")
+      harness.finding(notes.match?(/analysed, \d+ discarded/) ? :INFO : :ERROR,
+                      "the discarded reads are shown too, so the denominator is not quietly " \
+                      "the reads that happened to pass")
+      harness.finish
+    end
+
+    # The Sanger decomposition, with the fit quality that says how much of it
+    # to believe.
+    def validation_sanger
+      harness = GuiHarness.new("validation-sanger")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      control, sample = sanger_traces
+      run_window(harness, :tide, { control: control, trace: sample, position: "40" }, "TIDE")
+      notes = Array(harness.window.result&.notes).join(" ")
+      harness.finding(notes.match?(/Fit: R².*upstream aberrance/) ? :INFO : :ERROR,
+                      "the decomposition carries its fit quality, so it is not read as a " \
+                      "measurement it is not")
+      harness.finish
+    end
+
+    # A small FASTQ run and the amplicon it was sequenced from.
+    def amplicon_run
+      amplicon = ("ACGTTGCAACCGGTTACGATCGATCGGATCCAATTGGCCATTACGG" * 2)[0, 80]
+      edited = amplicon[0, 38] + amplicon[41..]
+      reads = ([amplicon] * 60) + ([edited] * 40)
+      path = File.join(scratch, "amplicon.fastq")
+      File.write(path, reads.flat_map.with_index do |bases, index|
+        ["@read#{index}", bases, "+", "I" * bases.length]
+      end.join("\n"))
+      [path, amplicon]
+    end
+
+    # A control trace, and a sample where part of the pool carries a deletion
+    # from the cut onwards — otherwise the window has nothing to decompose and
+    # the scenario proves only that zero is zero.
+    def sanger_traces
+      sequence = ("ACGTTGCAACCGGTTACGATCGATCGGATCCAATTGGCCATTACGG" * 4)[0, 160]
+      control = trace_text(sequence) { |base, _| base }
+      sample = trace_text(sequence) do |base, index|
+        index < 40 ? base : [base, sequence[index - 1] || "A"]
+      end
+      [["control", control], ["sample", sample]].map do |name, text|
+        File.join(scratch, "#{name}.csv").tap { |path| File.write(path, text) }
+      end
+    end
+
+    # A scan table. The block says which base, or which pair of bases, each
+    # scan holds; two bases make a mixed peak, as a pool of two alleles does.
+    def trace_text(sequence)
+      rows = sequence.each_char.with_index.map do |base, index|
+        wanted = Array(yield(base, index))
+        heights = RbBioLab::Assay::Sanger::CHANNELS.map do |channel|
+          next 20 unless wanted.include?(channel.to_s)
+
+          wanted.length == 1 ? 900 : 450
+        end
+        ([0] + heights).join(",")
+      end
+      (["scan,G,A,T,C"] + rows).join("\n")
+    end
+
+    # Somewhere to put the files a scenario needs to read back.
+    def scratch
+      @scratch ||= Dir.mktmpdir("rbbiolab-visual")
     end
 
     # Opens the example sequence through the Home tab's own button.

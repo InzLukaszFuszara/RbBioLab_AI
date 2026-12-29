@@ -834,10 +834,11 @@ ribbon's commands carry out their work.
   asked about; putting two side by side is later work
 * **No dose for a person, in any window, ever.** This is not a gap to fill
 
-## v1.6.0 — Validation windows
+## v1.6.0 — Validation windows *(released)*
 
 Covers `tide`, `cleavage`, `amplicon`, `measured`, `structural`, `p53`,
-`readout`.
+`readout`. Seven more commands open a window; 53 of the ribbon's commands
+carry out their work.
 
 * **[G]** **Sanger import** — the ABIF trace drawn, the TIDE decomposition
   beside it, the fit quality printed, and a sample whose trace disagrees
@@ -846,7 +847,14 @@ Covers `tide`, `cleavage`, `amplicon`, `measured`, `structural`, `p53`,
   the read count behind it), **Measured rates**, **Structural variants** (an
   unsplit read read as an unsplit read), **p53 response**, **Readout**
 * **[G]** Charts through `Gui::Result`, not a new plotting stack
-* **[V]** `gui-sanger`, `gui-amplicon`
+* **[V]** `validation-amplicon`, `validation-sanger`. 34 scenarios in all
+
+### Still not promised
+
+* **The trace is not drawn.** The decomposition and its fit are shown as
+  numbers; the chromatogram under them is later work
+* **No batch.** One run at a time, because a table of runs needs a project
+  view that does not exist yet
 
 ## v1.7.0 — Model windows
 
