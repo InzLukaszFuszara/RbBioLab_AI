@@ -123,6 +123,7 @@ module RbBioLab
               commands: [
                 { id: :aav, label: "AAV", action: "app.delivery-aav" },
                 { id: :lnp, label: "LNP", action: "app.delivery-lnp" },
+                { id: :gold, label: "CRISPR-Gold", action: "app.delivery-gold" },
                 { id: :integrating, label: "Integration risk",
                   action: "app.delivery-integration" }
               ] },
@@ -207,7 +208,10 @@ module RbBioLab
                 { id: :show_flags, label: "Flags", action: "app.safety-flags" }
               ] },
             { label: "Records",
-              commands: [{ id: :audit_trail, label: "Audit trail", action: "app.safety-audit" }] }
+              commands: [{ id: :audit_trail, label: "Audit trail", action: "app.safety-audit" }] },
+            { label: "Law",
+              commands: [{ id: :regulatory_path, label: "Regulatory path",
+                           action: "app.safety-legal" }] }
           ]
         }
       ].freeze

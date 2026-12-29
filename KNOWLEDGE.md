@@ -362,6 +362,20 @@ before it is implemented; the roadmap version in brackets says when it lands.
   that a fifth charged lipid, not a plan, is what moves a particle off the
   liver: apolipoprotein E adsorbs to the standard particle and carries it to
   hepatocytes whatever the target says.
+* `Delivery::Gold.compose(tissue, donor:)` **[v0.9.1]** — the CRISPR-Gold
+  particle (Lee et al. 2017, Nat Biomed Eng 1:889): a 15 nm gold core,
+  thiol-linked DNA, the donor hybridised to it, the Cas9 RNP, a silicate shell
+  and the PAsp(DET) polymer that breaks the endosome. Editor and repair
+  template arrive on one particle, which is what gives HDR in tissue. The
+  formulation carries no viral genome and no GMO (`viral?`, `gmo?`), and the
+  published limits travel with it: the particle goes only where it is
+  injected, the rates are mouse rates, no human study is published, and the
+  polymer is what limits the dose. A tissue with no study is marked plausible
+  and unproven rather than offered as a route.
+* `Delivery::Gold.animal_dose(species, weight_kg:)` **[v0.9.1]** — the 6 mg/kg
+  Cas9 the founding study injected, scaled to one animal. Refuses a person,
+  and refuses a species no CRISPR-Gold study has dosed rather than scaling
+  between species.
 * `Delivery::Integrating.assess(vector, cell_type:)` **[v0.6]** — lentivirus,
   gammaretrovirus, transposon or integrase: where each inserts, what the
   clinical history showed, and the monitoring that history made standard
@@ -539,6 +553,13 @@ before it is implemented; the roadmap version in brackets says when it lands.
   heritable-trait lists; flags for oversight.
 * `Safety::Biosafety.classify(design)` **[v0.1]** — BSL-1/2 classification and GMO
   obligations; committee submission packets in **[v0.10]**.
+* `Safety::Jurisdiction.path(code, design:)` **[v0.9.1]** — the instruments a
+  somatic design travels through in the EU and in Poland, with the body that
+  decides each step. A germline design gets no path: Article 90(2) of
+  Regulation (EU) 536/2014, enforced by the gate before a jurisdiction is read.
+  It is a map of the statutes, never a compliance opinion.
+* `Safety::Jurisdiction.non_viral_note(formulation)` **[v0.9.1]** — what a
+  formulation with no GMO in it changes about the path, and what it does not.
 * `Safety::DataProtection.check(project)` **[v0.10]** — GDPR special-category
   handling of genetic data, consent records, retention.
 * `Regulatory.path(programme)` **[v0.10]** — EU/EMA ATMP, FDA IND / RMAT, GLP

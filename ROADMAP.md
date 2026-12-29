@@ -267,7 +267,39 @@ Skeleton that every later version builds on, plus a usable guide designer.
   separate piece of work; the reader uses the file's own HELIX and SHEET
   records and says when a file has none
 
-## v0.9.0 — ELN / LIMS and reproducibility *(current)*
+## v0.9.1 — CRISPR-Gold and the regulatory path *(current)*
+
+Added at the owner's request on 2026-12-29: a non-viral delivery method for
+somatic human gene therapy, with the law that governs it in Poland.
+
+* **[R]** `Delivery::Gold` — the CRISPR-Gold particle (Lee et al. 2017,
+  Nat Biomed Eng 1:889): Cas9 RNP and a single-stranded donor on a 15 nm gold
+  core, delivered by local injection. Muscle and brain routes with the study
+  behind each; a tissue with no study is marked plausible and unproven
+* **[R]** The particle carries no viral genome and no GMO, and the published
+  limits travel with it: local injection only, mouse data only, no human study
+* **[R]** `Gold.animal_dose` — the published 6 mg/kg Cas9 scaled to one
+  animal. **No dose for a person**, and no scaling between species
+* **[R]** `Safety::Jurisdiction` — the EU instruments (1394/2007, 2001/83/EC
+  Annex I Part IV, 536/2014) and the Polish acts on top of them (ustawa o
+  badaniach klinicznych 2023, Prawo farmaceutyczne art. 38a), with the body
+  that decides each step and the note that a non-viral formulation does not
+  raise the GMO consent a viral vector needs
+* **[R]** A germline design gets no path: Article 90(2) of Regulation (EU)
+  536/2014, and the gate refuses it before a jurisdiction is consulted
+* **[G]** CRISPR-Gold on the Delivery tab, Regulatory path on the Safety tab
+* **[V]** `crispr-gold-plan` visual scenario
+* `rbbiolab gold` and `rbbiolab legal`
+
+### Not in v0.9.1
+
+* **A compliance opinion.** The module maps the instruments; it does not say
+  that a programme satisfies them, and it never will. That is a lawyer's work
+  and a regulator's decision
+* **A human dose.** Unchanged: the path leads to an authorised clinical trial,
+  where the dose is set by a toxicology package and a physician
+
+## v0.9.0 — ELN / LIMS and reproducibility
 
 * **[R]** Versioned protocols (`Lab::Protocol`): a protocol is frozen once
   built and identified by the digest of its content, a change makes a new

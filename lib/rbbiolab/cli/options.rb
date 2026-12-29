@@ -159,6 +159,9 @@ module RbBioLab
         parser.on("--species NAME", "animal species for a vector dose") { |v| options[:species] = v }
         parser.on("--weight KG", Float, "one animal's weight") { |v| options[:weight] = v }
         parser.on("--level NAME", "low, mid or high in the published range") { |v| options[:level] = v }
+        parser.on("--jurisdiction CODE", "pl or eu, for the regulatory path") do |v|
+          options[:jurisdiction] = v
+        end
       end
 
       # Measured data read back from the bench.

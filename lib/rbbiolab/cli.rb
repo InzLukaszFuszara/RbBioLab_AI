@@ -12,6 +12,7 @@ require_relative "cli/delivery"
 require_relative "cli/validation"
 require_relative "cli/model"
 require_relative "cli/lab"
+require_relative "cli/regulatory"
 require_relative "cli/environment"
 
 module RbBioLab
@@ -34,12 +35,13 @@ module RbBioLab
     include Validation
     include Model
     include Lab
+    include Regulatory
     include Environment
 
     # Commands the CLI understands.
     COMMANDS = %w[strategy guides editors pegrna modulate insert outcomes offtargets donor \
                   plasmid digest optimise primers assemble cassette structure export \
-                  payload aav lnp vector electroporation animal \
+                  payload aav lnp gold vector electroporation animal legal \
                   amplicon tide cleavage measured structural p53 readout \
                   structure complex duplex folding dynamics kinetics view \
                   protocol inventory passages register pipeline trail report safety \
@@ -217,24 +219,6 @@ module RbBioLab
       end
     end
 
-    # +safety+: run the gate on a design described by the options.
-    def command_safety(options)
-      design = { gene: options[:gene], context: options[:context],
-                 delivery: options[:delivery], intent: options[:intent] }.compact
-      verdict = Safety::Gate.evaluate(design)
-
-      if options[:json]
-        @out.puts JSON.pretty_generate(verdict.to_h)
-      else
-        @out.puts("status: #{verdict.status}")
-        verdict.refusals.each { |r| @out.puts("  REFUSED  #{r}") }
-        verdict.flags.each { |f| @out.puts("  FLAGGED  #{f}") }
-        verdict.notes.each { |n| @out.puts("  NOTE     #{n}") }
-        @out.puts("  containment: #{verdict.biosafety[:containment]}")
-      end
-      raise SafetyRefusal, verdict.refusals unless verdict.allowed?
-    end
-
     # +gui+: start the GTK4 application.
     def command_gui(_options)
       require_relative "gui/application"
@@ -266,6 +250,8 @@ module RbBioLab
           insert        a large insertion through a serine integrase
           outcomes      predicted repair products at a cut site
           offtargets    scan a reference, or a whole genome, for one protospacer
+          gold          a CRISPR-Gold particle for a tissue, with its published dose
+          legal         the regulatory path for a somatic design in a jurisdiction
           protocol      build or revise a versioned protocol
           inventory     add to, take from or list the freezer
           passages      a lineage's passages, in population doublings
@@ -294,6 +280,7 @@ module RbBioLab
           --position N --from BASE --to BASES --delete N --editor NAME
           --cut-site N --tss N --effector NAME --orientation NAME
           --cargo N --system NAME --model NAME
+          --tissue NAME --donor NAME --species NAME --weight KG --jurisdiction CODE
           --variants PATH --chromosome NAME --sample NAME --assembly NAME --offline
           --project PATH --experiment ID --protocol PATH --revise PATH
           --inventory PATH --item NAME --kind NAME --amount N --unit NAME

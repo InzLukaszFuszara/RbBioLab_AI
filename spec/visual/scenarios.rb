@@ -18,7 +18,7 @@ module Visual
       app-startup ribbon-tabs project-dashboard sequence-view-scroll
       guide-table-sorting offtarget-mismatch-view germline-block-dialog
       wizard-strategy plasmid-editor delivery-planner amplicon-report
-      notebook-record
+      notebook-record crispr-gold-plan
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -345,6 +345,43 @@ module Visual
       end
       harness.finding(:ERROR, "a plan with warnings showed none") if
         (payload.warnings + vector.warnings).any? && harness.window.texts.grep(/WARNING/).empty?
+      harness.finish
+    end
+
+    # The CRISPR-Gold particle, and the path it would have to travel.
+    def crispr_gold_plan
+      harness = GuiHarness.new("crispr-gold-plan", sequence: target, guides: ranked)
+      payload = RbBioLab::Delivery::Payload.build(:rnp)
+      particle = RbBioLab::Delivery::Gold.compose(:muscle)
+      path = RbBioLab::Safety::Jurisdiction.path(:pl, design: { gene: "DMD", context: :muscle })
+
+      harness.click("select the ribbon's Delivery tab",
+                    expected: "the Delivery tab shows the Payload, Vector and Bench groups, " \
+                              "with CRISPR-Gold among the vectors",
+                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:delivery)
+      end
+      harness.click("open the CRISPR-Gold plan from the ribbon's Delivery tab",
+                    expected: "a panel naming the #{particle.layers.length} layers, the " \
+                              "#{particle.route} route and " \
+                              "#{particle.warnings.length} warning row(s)",
+                    widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:delivery]) do
+        harness.window.show_delivery(payload, vector: particle)
+      end
+      harness.expect_text("CRISPR-Gold", where: "the vector heading")
+      harness.expect_text("WARNING", where: "the warning rows")
+
+      harness.finding(:INFO, "#{particle.layers.length} layers, given by " \
+                             "#{particle.route}; #{particle.reported_percent} % HDR reported " \
+                             "in #{particle.model}")
+      harness.finding(:INFO, "no viral genome and no modified organism in the formulation")
+      harness.finding(:INFO, "the Polish path has #{path.steps.length} step(s), " \
+                             "ending at #{path.bodies.last}")
+      particle.warnings.each { |warning| harness.finding(:WARNING, warning) }
+      if harness.window.texts.grep(/local injection/).empty?
+        harness.finding(:ERROR, "the panel did not show that the particle goes only where " \
+                                "it is injected")
+      end
       harness.finish
     end
 

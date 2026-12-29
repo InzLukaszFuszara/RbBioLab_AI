@@ -63,11 +63,18 @@ module RbBioLab
 
       # The heading of the vector box, whichever kind of vector it is.
       def vector_title(vector)
-        if vector.respond_to?(:serotype)
-          "#{vector.serotype.name} — #{vector.cargo_length} bp as #{vector.strategy}"
-        else
-          "Lipid nanoparticle — #{vector.size_nm} nm, N/P #{vector.np_ratio}"
-        end
+        return "#{vector.serotype.name} — #{vector.cargo_length} bp as #{vector.strategy}" if
+          vector.respond_to?(:serotype)
+        return gold_title(vector) if vector.respond_to?(:layers)
+
+        "Lipid nanoparticle — #{vector.size_nm} nm, N/P #{vector.np_ratio}"
+      end
+
+      # The heading of a CRISPR-Gold particle: what it is and what it reached.
+      def gold_title(vector)
+        reported = vector.reported_percent
+        measured = reported ? "#{reported} % HDR in #{vector.model}" : "no editing rate measured"
+        "CRISPR-Gold — #{vector.layers.length} layers, #{vector.route}, #{measured}"
       end
     end
   end
