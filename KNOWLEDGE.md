@@ -881,6 +881,26 @@ before it is implemented; the roadmap version in brackets says when it lands.
   and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
   `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
   against `CLI::COMMANDS`, so a command with no planned window fails the suite.
+* **Multi-omic validation** **[v2.9.0]** — `Validation::Catalogue` (twelve
+  assays, each with what it settles and what it cannot settle however well it
+  is done, and the material that usually decides the plan),
+  `Validation::LongRead` (the nanopore or PacBio run that puts sequence and methylation on
+  one molecule, with coverage counted per allele), `Validation::Proteotypic`
+  (an in-silico digest with one of four proteases, and whether any usable
+  peptide covers the edited region at all) and `Validation::Mosaic` (the
+  distributions a bulk mean is consistent with). The rules: **an assay's
+  silence is not an answer to a question it does not address**, which is why
+  every entry carries its "cannot" beside its "measures"; **short reads cannot
+  phase an edited allele with its epigenetic state**, and a short-read assay is
+  never offered as an alternative for that; **the protease decides what a
+  targeted assay can see**, so a digest covering none of the edited region is
+  reported as an assay that would report the edited and the unedited protein
+  identically, with the proteases that would see it; **a population mean is not
+  a statement about any cell**, and an edited population is a mosaic until it is
+  shown not to be. ChIP-seq against dCas9 is named as the direct map of where
+  the effector bound, which is the measurement v2.4.0's binding module says it
+  is not making. Nothing here runs an instrument or analyses raw data: the
+  analysis side is v2.10.0.
 * **Immunogenicity and immunopeptidomics** **[v2.8.0]** —
   `Immunogenicity::PriorImmunity` (the published anti-Cas9 and anti-AAV figures,
   each with its assay, cut-point and cohort), `Immunogenicity::Epitopes` (class

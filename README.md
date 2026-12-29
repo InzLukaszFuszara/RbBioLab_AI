@@ -128,6 +128,28 @@ Pre-existing immunity is reported study by study rather than as a prevalence —
 the two careful studies of anti-SpCas9 antibodies in healthy adults report
 58 % and 2.5 %, and that disagreement is the result.
 
+Plan the experiment that would settle it:
+
+```sh
+bin/rbbiolab assays   --family methylation
+bin/rbbiolab assays   --assays atac,dcas9_chip --aim "did the effector bind where it should?"
+bin/rbbiolab phasing  --locus HBB --platform nanopore --subclone 0.05
+bin/rbbiolab peptides --residues edited.fa --region 140-160 --proteome UP000005640.fasta
+bin/rbbiolab mosaic   --mean 0.5 --readout methylation
+```
+
+Every assay is listed with what it cannot settle, because a plan built from the
+assays that were easiest to get working answers the questions those assays
+happen to ask. Long reads are a category of their own: sequence and methylation
+come off the same molecule, which is the only way to phase an edited allele with
+its epigenetic state, and the plan says short reads cannot do this rather than
+listing them as equivalent. `peptides` digests the protein and reports whether
+any usable peptide covers the edited region at all — an assay whose peptides all
+come from elsewhere reports the edited and the unedited protein identically, and
+it will look like it is working. `mosaic` writes out the distributions a bulk
+mean is consistent with, because a mean of half is equally consistent with every
+cell at half and with half the cells.
+
 Search a whole genome for off-targets, including the sites that only pair by
 looping a base out:
 
@@ -422,7 +444,7 @@ to the network.
 ## Documentation
 
 * [KNOWLEDGE.md](KNOWLEDGE.md) — project rules and the description of every function in the roadmap and the visual-test system
-* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v2.8.0, built and documented, then
+* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v2.9.0, built and documented, then
   two plans: the complete GUI (every command of the command line mapped to the
   window that covers it) and the scope extension of modules 14 to 25
   (v2.1.0 → v3.0.0: chromatin, the epigenome, the proteome and the pipelines

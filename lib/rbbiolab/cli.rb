@@ -12,6 +12,7 @@ require_relative "cli/proteome"
 require_relative "cli/engineering"
 require_relative "cli/consequence"
 require_relative "cli/immunity"
+require_relative "cli/multiomic"
 require_relative "cli/help"
 require_relative "cli/editors"
 require_relative "cli/cloning"
@@ -54,6 +55,7 @@ module RbBioLab
     include Engineering
     include Consequence
     include Immunity
+    include Multiomic
     include Help
 
     # Commands the CLI understands. A backslash inside %w[] escapes the newline
@@ -73,6 +75,7 @@ module RbBioLab
                   domains fusion split switches solubility coding
                   transcript truncation bystanders regulation silencing alleles
                   epitopes neoantigens deimmunise immunity ligandome
+                  assays phasing peptides mosaic
                   cache capabilities gui version help].freeze
 
     # :call-seq:

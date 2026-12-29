@@ -37,6 +37,7 @@ module Visual
       proteome-sources effector-fusion intein-split
       protein-consequence imprinted-locus-warning
       epitope-map pre-existing-immunity
+      long-read-phasing peptide-coverage-of-the-edit
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -1015,6 +1016,67 @@ module Visual
                       "the window says this is not an eligibility rule")
       harness.expect_text("58.0 %", where: "the measurement table")
       harness.finish
+    end
+
+    # Phasing an edited allele with its own methylation, through the window's
+    # own controls: the one experiment short reads cannot stand in for, so the
+    # screen has to say that rather than offer them as an alternative.
+    def long_read_phasing
+      harness = GuiHarness.new("long-read-phasing")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :phasing, { locus: "HBB", platform: "nanopore", subclone: "0.05" },
+                 "Phase the edit with its methylation")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      harness.finding(text.include?("Short reads cannot phase") ? :INFO : :ERROR,
+                      "the window says short reads cannot phase an edit with its methylation")
+      harness.finding(answer&.title.to_s.include?("same molecule") ? :INFO : :ERROR,
+                      "the title says what the run is for: #{answer&.title}")
+      harness.finding(text.include?("per allele") ? :INFO : :ERROR,
+                      "coverage is counted per allele, not only at the locus")
+      harness.finding(text.include?("600x at the locus") ? :INFO : :WARNING,
+                      "the subclone's share has raised the coverage asked for")
+      harness.finding(Array(answer&.rows).length >= 4 ? :INFO : :ERROR,
+                      "the steps of the run are on screen rather than a single sentence")
+      harness.expect_text("molecule", where: "the result title")
+      harness.finish
+    end
+
+    # Whether a targeted mass-spectrometry assay can see the edited region at
+    # all: the quiet failure is an assay that works perfectly and watches only
+    # peptides the edit never touched.
+    def peptide_coverage_of_the_edit
+      harness = GuiHarness.new("peptide-coverage-of-the-edit")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :peptides,
+                 { residues: edited_protein, region: "40-55", protease: "trypsin" },
+                 "Peptide coverage of the edit")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      blind = answer&.title.to_s.include?("would report the edited and the unedited protein")
+      harness.finding(blind ? :INFO : :ERROR,
+                      "the title says the assay would not tell the two apart: #{answer&.title}")
+      harness.finding(text.include?("chymotrypsin would give") ? :INFO : :ERROR,
+                      "a protease that would see the region is offered on screen")
+      harness.finding(text.include?("protease decides") ? :INFO : :ERROR,
+                      "the window says the protease decides what the assay can see")
+      harness.finding(Array(answer&.columns).include?("UNIQUE") ? :INFO : :ERROR,
+                      "uniqueness has a column of its own: " \
+                      "#{Array(answer&.columns).join(", ")}")
+      harness.expect_text("usable", where: "the result title")
+      harness.finish
+    end
+
+    # A protein whose edited region carries no lysine or arginine, so trypsin
+    # cuts nowhere near it. Written as the user's own file, because no protein
+    # sequence ships with this application.
+    def edited_protein
+      @edited_protein ||= write_track(
+        "edited-protein.fa",
+        ">edited\nMKRTADGSEKFESPKKRKVIIILLLVVVFFFQQQNNNWWWYYYSSSTTTGGGAAADDDEEEIIILLLVVV\n"
+      )
     end
 
     # The editor's protein sequence, as the user's own file.

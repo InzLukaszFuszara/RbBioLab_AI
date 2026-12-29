@@ -239,6 +239,14 @@ module RbBioLab
               commands: [
                 { id: :p53, label: "p53 response", action: "app.validation-p53" },
                 { id: :readout, label: "Functional readout", action: "app.validation-readout" }
+              ] },
+            { label: "Multi-omic",
+              commands: [
+                { id: :assays, label: "Validation assays", action: "app.multiomic-assays" },
+                { id: :phasing, label: "Phase the edit", action: "app.multiomic-phasing" },
+                { id: :peptides, label: "Peptide coverage",
+                  action: "app.multiomic-peptides" },
+                { id: :mosaic, label: "What the mean hides", action: "app.multiomic-mosaic" }
               ] }
           ]
         },

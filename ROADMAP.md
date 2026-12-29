@@ -949,8 +949,8 @@ take the project's own record and say what is missing from it.
 
 ### Window inventory
 
-One row per window, with the commands it covers. A hundred and four commands,
-a hundred and three windows (the nine of v2.1.0, the twelve of v2.3.0 to v2.5.0, the six of v2.6.0, the six of v2.7.0 and the five of v2.8.0 included): the plan began by grouping commands behind shared windows, and the
+One row per window, with the commands it covers. A hundred and eight commands,
+a hundred and seven windows (the nine of v2.1.0, the twelve of v2.3.0 to v2.5.0, the six of v2.6.0, the six of v2.7.0, the five of v2.8.0 and the four of v2.9.0 included): the plan began by grouping commands behind shared windows, and the
 build mostly gave each its own, which is why `Gui::Windows::COVERS` rather than
 this table is what the parity spec reads. The two agree, and a spec checks
 that too.
@@ -1029,6 +1029,10 @@ that too.
 | Remove an epitope | v2.8.0 | `deimmunise` |
 | Pre-existing immunity | v2.8.0 | `immunity` |
 | Immunopeptidomics | v2.8.0 | `ligandome` |
+| Validation assays | v2.9.0 | `assays` |
+| Phase the edit | v2.9.0 | `phasing` |
+| Peptide coverage | v2.9.0 | `peptides` |
+| What the mean hides | v2.9.0 | `mosaic` |
 
 `gui` and `help` have no window of their own: the first is how the window
 starts and the second is the command line's own summary.
@@ -1298,7 +1302,7 @@ Module 20, extending modules 6 and 7.
 **What it will not do.** It will not say a construct is safe for a patient,
 and it will not predict a clinical immune response from a binding score.
 
-## v2.9.0 — Multi-omic validation
+## v2.9.0 — Multi-omic validation (released)
 
 Module 21, extending module 7: the assays, their inputs and what each one can
 and cannot settle.
@@ -1320,6 +1324,25 @@ and cannot settle.
 * **[R]** Single-cell: Multiome (ATAC and RNA from one cell), scNMT-seq,
   snmC-seq — because a population mean hides the mosaic an edit leaves behind
 * **[V]** `long-read-phasing`, `peptide-coverage-of-the-edit`
+
+**What shipped.** `Validation::Catalogue` holds twelve assays, each with what
+it settles and — the column this version exists for — what it cannot settle
+however well it is done. `Validation::LongRead` plans the nanopore or PacBio
+run that puts sequence and methylation on one molecule, counts coverage per
+allele rather than per locus, and says on every phasing plan that short reads
+cannot do this. `Validation::Proteotypic` digests the protein with one of four
+proteases and reports whether any usable peptide covers the edited region at
+all, offering the proteases that would where none does. `Validation::Mosaic`
+writes out the distributions a bulk mean is consistent with. Commands `assays`,
+`phasing`, `peptides` and `mosaic`, with four windows in a Multi-omic group of
+the Validation tab.
+
+**What it does not do.** It runs no instrument, processes no raw data and
+sends no sample anywhere: these are plans for someone else to carry out, as
+the pipeline writer has been since v0.9. Discovery proteomics, TMT,
+pulse-SILAC, thermal proteome profiling, AP-MS and top-down are catalogued as
+experiments rather than implemented as analyses — the analysis side of them is
+v2.10.0, where the search engines live.
 
 ## v2.10.0 — Analysis pipelines, and the FASTA nobody writes
 
