@@ -9,6 +9,56 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-29
+
+### Added
+
+* **Chromatin and the epigenome as reference data** — the first version of the
+  extended scope (module 14). `RbBioLab::Epigenome` reads what the user fetched
+  themselves: histone marks and the 15-state ChromHMM segmentation
+  (`Epigenome::Marks`), accessibility from DNase-seq, ATAC-seq, single-cell
+  ATAC and nucleosome occupancy (`Epigenome::Accessibility`), per-CpG
+  methylation with CpG islands, shores and shelves, differentially methylated
+  regions and a register of imprinted loci (`Epigenome::Methylation`), contact
+  domains, loops and CTCF sites with motif orientation
+  (`Epigenome::Architecture`), candidate cis-regulatory elements and
+  element-to-gene links (`Epigenome::Regulatory`), repeat families
+  (`Epigenome::Repeats`) and methylation clocks (`Epigenome::Clocks`).
+* `RbBioLab::Evidence::Level` — five ordered levels (contested, inferred,
+  published once, published and replicated, measured here) and
+  `Evidence::Claim`, which carries the level, the source and the biosample.
+  Every claim these modules make goes out with one, so a model's output and a
+  replicated measurement are never printed as the same kind of thing.
+* `Epigenome::CellType` — twelve biosamples with their ontology identifiers and
+  the caveat of each. The cell type is required by every reader and query: a
+  missing one is refused by name and a track measured in another biosample is
+  refused rather than averaged in.
+* Nine commands — `biosamples`, `chromatin`, `access`, `methylation`, `cpg`,
+  `architecture`, `elements`, `repeats`, `clock` — and the nine windows of a
+  new Epigenome ribbon tab that carry them out, with their icons and the
+  parameters they take.
+* ENCODE, Roadmap Epigenomics, BLUEPRINT, IHEC, JASPAR (CC BY 4.0) and
+  HOCOMOCO (WTFPL) in the source registry, with BLUEPRINT and IHEC marked
+  restricted because part of their data is managed access. No track and no
+  motif matrix ships with the application.
+* Two visual scenarios, `epigenome-cell-type` and `epigenome-evidence`, which
+  press the controls rather than calling the methods behind them.
+
+### Fixed
+
+* An optional dropdown answered for the user. A GTK dropdown has its first
+  entry selected, so the optional "biosample the track was measured in" field
+  silently said HEK293 for anyone who left it alone — and the window then
+  refused a query it should have answered. Both optional biosample fields are
+  free text now, and a spec keeps any optional choice field in this tab from
+  going back to a dropdown without a default.
+
+### Changed
+
+* The ribbon's layout moved to `lib/rbbiolab/gui/ribbon_tabs.rb`. Eleven tabs
+  of data pushed `Gui::Ribbon` past the module-length limit, as the icons did
+  in v2.0.1; the behaviour stays in `ribbon.rb` and callers see one module.
+
 ## [2.0.2] - 2026-12-29
 
 ### Added

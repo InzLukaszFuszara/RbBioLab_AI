@@ -881,6 +881,23 @@ before it is implemented; the roadmap version in brackets says when it lands.
   and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
   `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
   against `CLI::COMMANDS`, so a command with no planned window fails the suite.
+* **Chromatin and the epigenome** **[v2.1.0]** — `RbBioLab::Epigenome` reads
+  histone marks and ChromHMM states, accessibility, per-CpG methylation with
+  islands, shores, shelves and differentially methylated regions, contact
+  domains and CTCF sites with motif orientation, candidate regulatory elements
+  and their links, repeat families, and methylation clocks. The rules it holds
+  to: the cell type is required everywhere and a missing one is refused by name
+  rather than defaulted; a track measured in another biosample is refused, not
+  averaged in; every claim goes out as an `Evidence::Claim` with one of five
+  levels; a methylation level is never shown without the CpG count and the
+  coverage behind it, and a region the assay did not cover is reported as not
+  measured rather than unmethylated; a CTCF site without its strand is refused,
+  because a convergent pair and a divergent pair are not the same site; an
+  imprinting control region is flagged wherever one is touched, with the
+  germline refusal repeated beside it; and a methylation clock is reported as
+  the model's output, never as a biological age, a prognosis or a health
+  claim. No track and no motif matrix ships with the application: the
+  catalogue holds the source, its licence and where to fetch it.
 * **The extended scope, modules 14 to 25** **[v2.0.2]** — ROADMAP.md plans
   thirteen further versions (v2.1.0 to v3.0.0) that add chromatin and the
   epigenome, the proteome, epigenome editing as a second modality, and the

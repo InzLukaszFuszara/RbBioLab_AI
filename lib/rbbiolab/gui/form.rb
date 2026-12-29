@@ -27,7 +27,12 @@ module RbBioLab
     class Form
       # Where a kind's choices come from when the declaration names a list
       # rather than giving one.
-      CHOICE_SOURCES = { nucleases: -> { Design::Nuclease.names } }.freeze
+      CHOICE_SOURCES = {
+        nucleases: -> { Design::Nuclease.names },
+        cell_types: -> { RbBioLab::Epigenome::CellType.names },
+        clocks: -> { RbBioLab::Epigenome::Clocks.names },
+        link_methods: -> { RbBioLab::Epigenome::Regulatory::LINK_METHODS.keys }
+      }.freeze
 
       # [Symbol] the command the form belongs to.
       attr_reader :command

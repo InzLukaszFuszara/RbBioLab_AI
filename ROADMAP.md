@@ -949,8 +949,8 @@ take the project's own record and say what is missing from it.
 
 ### Window inventory
 
-One row per window, with the commands it covers. Sixty-six commands, sixty-five
-windows: the plan began by grouping commands behind shared windows, and the
+One row per window, with the commands it covers. Seventy-five commands,
+seventy-four windows (the nine of v2.1.0 included): the plan began by grouping commands behind shared windows, and the
 build mostly gave each its own, which is why `Gui::Windows::COVERS` rather than
 this table is what the parity spec reads. The two agree, and a spec checks
 that too.
@@ -991,6 +991,15 @@ that too.
 | Reference data | v2.0.0 | `cache` |
 | Capabilities | v2.0.0 | `capabilities` |
 | About | v2.0.0 | `version` |
+| Biosamples | v2.1.0 | `biosamples` |
+| Chromatin state | v2.1.0 | `chromatin` |
+| Accessibility | v2.1.0 | `access` |
+| Methylation | v2.1.0 | `methylation` |
+| CpG islands | v2.1.0 | `cpg` |
+| Domains and CTCF | v2.1.0 | `architecture` |
+| Regulatory elements | v2.1.0 | `elements` |
+| Repeats | v2.1.0 | `repeats` |
+| Methylation clock | v2.1.0 | `clock` |
 
 `gui` and `help` have no window of their own: the first is how the window
 starts and the second is the command line's own summary.
@@ -1008,7 +1017,8 @@ starts and the second is the command line's own summary.
 
 # Scope extension: modules 14 to 25
 
-Asked for on 2026-12-29, as a plan. Nothing below is built yet.
+Asked for on 2026-12-29, as a plan. v2.1.0 has since been built and is marked
+released; everything after it is still a plan.
 
 Three things shape the order. First, most of these modules extend ones that
 exist: chromatin data extends the reference layer (module 1), chromatin-aware
@@ -1037,7 +1047,7 @@ and one they do not:
   transgenerational epigenetic inheritance is reported as contested where it
   is contested.
 
-## v2.1.0 — Chromatin and the epigenome as reference data
+## v2.1.0 — Chromatin and the epigenome as reference data (released)
 
 Module 14, extending module 1. Data only: readers, a cache, a cell-type axis,
 and the honesty attributes. Nothing here scores a guide.

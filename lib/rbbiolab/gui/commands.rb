@@ -83,7 +83,9 @@ module RbBioLab
                 run_gate show_flags gmo consent privacy committee packet programme
                 milestones gate animal_models safety_studies estimate dossier
                 cache_status preferences capabilities about apply_variants add_construct
-                add_experiment audit_trail].freeze
+                add_experiment audit_trail
+                biosamples chromatin accessibility methylation cpg_islands
+                architecture elements repeats clock].freeze
 
       # Ids of the commands that ask the user for something first.
       def asks = ASKS
@@ -118,7 +120,9 @@ module RbBioLab
                    run_gate show_flags gmo consent privacy committee packet programme
                    milestones gate animal_models safety_studies estimate dossier
                    cache_status preferences capabilities about apply_variants add_construct
-                   add_experiment audit_trail].freeze
+                   add_experiment audit_trail
+                   biosamples chromatin accessibility methylation cpg_islands
+                   architecture elements repeats clock].freeze
 
       WINDOWS.each { |id| define_method("do_#{id}") { |window| window.ask_command(id) } }
       module_function(*WINDOWS.map { |id| "do_#{id}" })

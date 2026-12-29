@@ -6,6 +6,7 @@ require "json"
 require "optparse"
 require_relative "../rbbiolab"
 require_relative "cli/options"
+require_relative "cli/epigenome"
 require_relative "cli/editors"
 require_relative "cli/cloning"
 require_relative "cli/delivery"
@@ -41,6 +42,7 @@ module RbBioLab
     include Compliance
     include Translational
     include Environment
+    include Epigenome
 
     # Commands the CLI understands. A backslash inside %w[] escapes the newline
     # into a word of its own, so the lines are not continued here.
@@ -52,6 +54,8 @@ module RbBioLab
                   protocol inventory passages register pipeline trail report safety
                   gmo consent privacy committee programme packet
                   milestones gate models studies estimate dossier
+                  biosamples chromatin access methylation cpg architecture elements
+                  repeats clock
                   cache capabilities gui version help].freeze
 
     # :call-seq:
