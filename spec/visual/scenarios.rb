@@ -18,6 +18,7 @@ module Visual
       app-startup ribbon-tabs project-dashboard sequence-view-scroll
       guide-table-sorting offtarget-mismatch-view germline-block-dialog
       wizard-strategy plasmid-editor delivery-planner amplicon-report
+      notebook-record
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -378,6 +379,55 @@ module Visual
         harness.finding(:ERROR, "the report carries warnings that the panel did not show")
       end
       harness.finish
+    end
+
+    # The notebook record: the report's sections and the register's gaps.
+    def notebook_record
+      harness = GuiHarness.new("notebook-record", project: project, sequence: target)
+      document, gaps = notebook_fixture
+
+      harness.click("select the ribbon's Notebook tab",
+                    expected: "the Notebook tab shows the Record, Protocols, " \
+                              "Reproducibility and Report groups",
+                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:notebook)
+      end
+      harness.click("open the record behind the experiment",
+                    expected: "a panel with #{RbBioLab::Lab::Report::SECTIONS.length} sections " \
+                              "and #{gaps.length} gap row(s)",
+                    widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:notebook]) do
+        harness.window.show_notebook(document, gaps: gaps)
+      end
+      harness.expect_text("Protocol", where: "a section heading")
+      harness.expect_text("Audit trail", where: "a section heading")
+      harness.expect_text("Gaps", where: "the gaps heading")
+
+      harness.finding(:INFO, "#{document.sections.sum { |_, lines| lines.length }} recorded " \
+                             "line(s) across #{RbBioLab::Lab::Report::SECTIONS.length} sections")
+      gaps.each { |gap| harness.finding(:WARNING, "register gap: #{gap[:text]}") }
+      if document.empty_sections.any? && harness.window.texts.grep(/not on record/).empty?
+        harness.finding(:ERROR, "a section with nothing behind it was shown as if it had content")
+      end
+      harness.finish
+    end
+
+    # The document and gaps the notebook scenario displays: the example project
+    # with a protocol followed, cells of a known passage and a sealed trail.
+    def notebook_fixture
+      lineage = RbBioLab::Lab::Sample::Lineage.new(name: "HEK293T-HBB", cell_type: :hek293t)
+      lineage.authenticate(test: :mycoplasma, result: :negative)
+      passage = lineage.split(from: lineage.thaw(passage: 8)[:id], ratio: 4)
+      protocol = RbBioLab::Lab::Protocol.build(
+        name: "RNP electroporation",
+        steps: [{ text: "Thaw the RNP on ice", duration_min: 10, critical: true },
+                { text: "Electroporate at 1700 V, 20 ms", duration_min: 5, critical: true }]
+      )
+      experiment = project.experiments.first
+      document = RbBioLab::Lab::Report.build(
+        project, experiment_id: experiment[:id], protocol: protocol, lineage: lineage,
+                 passage_id: passage[:id], audit: RbBioLab::Lab::Audit.seal(project.audit)
+      )
+      [document, RbBioLab::Lab::Register.gaps(project)]
     end
 
     # The amplicon report the scenario displays: a clean pool, a three base

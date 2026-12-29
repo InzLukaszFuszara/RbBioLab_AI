@@ -48,6 +48,19 @@ module RbBioLab
         @root.append(panel)
         @amplicon_panel = panel
       end
+
+      # :call-seq:
+      #   show_notebook(document, gaps: []) -> Gtk::Box
+      #
+      # Shows the record behind an experiment in the work area: the report's
+      # sections, then the gaps the register found. The panel is built by
+      # NotebookPanel.
+      def show_notebook(document, gaps: [])
+        panel = NotebookPanel.build(self, document, gaps: gaps)
+        @work_area.visible = false
+        @root.append(panel)
+        @notebook_panel = panel
+      end
     end
   end
 end

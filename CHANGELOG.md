@@ -9,6 +9,61 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-29
+
+The record behind the result: protocols, inventory, passages, pipelines, the
+audit trail and the report that comes out of them.
+
+### Added
+
+* **Versioned protocols** (`Lab::Protocol`) — a protocol is frozen once built
+  and identified by the SHA-256 of its content. A change makes a new version
+  that names the digest it supersedes, and `diff` says which step was added,
+  removed or reworded. An experiment records the digest it followed, so a later
+  edit cannot retroactively change what was done at the bench.
+* **Inventory** (`Lab::Inventory`) — plasmids, cell lines, oligos, strains and
+  reagents, each kind declaring the fields it needs. Every movement is an
+  entry: stock is their sum, and taking out more than is there raises rather
+  than going negative, because a negative stock in a notebook always means a
+  tube was used unrecorded. Restocks carry their lot, low stock is reported at
+  a fifth of the opening amount, and a reagent without an expiry date is
+  reported as undated rather than as fine.
+* **Sample and passage tracking** (`Lab::Sample::Lineage`) — population
+  doublings derived from the split ratios, because a 1:2 and a 1:10 split both
+  add one passage and differ by more than two doublings. The supplier's usual
+  limit is reported, never enforced; STR and mycoplasma results carry their own
+  validity windows, and a lineage with no authentication on record says so.
+* **Experiment register** (`Lab::Register`) — the counts a dashboard shows and
+  the gaps in the graph: an experiment with no conclusion, one with no data, a
+  construct nothing was done with, a data file with no checksum, a protocol
+  digest no version on hand matches. `verify_data` re-reads every checksummed
+  file and reports a missing file as missing rather than as a mismatch.
+* **Sealed audit trail** (`Lab::Audit`) — each entry chained to the digest of
+  the one before it, so an entry edited or removed later breaks the chain and
+  `verify` names the index. A correction is an appended entry naming what it
+  supersedes; the superseded entry stays. The sealing proves nothing about
+  *who* wrote the file, which would need a signature, and says so.
+* **Reproducible pipelines** (`Lab::Pipeline`) — Nextflow and Snakemake
+  workflows for the amplicon, off-target and Sanger analyses, with their
+  configuration and a README. Container images must be pinned by digest; a tag
+  is refused, because a tag moves under the record. A tool with no container is
+  listed rather than left out, and `executed?` is `false`: these are the files
+  a run needs, not a run.
+* **Report export** (`Lab::Report`, `Lab::Pdf`) — the project → construct →
+  experiment → data → conclusion chain as HTML or PDF, with the protocol
+  version followed, the passage history, the data checksums and the state of
+  the audit chain. A section with nothing behind it says so in the section
+  rather than being left out. The PDF writer is this project's own, with no
+  gem behind it, so an archive copy opens without a dependency years later.
+* **Notebook tab** of the ribbon (Record, Protocols, Reproducibility, Report)
+  and `Gui::NotebookPanel`, plus the `notebook-record` visual scenario.
+* `rbbiolab protocol`, `inventory`, `passages`, `register`, `pipeline`, `trail`
+  and `report`.
+
+### Changed
+
+* Every command the ribbon shows is now live; no command is disabled.
+
 ## [0.8.0] - 2026-12-26
 
 Structures, energetics and kinetics: the physical objects a design describes.

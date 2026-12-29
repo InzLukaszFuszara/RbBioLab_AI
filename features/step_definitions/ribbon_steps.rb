@@ -20,10 +20,9 @@ Then("every ribbon command names an action") do
   end
 end
 
-Then("the command {string} is present but disabled") do |label|
-  command = RbBioLab::Gui::Ribbon.commands.find { |c| c[:label] == label }
-  expect(command).not_to be_nil
-  expect(command[:enabled]).to be(false)
+Then("no ribbon command is disabled") do
+  disabled = RbBioLab::Gui::Ribbon.commands.select { |c| c[:enabled] == false }
+  expect(disabled.map { |c| c[:label] }).to be_empty
 end
 
 Then("the command {string} is enabled") do |label|

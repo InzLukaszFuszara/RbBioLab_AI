@@ -502,15 +502,32 @@ before it is implemented; the roadmap version in brackets says when it lands.
 
 ### Domain 9 — Laboratory layer (ELN / LIMS)
 
-* `Protocol` **[v0.9]** — versioned protocols with diffs.
-* `Inventory` **[v0.9]** — plasmids, cell lines, oligos, strains; sample and
-  passage tracking.
-* `Experiment` **[v0.9]** — register linking project → construct → experiment →
-  raw data → conclusion.
-* `Pipeline.export(:nextflow | :snakemake)` **[v0.9]** — reproducible pipeline and
-  container specification.
-* `Audit.trail` **[v0.1, extended v0.9]** — append-only record of every decision,
-  gate result and export.
+* `Lab::Protocol.build / .revise / .diff` **[v0.9]** — versioned protocols. A
+  version is frozen and identified by the SHA-256 of its content; a revision
+  names the digest it supersedes, and an experiment records the digest it
+  followed, so an edit cannot change what was done at the bench.
+* `Lab::Inventory` **[v0.9]** — plasmids, cell lines, oligos, strains and
+  reagents. Stock is the sum of an item's movements and never goes negative;
+  lots are recorded on a restock, low stock and expired reagents are reported,
+  and a reagent with no date is reported as undated, not as fine.
+* `Lab::Sample::Lineage` **[v0.9]** — passages and the doublings behind them,
+  derived from the split ratios rather than the passage count. The supplier's
+  limit is reported and never enforced; STR and mycoplasma results carry their
+  own validity windows.
+* `Lab::Register.summary / .gaps / .verify_data` **[v0.9]** — the register over
+  project → construct → experiment → raw data → conclusion: the counts, the
+  gaps (open experiment, unused construct, missing checksum, unknown protocol
+  digest) and a re-read of every checksummed file.
+* `Lab::Pipeline.plan / .write` **[v0.9]** — Nextflow and Snakemake workflows
+  with their configuration and README. Images are pinned by digest, a tag is
+  refused, and `executed?` is `false`: writing a pipeline is not running one.
+* `Lab::Audit.seal / .verify / .correction` **[v0.1, extended v0.9]** —
+  append-only record, chained entry by entry. A break is named by index; a
+  correction is an entry, never an edit. Sealing shows a later change and does
+  not say who wrote the file.
+* `Lab::Report.build / .html / .pdf` **[v0.9]** — the chain as a report. A
+  section with nothing behind it says so. `Lab::Pdf` writes the PDF with no
+  third-party library, so an archive copy opens without one.
 
 ### Domain 10 — Safety, ethics and law
 
