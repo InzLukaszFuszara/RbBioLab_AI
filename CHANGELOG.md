@@ -9,6 +9,25 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-29
+
+### Added
+
+* **Animal biodistribution** (`Delivery::Biodistribution`) — where a vector
+  went in a published animal study: the tissues in the order that study found
+  them, with the species, route, what was measured, the time point and the
+  citation. Eight combinations are on record (AAV8, AAV9, AAV5, AAV6, LNP and
+  CRISPR-Gold, by intravenous or intramuscular route, in mouse and macaque).
+  It prints no quantitative tissue value of its own: `measured` takes your own
+  tissue table and gives each share back with its denominator and the reminder
+  that a tissue you did not sample is absent from every share. A person is
+  refused by any of the names, and a combination nothing was published for gets
+  an error rather than an inferred pattern.
+* **CLI** — `rbbiolab biodistribution`, with `--serotype`, `--route`,
+  `--species` and `--tissues NAME=VALUE`.
+* **Ribbon** — an Animal group on the Delivery tab (Animal dose,
+  Biodistribution).
+
 ## [0.11.0] - 2026-12-29
 
 The translational path: what comes after an edit that works, and the decision

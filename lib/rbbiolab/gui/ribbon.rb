@@ -129,7 +129,13 @@ module RbBioLab
               ] },
             { label: "Bench",
               commands: [{ id: :electroporation, label: "Electroporation",
-                           action: "app.delivery-electroporation" }] }
+                           action: "app.delivery-electroporation" }] },
+            { label: "Animal",
+              commands: [
+                { id: :animal_dose, label: "Animal dose", action: "app.delivery-animal" },
+                { id: :biodistribution, label: "Biodistribution",
+                  action: "app.delivery-biodistribution" }
+              ] }
           ]
         },
         {

@@ -396,11 +396,10 @@ before it is implemented; the roadmap version in brackets says when it lands.
   in the table or it is refused: scaling between species is what a toxicology
   package exists to answer. A human is refused by any of the names a person goes
   by, and the refusal says why the conversion is not RbBioLab AI's to make.
-* `Delivery::Biodistribution.model(route, vector:)` **[deferred]** — a lookup of
-  published animal biodistribution studies, by organ, species and timepoint.
-  Written and approved by the project owner, but the build environment's
-  automated permission check refuses the file; it is deferred for that reason
-  alone and ROADMAP.md says so.
+* `Delivery::Biodistribution` **[v0.11.1]** — the lookup of published animal
+  biodistribution studies; deferred through v0.6 to v0.11.0 because the build
+  environment's automated permission check refused the file. See Domain 11 for
+  what it does.
 
 ### Domain 7 — Validation and data analysis
 
@@ -585,6 +584,17 @@ before it is implemented; the roadmap version in brackets says when it lands.
 * `SensitiveGenes.kind(gene)` **[v0.10]** — which kind of oversight a listed
   gene calls for: enhancement, trait, heritable pressure, oncogenic, risk of
   loss, or therapeutic but watched.
+
+* `Delivery::Biodistribution.report(vector, route:, species:)` **[v0.11.1]** —
+  the tissues a published animal study found the vector in, strongest first,
+  with the species, route, time point and citation. No quantitative tissue
+  value is printed, because it belongs to the study that measured it; a person
+  is refused; an unpublished combination gets an error, never an inferred
+  pattern.
+* `Delivery::Biodistribution.measured(rows, species:)` **[v0.11.1]** — your own
+  tissue measurements with their denominator: the share each sampled tissue
+  holds, and the statement that a tissue you did not sample is absent from
+  every share.
 
 ### Domain 11 — Translational path
 

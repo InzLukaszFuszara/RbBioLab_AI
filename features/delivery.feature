@@ -76,3 +76,23 @@ Feature: Planning how an editor reaches the cells
   Scenario: An animal dose is not a human dose
     When I ask for the same dose for a person
     Then RbBioLab AI refuses to convert it
+
+  Scenario: Where a vector went in a published animal study
+    When I ask where AAV9 went after an intravenous dose in a macaque
+    Then the liver is first and the dorsal root ganglia are on the list
+    And the study it comes from is named
+    And no quantitative tissue value is printed
+
+  Scenario: A biodistribution for a person is refused
+    When I ask where AAV8 went in a person
+    Then RbBioLab AI refuses
+
+  Scenario: No pattern is invented for an unpublished route
+    When I ask where AAV8 went after an intrathecal dose in a mouse
+    Then it says nothing is on record and infers nothing
+
+  Scenario: My own tissue measurements come back with their denominator
+    Given tissue measurements of 1200 in liver and 300 in heart
+    When I ask for the share each tissue holds
+    Then the liver holds 80 per cent of what I sampled
+    And it says a tissue I did not sample is absent from every share

@@ -210,6 +210,22 @@ what the project already holds and leaves the documents only the investigator
 can write listed as missing — and a refused design gets no packet at all,
 because there is nothing to submit.
 
+See where a vector went in a published animal study, and what your own
+measurements say:
+
+```sh
+bin/rbbiolab biodistribution --serotype AAV9 --species macaque
+bin/rbbiolab biodistribution --tissues liver=1200,heart=300,spleen=100
+```
+
+The tissues come back in the order the study found them, with the species, the
+route, the time point and the citation — and with no quantitative value of
+RbBioLab AI's own, because a tissue figure belongs to the study that measured
+it. Give your own tissue table and each share comes back with its denominator
+and with the reminder that a tissue you did not sample is absent from every
+share. A person is refused here as everywhere else in the delivery layer, and
+a combination nothing was published for gets an error rather than a guess.
+
 Look at the path from a working edit to a trial:
 
 ```sh
