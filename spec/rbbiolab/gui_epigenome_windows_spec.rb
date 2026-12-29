@@ -65,7 +65,7 @@ RSpec.describe RbBioLab::Gui::EpigenomeWindows do
         next unless parameter[:kind] == :choice
 
         expect(parameter[:default]).not_to(be_nil, "#{id} offers #{key} as a dropdown with no " \
-                                                  "default, so it answers on its own")
+                                                   "default, so it answers on its own")
       end
     end
   end
