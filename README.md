@@ -17,7 +17,7 @@ safety / ethics / law gate that sits *inside* the workflow rather than beside it
 | Main program, domain logic, CLI | **Ruby 3.3+** | Expressive modelling of the biology domain; fast iteration |
 | Compute kernels (off-target scan, alignment, scoring) | **Rust** (`cdylib`, C ABI) | Genome-wide scans are the hot path; multi-core, no GC pauses |
 | Ruby ↔ Rust bridge | `Fiddle` (Ruby stdlib) | No compiler toolchain needed at install time for the pure-Ruby fallback |
-| GUI | **GTK4** (`gtk4` gem / ruby-gnome), ribbon instead of a menu bar | Native Linux and Windows desktop UI |
+| GUI | **GTK4** (`gtk4` gem / ruby-gnome), ribbon instead of a menu bar | Native desktop UI; the released package is the Linux AppImage |
 | Rendering | **Vulkan**, devices selected through the loader with `Fiddle`; frames drawn by a deterministic CPU rasteriser until v0.3.1 | Genome / off-target / structure views at interactive frame rates, and identical frames on a machine with no GPU |
 
 Every native capability has a **pure-Ruby fallback**, so the application runs —
@@ -231,23 +231,27 @@ measurement, and prints the machine beside the numbers; on the reference
 container a genome-wide scan runs at 30 to 36 Mb/s through the native kernel
 and 0.3 to 0.4 Mb/s through the pure-Ruby fallback. `packaging/verify.sh` builds twice and
 compares the digests, so reproducibility is checked rather than claimed.
-Signing is explicit: set `RBBIOLAB_SIGNING_KEY` for the AppImage or
-`RBBIOLAB_SIGNING_CERT` for the Windows launcher, and a build without a key
-says in plain words that it is unsigned.
+Signing is explicit: set `RBBIOLAB_SIGNING_KEY` for the AppImage, and a build
+without a key says in plain words that it is unsigned.
 
-Both packages carry their own interpreter. The AppImage holds Ruby, its
-standard library, the GUI gems, the GTK4 libraries and the typelibs, and its
-launcher runs that interpreter by its path; the Windows installer holds a
-portable Ruby pinned by digest and the GTK4 DLLs the gems load. A machine with
-no Ruby and no GTK4 runs either one — `packaging/smoke.sh` checks exactly that,
-by running the staged tree through a `PATH` with no interpreter on it. What is
-deliberately not bundled is the graphics stack: glibc, Mesa, libGL, the Vulkan
-ICDs, X11 and Wayland have to be the host's own.
+**The release is a Linux x86_64 AppImage and nothing else.** The Windows
+installer was withdrawn in 1.2.1 after four versions in which it never started
+on the one desktop that tried it; nothing in the code refuses Windows, and
+RbBioLab AI still runs there from a source checkout with the gems installed,
+but no package is built, signed or promised for it.
+
+The AppImage carries its own interpreter: Ruby, its standard library, the GUI
+gems, the GTK4 libraries and the typelibs, with its launcher running that
+interpreter by its path. A machine with no Ruby and no GTK4 runs it —
+`packaging/smoke.sh` checks exactly that, by running the staged tree through a
+`PATH` with no interpreter on it. What is deliberately not bundled is the
+graphics stack: glibc, Mesa, libGL, the Vulkan ICDs, X11 and Wayland have to be
+the host's own.
 
 Releases are built by CI. Pushing a version tag runs
 [`.github/workflows/release.yml`](.github/workflows/release.yml), which builds
-both artefacts on hosted runners, checks the Linux build twice over for
-reproducibility, signs each one where its key is in the repository's secrets,
+the AppImage on a hosted runner, checks it twice over for
+reproducibility, signs it where the key is in the repository's secrets,
 and leaves a draft release for a person to read and publish — it never
 publishes by itself and never signs with a key that is not there.
 [RELEASING.md](RELEASING.md) lists the secrets and settings only the repository

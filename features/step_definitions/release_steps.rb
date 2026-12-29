@@ -82,8 +82,8 @@ When("I read the release workflow") do
   @workflow = YAML.safe_load(@workflow_source, aliases: true)
 end
 
-Then("it builds both artefacts and leaves a draft release") do
-  expect(@workflow["jobs"].keys).to eq(%w[linux windows publish])
+Then("it builds the AppImage and leaves a draft release") do
+  expect(@workflow["jobs"].keys).to eq(%w[linux publish])
   expect(@workflow["jobs"]["publish"]["steps"].last["with"]["draft"]).to be true
 end
 

@@ -9,6 +9,26 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-29
+
+### Removed
+
+* **The Windows package is withdrawn** (asked for by Łukasz on 2026-12-29).
+  The `windows` job is gone from the release workflow and
+  `packaging/windows/` — the build script and the Inno Setup installer — is
+  deleted. Nothing is built, signed or promised for Windows, and the release
+  notes say so plainly. It was carried for four versions and never started on
+  the one desktop that tried it; a package promise half kept is worse than
+  none.
+* `WINDOWS_SIGNING_PFX_BASE64` and `WINDOWS_SIGNING_PASSWORD` are no longer
+  used and can be deleted from the repository's secrets.
+
+### Unchanged
+
+* **Nothing refuses the platform.** RbBioLab AI still runs on Windows from a
+  source checkout with the gems installed. What ended is the package, not the
+  support for running it.
+
 ## [1.2.0] - 2026-12-29
 
 The window opens files, keeps what is open, and asks for what a command needs.

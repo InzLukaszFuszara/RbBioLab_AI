@@ -1,7 +1,8 @@
 # ROADMAP
 
-Each version adds a coherent slice of function; every version is releasable as an
-AppImage (Linux) and an `.exe` (Windows / MSVC). Function-level descriptions live
+Each version adds a coherent slice of function; every version is releasable as a
+Linux x86_64 AppImage. The Windows package was withdrawn in v1.2.1 and nothing
+is built for it. Function-level descriptions live
 in [KNOWLEDGE.md](KNOWLEDGE.md); visual-test rules in [VISUAL.md](VISUAL.md).
 
 Legend: **[R]** Ruby core · **[N]** Rust native · **[G]** GTK4 GUI · **[V]** Vulkan renderer
@@ -702,6 +703,16 @@ apart.
 A command window is then a `Form` over a command's parameters and a `Result`
 over its answer, declared in one place, and the ten commands that already run
 from the ribbon become ordinary cases of it.
+
+## v1.2.1 — Linux only
+
+* **[P]** The Windows package is withdrawn (Łukasz, 2026-12-29). The `windows`
+  job is gone from the release workflow and `packaging/windows/` is deleted:
+  nothing is built, signed or promised for Windows, and the release notes say
+  so. It was carried for four versions and never started on the one desktop
+  that tried it; a half-kept package promise is worse than none
+* **[R]** Nothing refuses the platform. RbBioLab AI still runs on Windows from
+  a source checkout with the gems installed — what ended is the package
 
 ## v1.2.0 — Files, the project and the form framework *(released)*
 

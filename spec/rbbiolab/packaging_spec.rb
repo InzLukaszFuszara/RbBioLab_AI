@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 require "spec_helper"
+require "yaml"
 
 # v1.0.1's AppImage ran `exec ruby` and died on every host without one:
 # "AppRun: exec: ruby: not found". The packaging scripts cannot be run from a
@@ -14,7 +15,6 @@ RSpec.describe "what the packages carry" do
   end
 
   let(:appimage) { read("packaging/appimage/build.sh") }
-  let(:windows) { read("packaging/windows/build.ps1") }
 
   it "never asks the host for an interpreter" do
     # The launcher is written through a heredoc, so its variables are escaped.
@@ -33,7 +33,6 @@ RSpec.describe "what the packages carry" do
     # bin/rbbiolab resolves the library with require_relative("../lib/...").
     expect(read("bin/rbbiolab")).to include('require_relative "../lib/rbbiolab/cli"')
     expect(appimage).to include('"$appdir/usr/lib/rbbiolab/bin/"')
-    expect(windows).to include('"$stage\\bin\\rbbiolab"')
   end
 
   it "leaves the graphics stack to the host" do
@@ -41,28 +40,6 @@ RSpec.describe "what the packages carry" do
       expect(appimage).to include(library)
     end
     expect(appimage).to include("host_libraries")
-  end
-
-  it "pins the interpreter the Windows package carries" do
-    expect(windows).to match(/RubyDigest = "[0-9a-f]{64}"/)
-    expect(windows).to include("does not match the pinned digest")
-  end
-
-  it "builds a Windows installer rather than expecting one to be unpacked" do
-    expect(windows).to include("installer.iss")
-    installer = read("packaging/windows/installer.iss")
-    expect(installer).to include("PrivilegesRequired=lowest")
-    expect(installer).to include("RESEARCH USE ONLY")
-  end
-
-  it "calls every external program it needs by a path, not by a command object" do
-    # `& $command.FullName` is $null for what Get-Command returns, and
-    # PowerShell then reports only "an object that was not valid" — the failure
-    # that stopped release run #5.
-    code = windows.lines.reject { |line| line.strip.start_with?("#") }.join
-    expect(code).not_to match(/&\s+\$\w+\.FullName/)
-    expect(windows.scan(/Get-Command \S+/).length).to be >= 2
-    expect(windows).to include("-CommandType Application")
   end
 
   it "has a test that runs the staged tree with no interpreter on PATH" do
@@ -76,7 +53,6 @@ RSpec.describe "what the packages carry" do
     # prefix, which exists only on the build machine.
     expect(appimage).to include("$runtime/lib/ruby/$ruby_api")
     expect(appimage).to include("ruby_arch")
-    expect(windows).to include('%HERE%ruby\\lib\\ruby\\$apiVersion')
   end
 
   it "hides the build machine's interpreter while it tests the image" do
@@ -85,21 +61,25 @@ RSpec.describe "what the packages carry" do
     expect(smoke).to include("Hiding the build machine's interpreter")
     expect(smoke).to include("this run does not prove the image carries its own standard library")
   end
-  # 1.2.0's Windows package started its interpreter, found cairo.so, and died
-  # with "the specified procedure could not be found": the GTK libraries came
-  # from MSYS2 and what they load came from RubyInstaller, because ldd had
-  # resolved the shared names to the build machine's own Ruby. Either set
-  # works; the mixture does not.
-  describe "the Windows library closure" do
-    it "stages a dependency MSYS2 holds, wherever ldd resolved it" do
-      expect(windows).to include("if (-not (Test-Path (Join-Path \"$ucrt\\bin\" $name))) { continue }")
-      expect(windows).not_to match(%r{notmatch '/ucrt64/bin/'})
+  # The Windows package was withdrawn in 1.2.1 (Łukasz, 2026-12-29): the
+  # AppImage is the only package built. RbBioLab AI still runs on Windows from
+  # a source checkout — nothing refuses the platform — but nothing is built,
+  # signed or promised for it, and a half-kept package promise is worse than
+  # none.
+  describe "the packages that are built" do
+    it "builds the AppImage and nothing else" do
+      workflow = YAML.load_file(File.expand_path("../../.github/workflows/release.yml", __dir__))
+      expect(workflow["jobs"].keys).to eq(%w[linux publish])
     end
 
-    it "checks every staged library against the one the gems were built against" do
-      expect(windows).to include("Checking the staged library closure")
-      expect(windows).to match(/is not the library the gems were built against/)
-      expect(windows).to match(/throw "the staged libraries are a mixture/)
+    it "keeps no Windows packaging script to go stale" do
+      expect(Dir.exist?(File.expand_path("../../packaging/windows", __dir__))).to be(false)
+    end
+
+    it "says in the release notes that the release is Linux only" do
+      notes = read(".github/workflows/release.yml")
+      expect(notes).to include("**Linux only.**")
+      expect(notes).to include("runs on Windows from a source checkout")
     end
   end
 end

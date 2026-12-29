@@ -30,7 +30,7 @@ Feature: What the first stable release promises
 
   Scenario: A release is built from a tag and published by a person
     When I read the release workflow
-    Then it builds both artefacts and leaves a draft release
+    Then it builds the AppImage and leaves a draft release
     And it fails a tag that disagrees with the version in the source
 
   Scenario: An unsigned build says so
