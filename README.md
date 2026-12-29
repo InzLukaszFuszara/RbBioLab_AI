@@ -353,7 +353,9 @@ to the network.
 ## Documentation
 
 * [KNOWLEDGE.md](KNOWLEDGE.md) — project rules and the description of every function in the roadmap and the visual-test system
-* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v1.0 with growing feature coverage
+* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v1.1 with growing feature coverage,
+  then the plan for a complete GUI: every command of the command line mapped to
+  the window that will cover it
 * [VISUAL.md](VISUAL.md) — visual-test rules (PNG sequences, INFO / WARNING / ERROR)
 * [CHANGELOG.md](CHANGELOG.md) — what changed, per release
 * [RELEASING.md](RELEASING.md) — how a release is built, signed and published

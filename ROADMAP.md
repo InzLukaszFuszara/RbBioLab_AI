@@ -649,3 +649,253 @@ rest were engineering choices wearing a licence's clothes.
 * **The window is not the command line.** Most commands still need a file or a
   question answered, and say so instead of pretending. Opening files from the
   window, and saving a project from it, are the next versions' work
+
+---
+
+# The complete GUI
+
+Everything the application can do, it can do from the command line; the window
+can do about a tenth of it. These versions close that gap. The target is
+**parity**: for every command in `RbBioLab::CLI::COMMANDS` there is a window
+that takes the same inputs, shows the same answer and carries the same
+refusals, and the command line keeps working unchanged beside it.
+
+The plan is written as windows rather than as buttons because the ribbon is
+already complete — v1.1.0 connected all 79 of its buttons. What a button is
+missing is the window it should open.
+
+## How the windows are built
+
+Three pieces carry every window, and they are v1.2.0's whole content. Without
+them each of the sixty-six windows would be hand-written, and they would drift
+apart.
+
+* **`Gui::Document`** — what the window currently has open: a project, a target
+  sequence, a reference, a patient VCF, a guide set, a construct. A command
+  window reads its inputs from the document and writes its result back, so the
+  guide designer's selected guide is the off-target scanner's input without the
+  user naming it twice. The command line passes the same values as flags.
+* **`Gui::Form`** — a parameter form generated from the flag declarations in
+  `CLI::Options`, which become a shared table of name, type, default, choices
+  and help text. A flag is declared once and appears in both front ends: a new
+  flag gets its field in the window for free, and a flag without a field fails
+  a spec. Field kinds: text, number, bases, choice (from the domain's own list
+  of nucleases, serotypes, species, enzymes, hosts), file, directory, flag.
+* **`Gui::Result`** — the answer views: a sortable table, a keyed report, a
+  sequence strip, a map canvas, a structure canvas, a chart, and the raw JSON
+  the `--json` flag prints. Every view carries the rationale sentences the
+  domain layer attaches, because that text is the product.
+
+A command window is then a `Form` over a command's parameters and a `Result`
+over its answer, declared in one place, and the ten commands that already run
+from the ribbon become ordinary cases of it.
+
+## v1.2.0 — Files, the project and the form framework
+
+* **[G]** Open and save: FASTA, GenBank, GFF3, VCF, reference FASTA, genome
+  FASTA, project file, audit trail, protocol, inventory. Recent files. Save
+  and Save As, with the schema-2 migration already in `Project::Upgrade`
+* **[G]** `Gui::Document`, `Gui::Form`, `Gui::Result` as above
+* **[G]** Long commands — a genome-wide off-target scan, a report export — run
+  off the main loop with progress and a cancel that really cancels
+* **[G]** Errors arrive in the window as the sentences the domain layer wrote,
+  never as a backtrace
+* **[V]** `gui-open-save`, `gui-form-fields`, `gui-cancel-long-command`
+
+## v1.3.0 — Target and design windows
+
+Covers `strategy`, `guides`, `offtargets`, `outcomes`, `editors`, `pegrna`,
+`modulate`, `insert`.
+
+* **[G]** **Target** — gene, consequence, inheritance, zygosity, cell type,
+  evidence; the mechanism classification with its `:uncertain` verdict shown as
+  a verdict, not as a blank; the ranked strategies with the sentences behind
+  each
+* **[G]** **Guide designer** — the candidate table, sortable by any score
+  column, each row openable to its score breakdown and its variant notes;
+  selecting a guide puts it in the document
+* **[G]** **Off-target scanner** — a reference or a whole genome, mismatch and
+  bulge budgets, a progress bar over the records, the aligned site beside the
+  guide for every hit
+* **[G]** **Repair outcomes**, **Base editor**, **Prime editor**, **Modulator**,
+  **Integrase** — one window each, every model's `model_version` on the result
+  so a built-in heuristic is never mistaken for a licensed predictor
+* **[G]** **Wizard** — the existing wizard panel drives these windows in order
+  instead of describing them
+* **[V]** `gui-guides`, `gui-offtargets`, `gui-editors`
+
+## v1.4.0 — The construct studio
+
+Covers `donor`, `plasmid`, `digest`, `assemble`, `primers`, `optimise`,
+`cassette`, `synthesis`, `export`.
+
+* **[G]** **Donor designer** — homology arms, silent blocking changes, the ssODN
+  or plasmid form, with the edit it repairs towards
+* **[G]** **Plasmid map** — features, enzyme sites on both strands, selection
+  linked to the sequence strip; drawn circular once the instanced pipeline of
+  v0.5.1 lands, linearised until then, and the window says which it is
+* **[G]** **Digest**, **Assembly planner** (junction by junction, with the
+  bottom-strand rebuild that a flipped fragment needs), **Primer designer**,
+  **Codon optimiser** (with the sites no synonym can remove), **Synthesis
+  difficulty**, **Cassette builder** — and the parts catalogue shown as what it
+  is: length, source and licence, with the bases coming from the user's file
+* **[G]** **Export** — GenBank, FASTA, SBOL, order sheet
+* **[V]** `gui-plasmid-map`, `gui-assembly`
+
+## v1.5.0 — Delivery windows
+
+Covers `payload`, `aav`, `lnp`, `gold`, `vector`, `electroporation`, `animal`,
+`biodistribution`, `legal`.
+
+* **[G]** **Payload planner**, **AAV capacity**, **LNP**, **CRISPR-Gold**,
+  **Integrating vector**, **Electroporation** — each with the published study
+  behind its numbers
+* **[G]** **Animal dose** — species, route, weight; the window refuses a human
+  species in the same words as `Delivery::Animal`, and the refusal is part of
+  the window, not a dialog that can be dismissed. **No window of this
+  application calculates a dose for a person**
+* **[G]** **Biodistribution** — the tissue order a published study found, with
+  its citation, and no quantitative tissue value of our own
+* **[G]** **Regulatory path** — already runs; gains the jurisdiction picker and
+  keeps saying on every answer that it is a map of the statutes, not legal
+  advice
+* **[V]** `gui-delivery`, `gui-animal-refusal`
+
+## v1.6.0 — Validation windows
+
+Covers `tide`, `cleavage`, `amplicon`, `measured`, `structural`, `p53`,
+`readout`.
+
+* **[G]** **Sanger import** — the ABIF trace drawn, the TIDE decomposition
+  beside it, the fit quality printed, and a sample whose trace disagrees
+  upstream of the cut refused in the window
+* **[G]** **Cleavage assay**, **Amplicon NGS** (the editing rate always beside
+  the read count behind it), **Measured rates**, **Structural variants** (an
+  unsplit read read as an unsplit read), **p53 response**, **Readout**
+* **[G]** Charts through `Gui::Result`, not a new plotting stack
+* **[V]** `gui-sanger`, `gui-amplicon`
+
+## v1.7.0 — Model windows
+
+Covers `structure`, `complex`, `duplex`, `folding`, `mfe`, `secondary`,
+`dynamics`, `kinetics`, `view`.
+
+* **[G]** **Structure** — read a PDB or mmCIF file, or fetch one; chains,
+  residues, atoms, mean confidence, and the notes
+* **[G]** **Viewer** — the existing molecular viewer gains selection, chain
+  colouring and a residue readout
+* **[G]** **Complex**, **Hybridisation** (RNA:DNA table), **Folding / MFE /
+  Secondary structure** — the dot-bracket line drawn under its sequence in the
+  monospace style the panels now load, every fold still saying that the
+  absolute ΔG is not a measurement
+* **[G]** **Dynamics** — writes GROMACS and OpenMM inputs and says plainly that
+  nothing was simulated
+* **[G]** **Kinetics** — refuses a human species, as the module does
+* **[V]** `gui-structure`, `gui-folding`
+
+## v1.8.0 — Notebook, reproducibility and reports
+
+Covers `protocol`, `inventory`, `passages`, `register`, `pipeline`, `trail`,
+`report`.
+
+* **[G]** **Protocol editor** — steps, revisions, the SHA-256 that identifies a
+  frozen version, and the experiment that recorded it
+* **[G]** **Inventory** — stock as the sum of its movements, never negative;
+  add, consume, locate, lot and expiry
+* **[G]** **Passages** — population doublings from the split ratios
+* **[G]** **Register** — the project graph, and where it is incomplete, as a
+  drawing rather than a list
+* **[G]** **Pipeline writer** — Nextflow or Snakemake, images pinned by digest,
+  and nothing executed from the window
+* **[G]** **Audit trail** — seal and verify; the window shows that a trail was
+  changed and does not claim to show who changed it
+* **[G]** **Report export** — HTML or PDF through the project's own writer
+* **[V]** `gui-notebook`, `gui-trail`
+
+## v1.9.0 — Safety, law and programme windows
+
+Covers `safety`, `gmo`, `consent`, `privacy`, `committee`, `packet`,
+`programme`, `milestones`, `gate`, `models`, `studies`, `estimate`, `dossier`.
+
+Nine of these already answer from the ribbon. Here they become windows that
+take the project's own record and say what is missing from it.
+
+* **[G]** **Safety gate** — run against the open design, every flag with its
+  reason; a germline design is refused here as it is everywhere, and no setting
+  in this window can change that
+* **[G]** **GMO**, **Consent** (the six elements checked one by one),
+  **Privacy** (where the genetic data sits and on what ground; it sits in the
+  local project store and the window does not offer to send it anywhere),
+  **Committee**, **Packet**
+* **[G]** **Programme**, **Milestones**, **Gate**, **Animal models** (with what
+  each model cannot answer), **Safety studies**, **Estimate** (in ranges, with
+  no cost we were not quoted), **Dossier** (the five CTD modules, with what only
+  the sponsor can write left outstanding)
+* **[G]** None of these windows gives a compliance opinion, a legal opinion or
+  an assurance that a package suffices, and none files anything with anyone
+* **[V]** `gui-safety-gate`, `gui-compliance`
+
+## v2.0.0 — Parity
+
+* **[G]** Every command in `COMMANDS` has a window. A command added to the CLI
+  without a window fails a spec, the way a ribbon command without an answer
+  does now
+* **[G]** `cache`, `capabilities` and `version` become the window's own
+  **Reference data**, **Capabilities** and **About** windows; `gui`, `help` and
+  the flags belong to the front end itself
+* **[G]** Keyboard access to every command, and a preferences window for the
+  offline mode, the cache directory and the plug-in registries
+* **[V]** The whole visual suite re-run with each window driven through its own
+  controls
+
+### Window inventory
+
+One row per window, with the commands it covers. Sixty-six commands, thirty-one
+windows.
+
+| Window | Version | Commands |
+| --- | --- | --- |
+| Open / Save | v1.2.0 | *(the file flags of every command)* |
+| Target | v1.3.0 | `strategy` |
+| Guide designer | v1.3.0 | `guides` |
+| Off-target scanner | v1.3.0 | `offtargets` |
+| Repair outcomes | v1.3.0 | `outcomes` |
+| Base editor | v1.3.0 | `editors` |
+| Prime editor | v1.3.0 | `pegrna` |
+| Modulator | v1.3.0 | `modulate` |
+| Integrase | v1.3.0 | `insert` |
+| Donor designer | v1.4.0 | `donor` |
+| Plasmid map | v1.4.0 | `plasmid`, `digest` |
+| Assembly planner | v1.4.0 | `assemble`, `cassette` |
+| Primer designer | v1.4.0 | `primers` |
+| Codon optimiser | v1.4.0 | `optimise`, `synthesis` |
+| Export | v1.4.0 | `export` |
+| Delivery planner | v1.5.0 | `payload`, `aav`, `lnp`, `gold`, `vector`, `electroporation` |
+| Animal dose | v1.5.0 | `animal` |
+| Biodistribution | v1.5.0 | `biodistribution` |
+| Regulatory path | v1.5.0 | `legal` |
+| Sanger import | v1.6.0 | `tide`, `cleavage` |
+| Amplicon NGS | v1.6.0 | `amplicon`, `measured`, `structural` |
+| Response | v1.6.0 | `p53`, `readout` |
+| Structure | v1.7.0 | `structure`, `complex` |
+| Viewer | v1.7.0 | `view` |
+| Energetics | v1.7.0 | `duplex`, `folding`, `mfe`, `secondary` |
+| Simulation | v1.7.0 | `dynamics`, `kinetics` |
+| Notebook | v1.8.0 | `protocol`, `inventory`, `passages`, `register` |
+| Reproducibility | v1.8.0 | `pipeline`, `trail` |
+| Report | v1.8.0 | `report` |
+| Safety and compliance | v1.9.0 | `safety`, `gmo`, `consent`, `privacy`, `committee`, `packet` |
+| Programme | v1.9.0 | `programme`, `milestones`, `gate`, `models`, `studies`, `estimate`, `dossier` |
+| Reference data / Capabilities / About | v2.0.0 | `cache`, `capabilities`, `version` |
+
+`gui` and `help` have no window of their own: the first is how the window
+starts and the second is the command line's own summary.
+
+### Still not promised, after all of this
+
+* **The window will not be faster than the command line for a batch.** A
+  hundred loci is a shell loop, and the manual will say so
+* **No window scripts another program.** The pipeline writer writes a workflow
+  for someone else to run
+* **No window sends the project anywhere.** Genetic and patient data stays in
+  the local project store, and there is no upload button to add later
