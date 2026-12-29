@@ -107,9 +107,15 @@ module RbBioLab
                 { id: :assemble, label: "Assembly", action: "app.construct-assemble" },
                 { id: :primers, label: "Primers", action: "app.construct-primers" }
               ] },
+            { label: "Parts",
+              commands: [
+                { id: :cassette, label: "Cassette", action: "app.construct-cassette" }
+              ] },
             { label: "Sequence",
               commands: [
                 { id: :optimise, label: "Codon optimise", action: "app.construct-optimise" },
+                { id: :synthesis, label: "Synthesis difficulty",
+                  action: "app.construct-synthesis" },
                 { id: :export, label: "Export", action: "app.construct-export" }
               ] }
           ]

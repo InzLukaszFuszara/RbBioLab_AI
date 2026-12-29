@@ -654,7 +654,7 @@ rest were engineering choices wearing a licence's clothes.
   `Gui::CommandHost` gives the window the press, the button registry and the
   status line. A command added to the ribbon with no answer fails a spec
 * **[G]** One panel at a time: a second panel used to stack under the first
-* **[V]** `ribbon-commands` — all 79 buttons pressed through the widget's own
+* **[V]** `ribbon-commands` — all 81 buttons pressed through the widget's own
   `clicked` signal, with an ERROR for any that answers nothing. 22 scenarios
   in all
 
@@ -675,7 +675,7 @@ that takes the same inputs, shows the same answer and carries the same
 refusals, and the command line keeps working unchanged beside it.
 
 The plan is written as windows rather than as buttons because the ribbon is
-already complete — v1.1.0 connected all 79 of its buttons. What a button is
+already complete — v1.1.0 connected all of its buttons. What a button is
 missing is the window it should open.
 
 ## How the windows are built
@@ -780,10 +780,12 @@ and answer in it; 30 of the ribbon's commands now carry out their work.
 * **No progress bar over the records.** A genome scan runs off the main loop
   and can be cancelled, but it reports only when it is done
 
-## v1.4.0 — The construct studio
+## v1.4.0 — The construct studio *(released)*
 
 Covers `donor`, `plasmid`, `digest`, `assemble`, `primers`, `optimise`,
-`cassette`, `synthesis`, `export`.
+`cassette`, `synthesis`, `export`. Nine more commands open a window; 39 of the
+ribbon's commands carry out their work. The ribbon gained the two buttons it
+was missing, Cassette and Synthesis difficulty, so it now holds 81.
 
 * **[G]** **Donor designer** — homology arms, silent blocking changes, the ssODN
   or plasmid form, with the edit it repairs towards
@@ -796,7 +798,14 @@ Covers `donor`, `plasmid`, `digest`, `assemble`, `primers`, `optimise`,
   difficulty**, **Cassette builder** — and the parts catalogue shown as what it
   is: length, source and licence, with the bases coming from the user's file
 * **[G]** **Export** — GenBank, FASTA, SBOL, order sheet
-* **[V]** `gui-plasmid-map`, `gui-assembly`
+* **[V]** `construct-donor`, `construct-map`, `construct-cassette`. 30
+  scenarios in all
+
+### Still not promised
+
+* **The ring.** The map is drawn as a line and says so; the circular drawing
+  needs the instanced pipeline
+* **No drag on the map.** Features are listed and selectable, not dragged
 
 ## v1.5.0 — Delivery windows
 

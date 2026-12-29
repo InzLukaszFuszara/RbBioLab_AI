@@ -5,7 +5,7 @@
 require "rbbiolab/gui/commands"
 require "rbbiolab/gui/document"
 require "rbbiolab/gui/form"
-require "rbbiolab/gui/design_windows"
+require "rbbiolab/gui/windows"
 
 Then("the ribbon has the tabs {string}") do |titles|
   labels = RbBioLab::Gui::Ribbon::TABS.map { |tab| tab[:label] }
@@ -77,7 +77,7 @@ class RecordingWindow
   # The design windows ask for their parameters the same way; without a display
   # there is no form to fill in, so the stand-in records what was asked for.
   def ask_command(id)
-    form = RbBioLab::Gui::DesignWindows.form(id, @document)
+    form = RbBioLab::Gui::Windows.for(id).form(id, @document)
     @forms << form
     answer(id, "#{id}: #{form.needs || "press Run"}.")
   end
@@ -111,8 +111,14 @@ Then("the ones that cannot run yet say what to do next") do
     expect(response.text).to match(/needs|needed|cancelled|press Run|no project open/),
                              "#{response.id} says #{response.text.inspect}"
   end
-  with_cli = waiting.count { |_id, response| response.text.include?("rbbiolab ") }
-  expect(with_cli).to be > waiting.length / 2
+  # A command either has a window, and then it asks for its fields, or it has
+  # none yet, and then it names the command line that does the same work —
+  # where there is one. Neither may leave the user with nothing to do next.
+  waiting.each do |id, response|
+    next unless RbBioLab::Gui::Commands::NEEDS.dig(id, 1)
+
+    expect(response.text).to include("rbbiolab "), "#{id} says #{response.text.inspect}"
+  end
 end
 
 When("I press the command {string}") do |label|

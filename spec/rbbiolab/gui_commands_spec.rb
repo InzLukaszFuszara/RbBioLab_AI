@@ -6,7 +6,7 @@ require "spec_helper"
 require "rbbiolab/gui/commands"
 require "rbbiolab/gui/document"
 require "rbbiolab/gui/form"
-require "rbbiolab/gui/design_windows"
+require "rbbiolab/gui/windows"
 require "rbbiolab/cli"
 
 # The window these run against is a stand-in: the commands are checked here
@@ -51,7 +51,7 @@ class FakeWindow
   # The design windows ask for their parameters the same way; without a display
   # there is no form to fill in, so the stand-in records what was asked for.
   def ask_command(id)
-    form = RbBioLab::Gui::DesignWindows.form(id, @document)
+    form = RbBioLab::Gui::Windows.for(id).form(id, @document)
     @forms << form
     answer(id, "#{id}: #{form.needs || "press Run"}.")
   end
@@ -86,11 +86,11 @@ RSpec.describe RbBioLab::Gui::Commands do
   # the user away. The commands still waiting for a window say what they need
   # and name the command line that does the work today.
   it "tells a command that has no window yet what it needs" do
-    donor = commands.find { |command| command[:id] == :donor }
-    response = described_class.run(window, donor)
+    payload = commands.find { |command| command[:id] == :payload }
+    response = described_class.run(window, payload)
     expect(response).not_to be_done
-    expect(response.text).to include("needs an edit to repair towards")
-    expect(response.text).to include("rbbiolab donor")
+    expect(response.text).to include("needs")
+    expect(response.text).to include("rbbiolab payload")
   end
 
   it "opens a form for a command that has a window" do

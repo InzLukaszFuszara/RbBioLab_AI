@@ -54,6 +54,10 @@ module RbBioLab
       attr_accessor :construct
       # [Hash] the record, GenBank record, annotations and variants read in.
       attr_reader :records, :annotations, :variants, :paths
+      # [IO::Genbank::Record, nil] the GenBank record, when one was opened. A
+      # construct built from it keeps the features the file carried; one built
+      # from a FASTA record has only the bases.
+      attr_reader :genbank
 
       # :call-seq:
       #   Document.new(project: nil, sequence: nil, guides: []) -> document

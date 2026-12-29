@@ -22,6 +22,7 @@ module Visual
       notebook-record crispr-gold-plan compliance-packet translational-path
       rna-fold reference-sources ribbon-commands open-and-save command-form
       design-guides design-offtargets design-editors
+      construct-donor construct-map construct-cassette
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -616,6 +617,55 @@ module Visual
       answer = run_window(harness, :base_editor, { position: "60", to: "G" }, "Base editor")
       harness.finding(answer.to_s.include?("prime editing") ? :INFO : :ERROR,
                       "an impossible substitution answers #{answer.inspect}")
+      harness.finish
+    end
+
+    # The donor designer, driven through its own form: the template, the arms
+    # it is made of, and the silent changes that stop a re-cut.
+    def construct_donor
+      harness = GuiHarness.new("construct-donor")
+      open_example(harness)
+      harness.click("select the ribbon's Construct tab",
+                    expected: "the Construct tab shows its groups",
+                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:construct)
+      end
+      run_window(harness, :donor, { position: "120", to: "A" }, "Donor")
+      notes = harness.window.result&.notes.to_s
+      harness.finding(notes.match?(%r{arms \d+/\d+}) ? :INFO : :ERROR,
+                      "the template is shown with the length of each homology arm")
+      harness.finish
+    end
+
+    # The plasmid map and a digest: what is on the construct, and what an
+    # enzyme leaves of it, each end included.
+    def construct_map
+      harness = GuiHarness.new("construct-map")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:construct)
+      run_window(harness, :plasmid, { name: "pExample" }, "Plasmid editor")
+      result = harness.window.result
+      harness.finding(result&.notes.to_s.include?("drawn as a line") ? :INFO : :ERROR,
+                      "the map says which shape it is drawn as, so the line is not " \
+                      "mistaken for the ring")
+      run_window(harness, :digest, { enzymes: "EcoRI" }, "Digest")
+      columns = harness.window.result&.columns
+      harness.finding(columns.to_a.include?("LEFT") ? :INFO : :ERROR,
+                      "every fragment carries the end it is left with, which the next " \
+                      "step has to match")
+      harness.finish
+    end
+
+    # The cassette builder: a layout with its length and the source of every
+    # part, because no part sequence ships with the project.
+    def construct_cassette
+      harness = GuiHarness.new("construct-cassette")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:construct)
+      run_window(harness, :cassette, { marker: "PuroR" }, "Cassette")
+      lines = harness.window.result&.lines.to_s
+      harness.finding(lines.match?(/Addgene|licen/i) ? :INFO : :ERROR,
+                      "each part says where its bases come from and under which licence")
       harness.finish
     end
 
