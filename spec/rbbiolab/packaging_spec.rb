@@ -68,6 +68,21 @@ RSpec.describe "what the packages carry" do
   it "has a test that runs the staged tree with no interpreter on PATH" do
     smoke = read("packaging/smoke.sh")
     expect(smoke).to include("the test environment still has a Ruby on PATH")
-    expect(smoke).to include('env -i PATH="$work/bin"')
+    expect(smoke).to include("env -i PATH=")
+  end
+
+  it "names the bundled standard library, because the interpreter may not find it" do
+    # A Ruby built without --enable-load-relative looks under its build-time
+    # prefix, which exists only on the build machine.
+    expect(appimage).to include("$runtime/lib/ruby/$ruby_api")
+    expect(appimage).to include("ruby_arch")
+    expect(windows).to include('%HERE%ruby\\lib\\ruby\\$apiVersion')
+  end
+
+  it "hides the build machine's interpreter while it tests the image" do
+    smoke = read("packaging/smoke.sh")
+    expect(smoke).to include("unshare -m")
+    expect(smoke).to include("Hiding the build machine's interpreter")
+    expect(smoke).to include("this run does not prove the image carries its own standard library")
   end
 end

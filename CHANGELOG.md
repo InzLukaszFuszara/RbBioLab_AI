@@ -9,6 +9,32 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-29
+
+1.0.2's AppImage still did not run on a machine with no Ruby. It started the
+interpreter inside the image and then could not find the interpreter's own
+standard library:
+
+```
+`RubyGems' were not loaded.
+cannot load such file -- json (LoadError)
+```
+
+### Fixed
+
+* **The image names its own standard library.** A Ruby built without
+  `--enable-load-relative` — rbenv's, and most distribution builds — looks for
+  its standard library under the prefix it was *built* in. That prefix exists
+  on the build machine and nowhere else, so the image found the library there
+  and the user's desktop found nothing. `AppRun` now puts the bundled
+  `lib/ruby/<api>` and `lib/ruby/<api>/<arch>` on `RUBYLIB`, and the Windows
+  launchers do the same.
+* **The smoke test now proves what it claimed.** It passed on 1.0.2 only
+  because the build machine's interpreter was still visible to the image.
+  Where the kernel allows a private mount namespace, it covers that prefix
+  with an empty directory for the length of the test — which reproduces
+  1.0.2's failure exactly and passes on this version.
+
 ### Fixed
 
 * **The Windows installer step.** Release run #5 built the whole staged tree —

@@ -77,6 +77,7 @@ cp "$root/THIRD_PARTY_LICENSES.md" "$appdir/usr/share/licenses/rbbiolab/"
 # travel inside the image, and the launcher runs that one by its path.
 ruby_prefix="$(ruby -e 'require "rbconfig"; print RbConfig::TOPDIR')"
 ruby_api="$(ruby -e 'require "rbconfig"; print RbConfig::CONFIG["ruby_version"]')"
+ruby_arch="$(ruby -e 'require "rbconfig"; print RbConfig::CONFIG["arch"]')"
 runtime="$appdir/usr/ruby"
 
 echo "==> Staging the Ruby runtime from $ruby_prefix"
@@ -199,7 +200,12 @@ cat > "$appdir/AppRun" <<LAUNCHER
 set -euo pipefail
 here="\$(dirname "\$(readlink -f "\${0}")")"
 runtime="\$here/usr/ruby"
-export RUBYLIB="\$here/usr/lib/rbbiolab/lib\${RUBYLIB:+:\$RUBYLIB}"
+# The standard library is named explicitly. A Ruby built without
+# --enable-load-relative — rbenv's, and most distribution builds — looks for
+# its standard library under the prefix it was *built* in, which does not
+# exist on the machine this image runs on: the symptom is "RubyGems were not
+# loaded" followed by "cannot load such file -- json".
+export RUBYLIB="\$here/usr/lib/rbbiolab/lib:\$runtime/lib/ruby/$ruby_api:\$runtime/lib/ruby/$ruby_api/$ruby_arch\${RUBYLIB:+:\$RUBYLIB}"
 export RBBIOLAB_NATIVE_LIB="\$here/usr/lib/rbbiolab/lib/librbbiolab_native.so"
 export GEM_HOME="\$runtime/lib/ruby/gems/$ruby_api"
 export GEM_PATH="\$GEM_HOME"

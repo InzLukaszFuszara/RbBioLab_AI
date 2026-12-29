@@ -617,3 +617,15 @@ rest were engineering choices wearing a licence's clothes.
   notes say so rather than implying otherwise
 * **Reproducibility on Windows.** The script writes the same kind of manifest;
   no job compares two Windows builds yet
+
+## v1.0.3 — The image really does carry its interpreter
+
+* **[P]** `AppRun` and the Windows launchers name the bundled standard library
+  on `RUBYLIB`. A Ruby built without `--enable-load-relative` looks for its
+  standard library under the prefix it was built in, which exists only on the
+  build machine: 1.0.2 started its interpreter and then could not load `json`
+* **[P]** `packaging/smoke.sh` hides the build machine's interpreter in a
+  private mount namespace, so the test no longer passes because of something
+  that is only true where it runs. It reproduces 1.0.2's failure and passes on
+  1.0.3. Where the kernel refuses the namespace it says, loudly, that the run
+  proves less
