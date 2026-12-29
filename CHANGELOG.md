@@ -9,6 +9,63 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-29
+
+### Added
+
+* Engineering the effector protein (module 18), extending modules 3 and 5: the
+  editor stops being a name chosen from a registry and becomes a construct the
+  application lays out.
+* `Effector::Domains`: fourteen domains — enzymes, effectors, localisation
+  signals, epitope tags and control domains — and three linkers (GS, XTEN,
+  EAAAK), each with a length, a source and a licence. No sequence ships;
+  `Domains.load` takes the residues from the user's own file and refuses one
+  whose length is far from the catalogued value.
+* `Effector::Fusion`: the arrangement, its size in residues and bases, and what
+  each delivery route can carry. The AAV allowance is the coding room left
+  after the ITRs, a promoter and a polyA, so a 4.1 kb enzyme is reported as not
+  fitting a single vector.
+* `Effector::Split`: an intein split with Npu DnaE or Cfa DnaE, each half sized
+  against the cargo budget, checked against the domain architecture of SpCas9
+  and ABE8e, with the published split points offered first.
+* `Effector::Control`: dTAG and auxin degrons, AcrIIA4, Tet-On, rapamycin
+  dimerisation and tissue-restricted promoters, each with what it acts on, its
+  onset, what else has to be delivered and what has to be measured.
+* `Effector::Properties`: isoelectric point, net charge at a stated pH and the
+  windows where the sequence is unusually hydrophobic.
+* `Effector::Coding`: the v0.5 codon optimiser applied to the editor, with a
+  consensus scan for splice donors, acceptors and branch points and a Kozak
+  check at the start codon.
+* Six commands — `domains`, `fusion`, `split`, `switches`, `solubility` and
+  `coding` — and six windows in an Effector group on the Epigenome ribbon tab.
+* Visual scenarios `effector-fusion` and `intein-split`.
+
+### Changed
+
+* The command list of `rbbiolab help` moved into `CLI::Help`, so the class that
+  runs the commands stays within its length limit.
+* `--delivery` is reused for the route a construct's cargo is measured against,
+  rather than a second flag meaning the same thing.
+
+### Promises this version makes
+
+* **No protein sequence of anyone's editor ships.** The catalogue holds a
+  length, a source and a licence; a fusion with nothing loaded is reported as a
+  layout and a length, never as an assembled construct.
+* **Domain order is stated on every layout**, because a deaminase N-terminal to
+  the nickase is not the same editor as one C-terminal to it.
+* **A split point inside a functional domain is a warning, not a silent
+  answer**, and a point somebody has published is trusted over this
+  application's own boundary table.
+* **Reconstitution is measured, not predicted**: no split is reported as
+  working.
+* **An editor being off is a measurement, not a setting.** A ligand withdrawn
+  is not a protein degraded, and a persistence claim from v2.4.0 rests on the
+  second, not the first.
+* **No ΔΔG and no aggregation prediction.** The hydrophobic windows are a
+  composition statistic, and the reason no folding energy is given — it needs a
+  structure and a trained model — is stated in the answer.
+
 ## [2.5.0] - 2026-12-29
 
 ### Added

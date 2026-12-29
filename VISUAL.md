@@ -150,6 +150,8 @@ These are mandatory from v0.1 and must never regress:
 | `dcas9-binding-offtargets` | GUI | the binding scan with its seed column, no nuclease specificity score beside it, and the sentence saying why that score would be the wrong model |
 | `tad-neighbours` | GUI | every gene in the contact domain listed for a boundary target, with the sentence that a boundary is not a single-gene intervention |
 | `proteome-sources` | GUI | every proteome source with its licence on screen and the restricted ones marked, shown before anything is fetched |
+| `effector-fusion` | GUI | a fusion laid out on screen with its cargo budget, and the sentence that it is a layout and not an assembled construct |
+| `intein-split` | GUI | both halves checked against the AAV allowance, and a split inside a domain warned about in the title |
 | `vulkan-track-render` | render | the guide track draws and the camera pans |
 | `genome-track-render` | render | annotations, candidates and patient variants draw in one view |
 | `plasmid-map-render` | render | a plasmid draws linearised, and the report says it is linearised |
