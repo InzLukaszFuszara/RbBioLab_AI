@@ -11,6 +11,15 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ### Fixed
 
+* **The Windows installer step.** Release run #5 built the whole staged tree —
+  interpreter, gems, 63 GTK4 libraries, 21,485 files — and then stopped at
+  `& $iscc.FullName`, which is `$null`, because what `Get-Command` returns
+  carries `Source`, not `FullName`. PowerShell said only that the expression
+  "produced an object that was not valid". Inno Setup is now resolved to a
+  path, by name and then by its usual install locations, the path is printed,
+  and a run that produces no installer says what the output directory holds
+  instead.
+
 * **The release workflow's reproducibility check.** Run #4 failed it: each of
   the two comparison builds compiled the GUI gems again, and two compilations
   of the same extension do not produce the same bytes. The gems are compiled

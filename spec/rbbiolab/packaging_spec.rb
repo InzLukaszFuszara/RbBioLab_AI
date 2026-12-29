@@ -55,6 +55,16 @@ RSpec.describe "what the packages carry" do
     expect(installer).to include("RESEARCH USE ONLY")
   end
 
+  it "calls every external program it needs by a path, not by a command object" do
+    # `& $command.FullName` is $null for what Get-Command returns, and
+    # PowerShell then reports only "an object that was not valid" — the failure
+    # that stopped release run #5.
+    code = windows.lines.reject { |line| line.strip.start_with?("#") }.join
+    expect(code).not_to match(/&\s+\$\w+\.FullName/)
+    expect(windows.scan(/Get-Command \S+/).length).to be >= 2
+    expect(windows).to include("-CommandType Application")
+  end
+
   it "has a test that runs the staged tree with no interpreter on PATH" do
     smoke = read("packaging/smoke.sh")
     expect(smoke).to include("the test environment still has a Ruby on PATH")

@@ -229,18 +229,29 @@ Write-Host "    $((Get-Content $manifest).Count) file(s) recorded"
 
 # ---------------------------------------------------------------------------
 # The installer
-$iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+# A plain path, not a command object: `& $command.FullName` on what
+# Get-Command returns is $null — a CommandInfo has Source, not FullName — and
+# PowerShell then says only that "the expression after '&' ... produced an
+# object that was not valid", which is what stopped release run #5.
+$iscc = (Get-Command ISCC.exe -CommandType Application -ErrorAction SilentlyContinue).Source
 if (-not $iscc) {
-    $candidate = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-    if (Test-Path $candidate) { $iscc = Get-Item $candidate }
+    $iscc = @(
+        "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+        "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+        "${env:ProgramFiles(x86)}\Inno Setup 5\ISCC.exe"
+    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
 }
 $installer = $null
 if ($iscc) {
-    Write-Host "==> Building the installer"
-    & $iscc.FullName "/DAppVersion=$version" "/DStageDir=$((Resolve-Path $stage).Path)" `
+    Write-Host "==> Building the installer with $iscc"
+    & $iscc "/DAppVersion=$version" "/DStageDir=$((Resolve-Path $stage).Path)" `
         "/O$((Resolve-Path $OutputDirectory).Path)" "$root\packaging\windows\installer.iss"
     if ($LASTEXITCODE -ne 0) { throw "the installer did not build" }
     $installer = Join-Path (Resolve-Path $OutputDirectory) "RbBioLabAI-$version-x64-setup.exe"
+    if (-not (Test-Path $installer)) {
+        $produced = (Get-ChildItem $OutputDirectory | ForEach-Object { $_.Name }) -join ", "
+        throw "the installer was expected at $installer; the output directory holds: $produced"
+    }
 } else {
     Write-Warning "Inno Setup (ISCC.exe) is not installed; no installer was built. The staged folder at $stage is complete and runs with rbbiolab.cmd."
 }
