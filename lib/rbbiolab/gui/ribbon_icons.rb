@@ -63,7 +63,8 @@ module RbBioLab
         epitopes: "▢", neoantigens: "⍤", deimmunise: "⍥", immunity: "⎔", ligandome: "⏢",
         assays: "⍚", phasing: "⍜", peptides: "⌺", mosaic: "⊠",
         tools: "❖", database: "◩", methylome: "⌹", spectra: "⍡", provenance: "◪",
-        attributes: "✦", impurities: "⌵", stability: "⌷", biomarkers: "⌽", durability: "⌘"
+        attributes: "✦", impurities: "⌵", stability: "⌷", biomarkers: "⌽", durability: "⌘",
+        chain: "⛓", disagree: "⚡", allelic: "◖", verify: "◗", threshold: "⌼"
       }.freeze
 
       module_function

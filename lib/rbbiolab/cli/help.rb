@@ -66,6 +66,11 @@ module RbBioLab
           stability     where the protein is liable to change on the shelf
           biomarkers    what the patient's blood is asked, and what each answer is worth
           durability    whether an epigenetic effect holds, over the interval measured
+          chain         the causal chain with your own measurements on its levels
+          disagree      where the levels disagree, and what each disagreement points at
+          allelic       expression or methylation read per allele rather than per locus
+          verify        durability measured at three levels in parallel
+          threshold     how much protein the phenotype needed, in the system measured
             insert        a large insertion through a serine integrase
             outcomes      predicted repair products at a cut site
             offtargets    scan a reference, or a whole genome, for one protospacer

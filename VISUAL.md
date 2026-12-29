@@ -162,6 +162,8 @@ These are mandatory from v0.1 and must never regress:
 | `epigenetics-pipeline` | GUI | the decisions that change a workflow's answer shown as decisions, and the files named as a workflow rather than a run |
 | `product-attributes` | GUI | every attribute with what its measurement does not establish, compared against nothing because no limit is set here |
 | `complement-biomarkers` | GUI | the complement panel with each marker's sample handling beside it, and the baseline the comparison needs |
+| `causal-chain` | GUI | all six levels on screen with the unmeasured ones drawn as dashes, and the sentence that no level is inferred from the one above |
+| `disagreement-report` | GUI | the disagreement written out with what it points at and what would settle it, and no verdict on which measurement is wrong |
 | `vulkan-track-render` | render | the guide track draws and the camera pans |
 | `genome-track-render` | render | annotations, candidates and patient variants draw in one view |
 | `plasmid-map-render` | render | a plasmid draws linearised, and the report says it is linearised |
