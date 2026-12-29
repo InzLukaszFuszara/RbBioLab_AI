@@ -73,6 +73,24 @@ jobs:
           version="${{ steps.version.outputs.version }}"
           if [ "$tag" != "$version" ]; then
             echo "::error::tag $GITHUB_REF_NAME does not match lib/rbbiolab/version.rb ($version)"
+            # The usual cause is a tag put on a commit from before the version
+            # bump was merged, so the message says which commit was built and
+            # how to move the tag rather than leaving that to be worked out.
+            {
+              echo "### This tag builds the wrong commit"
+              echo
+              echo "\`$GITHUB_REF_NAME\` points at \`$GITHUB_SHA\`, where"
+              echo "lib/rbbiolab/version.rb says **$version**. Nothing was built or published."
+              echo
+              echo "Move the tag to the commit that carries version $tag:"
+              echo
+              echo '```sh'
+              echo "git fetch origin main"
+              echo "git tag -d $GITHUB_REF_NAME && git push origin :refs/tags/$GITHUB_REF_NAME"
+              echo "git tag -s $GITHUB_REF_NAME origin/main -m \"RbBioLab AI $tag\""
+              echo "git push origin $GITHUB_REF_NAME"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
 
