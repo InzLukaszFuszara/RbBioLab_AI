@@ -7,6 +7,7 @@ require_relative "parameters/sequence"
 require_relative "parameters/construct"
 require_relative "parameters/laboratory"
 require_relative "parameters/epigenome"
+require_relative "parameters/engineering"
 
 module RbBioLab
   # Every input the application takes, declared once.
@@ -39,7 +40,8 @@ module RbBioLab
       track: Epigenome::TRACK, methylation: Epigenome::METHYLATION,
       architecture: Epigenome::ARCHITECTURE, chromatin_design: Epigenome::DESIGN,
       epigenome_editing: Epigenome::EDITING, epigenome_marks: Epigenome::MARKS,
-      proteome: Epigenome::PROTEOME
+      proteome: Epigenome::PROTEOME, fusion: Engineering::FUSION,
+      effector_split: Engineering::SPLIT, effector_sequences: Engineering::SEQUENCES
     }.freeze
 
     # Every parameter, in declaration order.

@@ -77,6 +77,23 @@ listed with every plan; a pegRNA is reported with its primer binding site,
 reverse-transcriptase template and PE3 or PE3b nicking guide; and a cut is
 reported with the repair spectrum and the frameshift probability it implies.
 
+Build the editor itself, and find out before ordering whether it can be
+delivered:
+
+```sh
+bin/rbbiolab domains
+bin/rbbiolab fusion --nuclease dCas9 --effector KRAB --linker XTEN --delivery aav
+bin/rbbiolab split  --nuclease SpCas9
+bin/rbbiolab switches --control-method dTAG --duration 48
+bin/rbbiolab coding --coding editor.fa --upstream GCCACC
+```
+
+No protein sequence of anyone's editor ships with this application: the
+catalogue holds a length, a source and a licence, and the sequence comes from
+your own file. A layout with nothing loaded is reported as a layout and a
+length, never as an assembled construct, and the AAV budget already has the
+promoter and polyA taken out of it before anything is called a fit.
+
 Search a whole genome for off-targets, including the sites that only pair by
 looping a base out:
 
@@ -371,7 +388,7 @@ to the network.
 ## Documentation
 
 * [KNOWLEDGE.md](KNOWLEDGE.md) — project rules and the description of every function in the roadmap and the visual-test system
-* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v2.5.0, built and documented, then
+* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v2.6.0, built and documented, then
   two plans: the complete GUI (every command of the command line mapped to the
   window that covers it) and the scope extension of modules 14 to 25
   (v2.1.0 → v3.0.0: chromatin, the epigenome, the proteome and the pipelines

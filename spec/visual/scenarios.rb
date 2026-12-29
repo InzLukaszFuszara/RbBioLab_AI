@@ -34,7 +34,7 @@ module Visual
       chromatin-scored-guides closed-chromatin-warning
       epigenome-repression epigenome-activation
       epigenome-methylation dcas9-binding-offtargets tad-neighbours
-      proteome-sources
+      proteome-sources effector-fusion intein-split
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -967,6 +967,66 @@ module Visual
       harness.finding(notes.include?("No dataset ships with this application") ? :INFO : :ERROR,
                       "the window says nothing ships with the application")
       harness.expect_text("RESTRICTED", where: "the source table")
+      harness.finish
+    end
+
+    # Laying out a fusion through the window's own controls: the arrangement
+    # on screen, the cargo budget, and the sentence that says a layout with
+    # nothing loaded is not an assembled construct.
+    def effector_fusion
+      harness = GuiHarness.new("effector-fusion")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:epigenome)
+      run_window(harness, :domains, {}, "Editor domains")
+      listed = harness.window.result
+      harness.finding(Array(listed&.columns).include?("LICENCE") ? :INFO : :ERROR,
+                      "each domain is shown with its licence: " \
+                      "#{Array(listed&.columns).join(", ")}")
+      harness.finding(Array(listed&.rows).flatten.include?("not loaded") ? :INFO : :ERROR,
+                      "the window says no sequence is loaded rather than showing one")
+      run_window(harness, :fusion,
+                 { nuclease: "SpCas9", effector: "VPR", linker: "XTEN", delivery: "aav" },
+                 "Fusion layout")
+      fusion_findings(harness)
+      harness.finish
+    end
+
+    # What the fusion answer has to show on screen.
+    def fusion_findings(harness)
+      answer = harness.window.result
+      notes = Array(answer&.notes).join(" ")
+      harness.finding(answer&.title.to_s.include?("bases") ? :INFO : :ERROR,
+                      "the layout states its size in bases of coding sequence: #{answer&.title}")
+      harness.finding(notes.include?("does not fit") ? :INFO : :ERROR,
+                      "a construct too large for an AAV is told so before it is ordered")
+      harness.finding(notes.include?("Domain order changes activity") ? :INFO : :ERROR,
+                      "the window says that domain order changes activity")
+      harness.finding(notes.include?("not an assembled construct") ? :INFO : :ERROR,
+                      "the window says this is a layout and a length, not a construct")
+      harness.expect_text("XTEN", where: "the layout table")
+    end
+
+    # Splitting the editor: the two halves against the AAV allowance, a point
+    # inside a domain warned about, and reconstitution left as a measurement.
+    def intein_split
+      harness = GuiHarness.new("intein-split")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:epigenome)
+      run_window(harness, :split, { nuclease: "SpCas9", position: 574, intein: "Npu DnaE" },
+                 "Split the editor")
+      published = harness.window.result
+      harness.finding(Array(published&.rows).flatten.include?("fits") ? :INFO : :ERROR,
+                      "each half is checked against the AAV allowance on screen")
+      harness.finding(Array(published&.notes).join(" ").include?("measured, not predicted") ? :INFO : :ERROR,
+                      "the window says reconstitution is measured and not predicted")
+      run_window(harness, :split, { nuclease: "SpCas9", position: 820, intein: "Npu DnaE" },
+                 "Split the editor")
+      inside = harness.window.result
+      harness.finding(inside&.title.to_s.include?("fall inside a domain") ? :INFO : :ERROR,
+                      "a split through a domain is said so in the title: #{inside&.title}")
+      harness.finding(Array(inside&.notes).join(" ").include?("HNH") ? :INFO : :ERROR,
+                      "the domain the split falls inside is named")
+      harness.expect_text("820", where: "the split table")
       harness.finish
     end
 

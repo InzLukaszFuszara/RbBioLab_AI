@@ -133,6 +133,16 @@ module RbBioLab
                 { id: :protein, label: "Protein features", action: "app.proteome-protein" },
                 { id: :abundance, label: "Protein abundance", action: "app.proteome-abundance" },
                 { id: :partners, label: "Interaction partners", action: "app.proteome-partners" }
+              ] },
+            { label: "Effector",
+              commands: [
+                { id: :domains, label: "Editor domains", action: "app.effector-domains" },
+                { id: :fusion, label: "Fusion layout", action: "app.effector-fusion" },
+                { id: :split, label: "Split the editor", action: "app.effector-split" },
+                { id: :switches, label: "Turn the editor off", action: "app.effector-switches" },
+                { id: :solubility, label: "Solubility and charge",
+                  action: "app.effector-solubility" },
+                { id: :coding, label: "Coding sequence", action: "app.effector-coding" }
               ] }
           ]
         },
