@@ -156,6 +156,8 @@ These are mandatory from v0.1 and must never regress:
 | `imprinted-locus-warning` | GUI | the imprinting warning in the result title, with the parental allele that carries the mark named on screen |
 | `epitope-map` | GUI | the peptide list on screen with no binding score of the application's own, and the licences that are the reason for it |
 | `pre-existing-immunity` | GUI | every published figure with its assay and cohort, and the twentyfold disagreement between the studies in the title |
+| `long-read-phasing` | GUI | the phasing plan with coverage per allele, and the sentence that short reads cannot put sequence and methylation on one molecule |
+| `peptide-coverage-of-the-edit` | GUI | a tryptic digest that covers nothing of the edited region, said in the title, with the protease that would see it offered |
 | `vulkan-track-render` | render | the guide track draws and the camera pans |
 | `genome-track-render` | render | annotations, candidates and patient variants draw in one view |
 | `plasmid-map-render` | render | a plasmid draws linearised, and the report says it is linearised |

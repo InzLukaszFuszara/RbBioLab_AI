@@ -9,6 +9,46 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-29
+
+### Added
+
+* Multi-omic validation (module 21), extending module 7: which experiment
+  settles which question, and which questions the chosen experiments leave
+  untouched.
+* `Validation::Catalogue`: twelve assays — ATAC-seq and scATAC, CUT&RUN and
+  CUT&Tag, ChIP-seq against dCas9, WGBS, EM-seq and targeted bisulfite
+  amplicons, Hi-C and HiChIP, Multiome and scNMT-seq — each with what it
+  measures, how much material it needs, what it settles and what it cannot
+  settle, and a plan builder that carries the left-over questions of every
+  assay in it.
+* `Validation::LongRead`: the nanopore or PacBio run that puts sequence and
+  methylation on the same molecule, with coverage counted per allele and
+  raised for the share of cells carrying the edit.
+* `Validation::Proteotypic`: an in-silico digest with trypsin, Lys-C, Glu-C or
+  chymotrypsin, the peptides that cover the edited region, whether any of them
+  is of a usable length, whether it is unique in a proteome the user supplied,
+  and which other protease would see the region where this one sees nothing.
+* `Validation::Mosaic`: the distributions a bulk mean is consistent with, and
+  the assays that tell them apart.
+* Four commands — `assays`, `phasing`, `peptides` and `mosaic` — and four
+  windows in a Multi-omic group on the Validation tab.
+* Visual scenarios `long-read-phasing` and `peptide-coverage-of-the-edit`.
+
+### Promises this version makes
+
+* **An assay's silence is not an answer to a question it does not address.**
+  Every assay is carried with what it cannot settle, in a column of its own.
+* **Short reads cannot phase an edited allele with its epigenetic state**, and
+  the phasing answer says so rather than listing a short-read assay as an
+  alternative.
+* **A peptide list is a property of the protease, not of the protein.** Where
+  no usable peptide covers the edited region, the answer is that the assay
+  would report the edited and the unedited protein identically.
+* **A population mean is not a statement about any cell.**
+* Nothing here runs an instrument, processes raw data or sends a sample
+  anywhere.
+
 ## [2.8.0] - 2026-12-29
 
 ### Added

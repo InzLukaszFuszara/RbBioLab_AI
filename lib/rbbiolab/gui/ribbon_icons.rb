@@ -60,7 +60,8 @@ module RbBioLab
         domains: "▣", fusion: "⫘", split: "⋔", switches: "⏻", solubility: "◰", coding: "⬔",
         transcript: "⍉", truncation: "⌻", bystanders: "⍟", regulation: "◱",
         silencing: "◲", alleles: "⬕",
-        epitopes: "▢", neoantigens: "⍤", deimmunise: "⍥", immunity: "⎔", ligandome: "⏢"
+        epitopes: "▢", neoantigens: "⍤", deimmunise: "⍥", immunity: "⎔", ligandome: "⏢",
+        assays: "⍚", phasing: "⍜", peptides: "⌺", mosaic: "⊠"
       }.freeze
 
       module_function

@@ -52,6 +52,10 @@ module RbBioLab
           deimmunise    substitutions inside an epitope, with what each costs the protein
           immunity      what the population already carries, study by study
           ligandome     the immunopeptidomics experiment that tests the prediction
+          assays        what each validation assay settles, and what it cannot
+          phasing       the long-read run that phases an edit with its methylation
+          peptides      whether a targeted assay can see the edited region at all
+          mosaic        what a bulk mean is consistent with, cell by cell
             insert        a large insertion through a serine integrase
             outcomes      predicted repair products at a cut site
             offtargets    scan a reference, or a whole genome, for one protospacer
