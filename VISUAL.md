@@ -146,6 +146,9 @@ These are mandatory from v0.1 and must never regress:
 | `closed-chromatin-warning` | GUI | a target in closed chromatin: the candidate kept in the table with its reason, the alternatives offered, and the term described as a heuristic |
 | `epigenome-repression` | GUI | the effector catalogue, then a repressor placed against a start site: the distance column beside the sequence score, and the sentence that no double-strand break is not no risk |
 | `epigenome-activation` | GUI | the same window designing for VPR: the question stated as how much rather than whether, and no fold-change anywhere in the answer |
+| `epigenome-methylation` | GUI | the writer catalogue with the interval each effect was measured over, then a methylation plan: the CpGs in reach, the neighbouring gene inside the mark's spread, and no word claiming permanence |
+| `dcas9-binding-offtargets` | GUI | the binding scan with its seed column, no nuclease specificity score beside it, and the sentence saying why that score would be the wrong model |
+| `tad-neighbours` | GUI | every gene in the contact domain listed for a boundary target, with the sentence that a boundary is not a single-gene intervention |
 | `vulkan-track-render` | render | the guide track draws and the camera pans |
 | `genome-track-render` | render | annotations, candidates and patient variants draw in one view |
 | `plasmid-map-render` | render | a plasmid draws linearised, and the report says it is linearised |

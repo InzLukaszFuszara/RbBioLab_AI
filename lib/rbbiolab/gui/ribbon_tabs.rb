@@ -119,6 +119,13 @@ module RbBioLab
                 { id: :start_sites, label: "Start sites", action: "app.epigenome-tss" },
                 { id: :repress, label: "Repress a gene", action: "app.epigenome-repress" },
                 { id: :activate, label: "Activate a gene", action: "app.epigenome-activate" }
+              ] },
+            { label: "Marks",
+              commands: [
+                { id: :writers, label: "Writers and erasers", action: "app.epigenome-writers" },
+                { id: :mark, label: "Write or erase a mark", action: "app.epigenome-mark" },
+                { id: :boundary, label: "Domain boundary", action: "app.epigenome-boundary" },
+                { id: :binding, label: "Binding sites", action: "app.epigenome-binding" }
               ] }
           ]
         },

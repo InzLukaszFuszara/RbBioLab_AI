@@ -58,6 +58,7 @@ module RbBioLab
                   milestones gate models studies estimate dossier
                   biosamples chromatin access methylation cpg architecture elements
                   repeats clock effectors tss repress activate
+                  writers mark boundary binding
                   cache capabilities gui version help].freeze
 
     # :call-seq:
@@ -257,6 +258,10 @@ module RbBioLab
           tss           a gene's transcription start sites, and whether one can be chosen
           repress       guides for a repressor, placed against the start site
           activate      guides for an activator, placed against the start site
+          writers       the writers and erasers, and how durable each one was shown to be
+          mark          a plan for writing or erasing a mark, with what else is in reach
+          boundary      what targeting a domain boundary means: every gene in the domain
+          binding       where a dead Cas protein binds, which is not where a nuclease cuts
           insert        a large insertion through a serine integrase
           outcomes      predicted repair products at a cut site
           offtargets    scan a reference, or a whole genome, for one protospacer

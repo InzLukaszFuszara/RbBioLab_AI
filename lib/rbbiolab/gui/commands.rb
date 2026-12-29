@@ -86,7 +86,8 @@ module RbBioLab
                 add_experiment audit_trail
                 biosamples chromatin accessibility methylation cpg_islands
                 architecture elements repeats clock
-                effectors start_sites repress activate].freeze
+                effectors start_sites repress activate
+                writers mark boundary binding].freeze
 
       # Ids of the commands that ask the user for something first.
       def asks = ASKS
@@ -124,7 +125,8 @@ module RbBioLab
                    add_experiment audit_trail
                    biosamples chromatin accessibility methylation cpg_islands
                    architecture elements repeats clock
-                   effectors start_sites repress activate].freeze
+                   effectors start_sites repress activate
+                   writers mark boundary binding].freeze
 
       WINDOWS.each { |id| define_method("do_#{id}") { |window| window.ask_command(id) } }
       module_function(*WINDOWS.map { |id| "do_#{id}" })

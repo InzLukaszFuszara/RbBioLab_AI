@@ -33,6 +33,7 @@ module Visual
       epigenome-cell-type epigenome-evidence
       chromatin-scored-guides closed-chromatin-warning
       epigenome-repression epigenome-activation
+      epigenome-methylation dcas9-binding-offtargets tad-neighbours
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -943,6 +944,97 @@ module Visual
       harness.finding(Array(estimate&.notes).join(" ").include?("not quoted") ? :INFO : :ERROR,
                       "no cost is shown that was not quoted")
       harness.finish
+    end
+
+    # Writing methylation: the CpGs in reach, the neighbour inside the mark's
+    # spread, and the durability sentence that refuses to say permanent.
+    def epigenome_methylation
+      harness = GuiHarness.new("epigenome-methylation")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:epigenome)
+      harness.click("press Writers and erasers", expected: "the writers are listed",
+                                                 widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:status]) do
+        harness.window.click_command(:writers)
+      end
+      listed = harness.window.result
+      harness.finding(Array(listed&.columns).include?("MEASURED-OVER") ? :INFO : :ERROR,
+                      "durability is shown as the interval it was measured over: " \
+                      "#{Array(listed&.columns).join(", ")}")
+      run_window(harness, :mark,
+                 { writer: "CRISPRoff", cell_type: "hspc", gene: "HBB", chromosome: "chr11",
+                   sequence_start: 1, position: 150, genes: gene_track, top: 5 },
+                 "Write or erase a mark")
+      await_result(harness, "CRISPRoff")
+      table = harness.window.result
+      notes = Array(table&.notes).join(" ")
+      harness.finding(table&.title.to_s.match?(/\d+ CpG\(s\) in reach/) ? :INFO : :ERROR,
+                      "the CpGs in reach are on screen: #{table&.title.inspect}")
+      harness.finding(notes.include?("also inside: NEIGH") ? :INFO : :ERROR,
+                      "the neighbouring gene is listed without being asked about")
+      harness.finding(notes.include?("not as permanence") ? :INFO : :ERROR,
+                      "durability is not shown as permanence")
+      harness.finding(notes.match?(/permanent|forever|irreversible/i) ? :ERROR : :INFO,
+                      "no word in the answer claims permanence")
+      harness.expect_text("also inside", where: "the notes under the table")
+      harness.finish
+    end
+
+    # The off-target question this modality has of its own: binding, with the
+    # seed column and the sentence that says the nuclease score is wrong here.
+    def dcas9_binding_offtargets
+      harness = GuiHarness.new("dcas9-binding-offtargets")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:epigenome)
+      run_window(harness, :binding,
+                 { spacer: "GTTGGCCAATCTACTCCCAG", reference: File.join(EXAMPLES, "HBB_exon1.fa"),
+                   cell_type: "hspc", genes: gene_track, top: 10 }, "Binding sites")
+      await_result(harness, "binding site")
+      table = harness.window.result
+      notes = Array(table&.notes).join(" ")
+      harness.finding(Array(table&.columns).include?("SEED") ? :INFO : :ERROR,
+                      "the seed column is on screen: #{Array(table&.columns).join(", ")}")
+      harness.finding(Array(table&.columns).include?("SPEC") ? :ERROR : :INFO,
+                      "no nuclease specificity score is shown beside the binding sites")
+      harness.finding(notes.include?("the wrong model here") ? :INFO : :ERROR,
+                      "the window says the nuclease score is the wrong model")
+      harness.finding(notes.include?("not a measurement of occupancy") ? :INFO : :ERROR,
+                      "a count is not presented as occupancy")
+      harness.expect_text("SEED", where: "the binding table")
+      harness.finish
+    end
+
+    # A domain boundary is shared by everything in the domain, and the window
+    # lists them rather than answering about the target alone.
+    def tad_neighbours
+      harness = GuiHarness.new("tad-neighbours")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:epigenome)
+      run_window(harness, :boundary,
+                 { domains: domain_track, genes: gene_track, chromosome: "chr11",
+                   position: 1, cell_type: "hspc" }, "Domain boundary")
+      await_result(harness, "gene(s) in the domain")
+      table = harness.window.result
+      notes = Array(table&.notes).join(" ")
+      harness.finding(Array(table&.rows).length >= 2 ? :INFO : :ERROR,
+                      "every gene in the domain is listed: #{Array(table&.rows).length} row(s)")
+      harness.finding(notes.include?("not a single-gene intervention") ? :INFO : :ERROR,
+                      "the window says a boundary is not a one-gene intervention")
+      harness.finding(notes.include?("Measure every gene listed") ? :INFO : :ERROR,
+                      "the advice names what to measure")
+      harness.expect_text("not a single-gene intervention", where: "the notes under the table")
+      harness.finish
+    end
+
+    # A gene annotation and a contact domain over the example sequence. No
+    # annotation ships with the project, so the scenarios write their own.
+    def gene_track
+      @gene_track ||= write_track("genes.bed", "chr11\t150\t151\tHBB\t0\t+\n" \
+                                               "chr11\t550\t551\tNEIGH\t0\t-")
+    end
+
+    # One domain covering both of those genes.
+    def domain_track
+      @domain_track ||= write_track("domains.bed", "chr11\t0\t100000\tTAD1\t0\t.")
     end
 
     # Repressing a gene through the window's own controls: the placement

@@ -9,6 +9,51 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-29
+
+### Added
+
+* **Writing and erasing a mark** (module 16, second half). `Epigenome::Writers`
+  catalogues DNMT3A-3L, CRISPRoff, CRISPRon, TET1-CD, LSD1, HDAC3 and EZH2,
+  each with what it was shown to do, in what system, how far its mark was
+  reported to spread, and **how long the effect was measured over**.
+* `Design::MarkEdit`: a plan for writing or erasing a mark, with the CpG
+  density in reach of the effector, an estimate of how many sites would carry
+  the mark at the fraction promoter-methylation studies associate with
+  silencing, the guides placed around the aim, and the durability the choice of
+  writer makes, stated as a choice with what to record beside it.
+* `Epigenome::Neighbourhood`: **the genes inside the intervention, listed
+  without being asked for** — those inside the distance the mark was reported
+  to spread, and those inside the contact domain a boundary belongs to. A
+  neighbour nobody asked about is the neighbour that gets missed.
+* `Epigenome::Binding`: **the off-target model this modality needs**. dCas9
+  occupies partially complementary loci without cleaving them and brings its
+  effector to each one, and it tolerates more mismatches for binding than a
+  nuclease does for cutting. The scan reports the PAM-proximal seed, marks the
+  sites that sit near a start site, and says on every answer that a specificity
+  score from the nuclease designer is the wrong model here.
+* Commands `writers`, `mark`, `boundary` and `binding`, four windows in the
+  Epigenome tab's new Marks group (the ribbon now holds 101 commands),
+  `features/epigenome_marks.feature`, and the visual scenarios
+  `epigenome-methylation`, `dcas9-binding-offtargets` and `tad-neighbours`.
+
+### What this version refuses to do
+
+* **It does not call a silencing permanent.** Durability is reported as the
+  interval it was measured over, reactivation is reported where it was looked
+  for, and a spec fails on the words permanent, forever and irreversible
+  anywhere in the catalogue or in a window's text.
+* **Heritable means mitotic.** Every answer that mentions heritability says it
+  means through cell division in the cells treated, not inherited by anyone's
+  children; transgenerational epigenetic inheritance in humans is carried as
+  contested, and the germline refusal is not reduced by any of it.
+* **The thinnest number is labelled as thin.** How many methylated CpGs hold a
+  gene down is a rule of thumb, reported as inferred with the sentence that
+  says what it rests on, and a window with too few CpGs says the design may
+  have had no substrate rather than no activity.
+* **No single specificity score for binding.** A number there would be read as
+  the nuclease score, which is the model this module exists to replace.
+
 ## [2.3.0] - 2026-12-29
 
 ### Added
