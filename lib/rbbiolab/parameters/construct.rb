@@ -77,6 +77,8 @@ module RbBioLab
       DELIVERY = [
         { key: :payload, flag: "--payload", arg: "NAME", kind: :choice,
           choices: %w[rnp mrna plasmid], help: "rnp, mrna or plasmid" },
+        { key: :donor, flag: "--donor", arg: "NAME", kind: :choice,
+          choices: %w[ssodn none], help: "donor carried on a gold particle" },
         { key: :tissue, flag: "--tissue", arg: "NAME", kind: :text,
           help: "tissue the vector must reach" },
         { key: :serotype, flag: "--serotype", arg: "NAME", kind: :text,

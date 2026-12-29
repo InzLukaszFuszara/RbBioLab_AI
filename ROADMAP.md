@@ -807,10 +807,11 @@ was missing, Cassette and Synthesis difficulty, so it now holds 81.
   needs the instanced pipeline
 * **No drag on the map.** Features are listed and selectable, not dragged
 
-## v1.5.0 — Delivery windows
+## v1.5.0 — Delivery windows *(released)*
 
 Covers `payload`, `aav`, `lnp`, `gold`, `vector`, `electroporation`, `animal`,
-`biodistribution`, `legal`.
+`biodistribution`, `legal`. Nine more commands open a window; 46 of the
+ribbon's commands carry out their work.
 
 * **[G]** **Payload planner**, **AAV capacity**, **LNP**, **CRISPR-Gold**,
   **Integrating vector**, **Electroporation** — each with the published study
@@ -824,7 +825,14 @@ Covers `payload`, `aav`, `lnp`, `gold`, `vector`, `electroporation`, `animal`,
 * **[G]** **Regulatory path** — already runs; gains the jurisdiction picker and
   keeps saying on every answer that it is a map of the statutes, not legal
   advice
-* **[V]** `gui-delivery`, `gui-animal-refusal`
+* **[V]** `delivery-planner-window`, `delivery-animal-refusal`. 32 scenarios
+  in all
+
+### Still not promised
+
+* **No comparison between routes.** Each window answers for the route it was
+  asked about; putting two side by side is later work
+* **No dose for a person, in any window, ever.** This is not a gap to fill
 
 ## v1.6.0 — Validation windows
 

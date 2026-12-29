@@ -23,6 +23,7 @@ module Visual
       rna-fold reference-sources ribbon-commands open-and-save command-form
       design-guides design-offtargets design-editors
       construct-donor construct-map construct-cassette
+      delivery-planner-window delivery-animal-refusal
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -666,6 +667,47 @@ module Visual
       lines = harness.window.result&.lines.to_s
       harness.finding(lines.match?(/Addgene|licen/i) ? :INFO : :ERROR,
                       "each part says where its bases come from and under which licence")
+      harness.finish
+    end
+
+    # The delivery planner driven through its own forms: the payload, then an
+    # AAV cargo that does not fit.
+    def delivery_planner_window
+      harness = GuiHarness.new("delivery-planner-window")
+      open_example(harness)
+      harness.click("select the ribbon's Delivery tab",
+                    expected: "the Delivery tab shows its groups",
+                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:delivery)
+      end
+      run_window(harness, :payload, { payload: "rnp" }, "Payload")
+      harness.finding(harness.window.result&.lines.to_s.include?("Persistence") ? :INFO : :ERROR,
+                      "the payload says what the format costs, not only what it is")
+      run_window(harness, :aav, { tissue: "liver", cargo: "6000" }, "AAV")
+      lines = harness.window.result&.lines.to_s
+      harness.finding(lines.match?(/Strategy: \w+ in \d+ vector/) ? :INFO : :ERROR,
+                      "a cargo that does not fit is answered with a strategy, " \
+                      "not with a number it cannot carry")
+      harness.finish
+    end
+
+    # The refusal a dose for a person answers with, as the user sees it: in
+    # the window, where it cannot be dismissed.
+    def delivery_animal_refusal
+      harness = GuiHarness.new("delivery-animal-refusal")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:delivery)
+      run_window(harness, :animal_dose, { species: "mouse", weight: "0.02" }, "Animal dose")
+      harness.finding(harness.window.result&.refusal? == false ? :INFO : :ERROR,
+                      "an animal is answered with the dose a study of that species used")
+      run_window(harness, :animal_dose, { species: "human" }, "Animal dose")
+      result = harness.window.result
+      shown = result&.lines.to_s
+      harness.finding(result&.refusal? ? :INFO : :ERROR,
+                      "a person is refused, and the refusal is the answer in the window")
+      harness.finding(shown.include?("does not calculate a dose for a person") ? :INFO : :ERROR,
+                      "the refusal says in the window why: #{shown[0, 80].inspect}")
+      harness.expect_text("does not calculate a dose for a person", where: "the result pane")
       harness.finish
     end
 

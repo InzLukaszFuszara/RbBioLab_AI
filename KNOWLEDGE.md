@@ -759,6 +759,11 @@ before it is implemented; the roadmap version in brackets says when it lands.
 * `Gui::MainWindow#show_wizard` / `#select_wizard_step` **[v0.3]** — the wizard panel
   and its steps, which the `wizard-strategy` visual scenario drives.
 * `Gui::PlasmidEditor` **[v0.5]** — plasmid maps.
+* `Gui::DeliveryWindows` **[v1.5]** — the windows of the Delivery tab and the
+  regulatory path. The no-human-dose refusal is raised in the domain layer and
+  shown in the window as a refusal, never as a dialog; biodistribution adds no
+  quantitative value of its own; the regulatory answer carries the "map of the
+  statutes, not legal advice" line every time.
 * `Gui::Windows` **[v1.4]** — which group holds a command's window. Whoever
   opens one asks here rather than naming a group.
 * `Gui::ConstructWindows` **[v1.4]** — the windows of the Construct tab, built

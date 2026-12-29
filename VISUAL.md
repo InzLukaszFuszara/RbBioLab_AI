@@ -126,6 +126,8 @@ These are mandatory from v0.1 and must never regress:
 | `construct-donor` | GUI | the donor designer driven through its own form: the template and the length of each arm |
 | `construct-map` | GUI | the plasmid map and a digest, each fragment with the end it is left with |
 | `construct-cassette` | GUI | a cassette as a layout with its length, and the source and licence of every part |
+| `delivery-planner-window` | GUI | the payload and an AAV cargo that does not fit, each answered through the window's own form |
+| `delivery-animal-refusal` | GUI | an animal dose beside the refusal a dose for a person answers with, shown in the window |
 | `vulkan-track-render` | render | the guide track draws and the camera pans |
 | `genome-track-render` | render | annotations, candidates and patient variants draw in one view |
 | `plasmid-map-render` | render | a plasmid draws linearised, and the report says it is linearised |

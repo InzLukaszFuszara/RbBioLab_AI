@@ -9,6 +9,40 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-29
+
+The delivery commands have windows. Forty-six of the ribbon's commands carry
+out their work now, where thirty-nine did in 1.4.0.
+
+### Added
+
+* **Nine windows** of the Delivery tab and the regulatory path beside them:
+  the payload planner, AAV capacity, the LNP formulation, CRISPR-Gold, the
+  integrating vector, electroporation, the animal dose, biodistribution and
+  the jurisdiction's path. Each calls the domain code the command line calls.
+* **The no-human-dose refusal is part of the window.** A human species under
+  any of its names — human, person, patient, homo_sapiens — is refused by
+  `Delivery::Animal` and `Delivery::Gold` in the domain layer, and the window
+  shows the refusal as its answer, in the window, with the reason. It is not a
+  dialog that can be dismissed, and no field in any window reaches the
+  decision. **No window of this application calculates a dose for a person.**
+* **Biodistribution adds no number of its own.** The window shows the tissue
+  order a published study found, with its citation, or hands the user's own
+  measurements back with their denominator.
+* **The regulatory path gained its jurisdiction picker**, and the line saying
+  it is a map of the statutes and not legal advice now travels with every
+  answer rather than with the button.
+* Two visual scenarios — `delivery-planner-window` and
+  `delivery-animal-refusal` — the second of which presses Run on a dose for a
+  person and photographs what comes back.
+
+### Fixed
+
+* **`--donor` was read but never declared.** `rbbiolab gold` read a
+  `--donor` option that no parameter declared, so the flag was silently
+  ignored and the particle always carried the default. It is a declared
+  parameter now, which is what makes it a field in the window too.
+
 ## [1.4.0] - 2026-12-29
 
 The construct studio has windows. Thirty-nine of the ribbon's commands carry
