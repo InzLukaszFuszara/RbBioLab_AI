@@ -32,13 +32,6 @@ module RbBioLab
       # line that does the same work now. The text is what the window shows.
       NEEDS = {
         apply_variants: ["a patient VCF and a guide set", "rbbiolab guides --vcf patient.vcf"],
-        donor: ["an edit to repair towards", "rbbiolab donor --gene HBB --edit GAG>GTG"],
-        plasmid: ["a construct to map", "rbbiolab plasmid --file construct.gb"],
-        digest: ["a construct and an enzyme", "rbbiolab digest --file construct.gb --enzyme EcoRI"],
-        assemble: ["the fragments to assemble", "rbbiolab assemble --file construct.gb"],
-        primers: ["a region to amplify", "rbbiolab primers --file construct.gb --from 1 --to 500"],
-        optimise: ["a coding sequence", "rbbiolab optimise --file cds.fa --host human"],
-        export: ["a construct to export", "rbbiolab export --file construct.gb --format sbol"],
         payload: ["a payload to plan", "rbbiolab payload --editor spcas9 --donor ssodn"],
         aav: ["a cargo to fit in a capsid", "rbbiolab aav --serotype AAV9 --cargo 4000"],
         lnp: ["a payload for the particle", "rbbiolab lnp --payload mrna"],
@@ -121,7 +114,9 @@ module RbBioLab
       ASKS = %i[open_fasta open_genbank load_gff3 load_vcf open_project save_project
                 choose_nuclease choose_assembly offline_mode
                 target_context mechanism strategy wizard find_guides scan_offtargets
-                repair_outcomes base_editor prime_editor modulator integrase].freeze
+                repair_outcomes base_editor prime_editor modulator integrase
+                donor plasmid digest assemble primers optimise cassette synthesis
+                export].freeze
 
       # Ids of the commands that ask the user for something first.
       def asks = ASKS
@@ -144,7 +139,9 @@ module RbBioLab
       # Run is pressed; DesignWindows holds what each asks for and what it
       # answers.
       WINDOWS = %i[target_context mechanism strategy wizard find_guides scan_offtargets
-                   repair_outcomes base_editor prime_editor modulator integrase].freeze
+                   repair_outcomes base_editor prime_editor modulator integrase
+                   donor plasmid digest assemble primers optimise cassette synthesis
+                   export].freeze
 
       WINDOWS.each { |id| define_method("do_#{id}") { |window| window.ask_command(id) } }
       module_function(*WINDOWS.map { |id| "do_#{id}" })

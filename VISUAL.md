@@ -123,6 +123,9 @@ These are mandatory from v0.1 and must never regress:
 | `design-guides` | GUI | the guide designer driven through its own form: candidates, their scores, and the model that ranked them |
 | `design-offtargets` | GUI | an off-target scan, each hit with its bulge beside its mismatches |
 | `design-editors` | GUI | repair outcomes with their frameshift, and a substitution no base editor can make |
+| `construct-donor` | GUI | the donor designer driven through its own form: the template and the length of each arm |
+| `construct-map` | GUI | the plasmid map and a digest, each fragment with the end it is left with |
+| `construct-cassette` | GUI | a cassette as a layout with its length, and the source and licence of every part |
 | `vulkan-track-render` | render | the guide track draws and the camera pans |
 | `genome-track-render` | render | annotations, candidates and patient variants draw in one view |
 | `plasmid-map-render` | render | a plasmid draws linearised, and the report says it is linearised |
@@ -152,7 +155,7 @@ legible and in the right place.
 **A scenario that drives a control must drive the control, not the method
 behind it** (from v1.1.0). Calling `window.show_sources(...)` proves that the
 panel draws; it proves nothing about the button that is supposed to open it.
-Every one of the ribbon's 79 buttons was drawn, named and photographed up to
+Every one of the ribbon's 81 buttons was drawn, named and photographed up to
 v1.0.3 while connected to nothing, and no scenario could see it. A scenario
 that claims a control works presses it — `MainWindow#click_command` emits the
 widget's own `clicked` signal — and checks what came back; a control that

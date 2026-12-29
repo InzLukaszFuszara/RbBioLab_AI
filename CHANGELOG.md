@@ -9,6 +9,36 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-29
+
+The construct studio has windows. Thirty-nine of the ribbon's commands carry
+out their work now, where thirty did in 1.3.0.
+
+### Added
+
+* **Nine windows** of the Construct tab, each a form of parameters the command
+  line also takes and a runner that calls the same domain code:
+  * **Donor designer** — the template with the length of each homology arm,
+    and every silent blocking change with the reason it is there.
+  * **Plasmid map** — what is on the construct. The window says it is drawn as
+    a line and that the ring needs the instanced pipeline, so a line is never
+    mistaken for a map of a circular plasmid.
+  * **Digest** — every fragment with the end it is left with, because an
+    overhang is what the next step has to match.
+  * **Assembly planner**, **Primer designer**, **Codon optimiser** (with the
+    sites no synonym can remove), **Synthesis difficulty**.
+  * **Cassette builder** — the layout, its length, what it fits in, and the
+    source and licence of every part. No part sequence ships with the project,
+    so a cassette is a layout until the user supplies the bases.
+  * **Export** — GenBank, SBOL or an order sheet, written where the user said
+    and nowhere else; the answer says nothing was sent anywhere.
+* **Two buttons the ribbon was missing**, Cassette and Synthesis difficulty.
+  The ribbon now holds 81.
+* `Gui::Windows` says which group runs a command, so a window can move between
+  groups without its caller knowing.
+* Three visual scenarios — `construct-donor`, `construct-map`,
+  `construct-cassette` — each driven through the window's own controls.
+
 ## [1.3.1] - 2026-12-29
 
 ### Fixed

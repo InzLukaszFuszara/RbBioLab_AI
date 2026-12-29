@@ -4,7 +4,7 @@
 
 require_relative "form"
 require_relative "result"
-require_relative "design_windows"
+require_relative "windows"
 
 module RbBioLab
   module Gui
@@ -65,7 +65,7 @@ module RbBioLab
       # open, and a Run that carries the command out and shows its answer.
       def ask_command(id)
         id = id.to_sym
-        form = DesignWindows.form(id, @document)
+        form = Windows.for(id).form(id, @document)
         show_form(form, run: ->(values) { run_command(id, values) })
         Commands::Response.new(id: id, kind: :needs,
                                text: "#{id.to_s.tr("_", " ").capitalize}: " \
@@ -78,12 +78,13 @@ module RbBioLab
       def run_command(id, values)
         return run_wizard(values) if id == :wizard
 
-        if DesignWindows.long?(id, @document)
-          start_work(DesignWindows.label(id)) { |token| DesignWindows.run(id, @document, values, token) }
-          return "#{DesignWindows.label(id)}… press Cancel to stop it."
+        windows = Windows.for(id)
+        if windows.long?(id, @document)
+          start_work(windows.label(id)) { |token| windows.run(id, @document, values, token) }
+          return "#{windows.label(id)}… press Cancel to stop it."
         end
 
-        result = DesignWindows.run(id, @document, values)
+        result = windows.run(id, @document, values)
         show_result(result)
         result.summary
       rescue RbBioLab::Error => e

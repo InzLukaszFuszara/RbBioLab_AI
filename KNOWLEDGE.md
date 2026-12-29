@@ -759,6 +759,12 @@ before it is implemented; the roadmap version in brackets says when it lands.
 * `Gui::MainWindow#show_wizard` / `#select_wizard_step` **[v0.3]** — the wizard panel
   and its steps, which the `wizard-strategy` visual scenario drives.
 * `Gui::PlasmidEditor` **[v0.5]** — plasmid maps.
+* `Gui::Windows` **[v1.4]** — which group holds a command's window. Whoever
+  opens one asks here rather than naming a group.
+* `Gui::ConstructWindows` **[v1.4]** — the windows of the Construct tab, built
+  exactly as the design ones are. The cassette window shows the parts
+  catalogue as what it is: length, source and licence, with the bases coming
+  from the user's own file.
 * `Gui::DesignWindows` **[v1.3]** — the windows of the Home and Design tabs:
   `ASKS` says what each asks for and what it cannot run without, `form` prefills
   one from what the window has open, `run` carries it out and answers with a
