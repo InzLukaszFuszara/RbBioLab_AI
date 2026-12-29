@@ -9,6 +9,8 @@ require_relative "cli/options"
 require_relative "cli/epigenome"
 require_relative "cli/epigenome_editing"
 require_relative "cli/proteome"
+require_relative "cli/engineering"
+require_relative "cli/help"
 require_relative "cli/editors"
 require_relative "cli/cloning"
 require_relative "cli/delivery"
@@ -47,6 +49,8 @@ module RbBioLab
     include Epigenome
     include EpigenomeEditing
     include Proteome
+    include Engineering
+    include Help
 
     # Commands the CLI understands. A backslash inside %w[] escapes the newline
     # into a word of its own, so the lines are not continued here.
@@ -62,6 +66,7 @@ module RbBioLab
                   repeats clock effectors tss repress activate
                   writers mark boundary binding
                   proteome protein abundance partners
+                  domains fusion split switches solubility coding
                   cache capabilities gui version help].freeze
 
     # :call-seq:
@@ -244,56 +249,6 @@ module RbBioLab
     def command_help(_options)
       @out.puts(help_commands)
       @out.puts(help_options)
-    end
-
-    # The command list of +rbbiolab help+.
-    def help_commands
-      <<~TEXT
-        Usage: rbbiolab <command> [options]
-
-        Commands:
-          strategy      classify the disease mechanism and rank editing strategies
-          guides        design and rank guide candidates for a target sequence
-          editors       base-editor designs for one substitution
-          pegrna        prime-editing designs for a substitution, insertion or deletion
-          modulate      CRISPRa, CRISPRi or epigenome guides against a TSS
-          effectors     the repressor and activator domains, and what each was shown to do
-          tss           a gene's transcription start sites, and whether one can be chosen
-          repress       guides for a repressor, placed against the start site
-          activate      guides for an activator, placed against the start site
-          writers       the writers and erasers, and how durable each one was shown to be
-          mark          a plan for writing or erasing a mark, with what else is in reach
-          boundary      what targeting a domain boundary means: every gene in the domain
-          binding       where a dead Cas protein binds, which is not where a nuclease cuts
-          proteome      which source provides which proteome data, and on what terms
-          protein       what a protein is made of, from your own UniProt download
-          abundance     how much protein there is in one tissue, and where in the cell
-          partners      what a protein associates with, and what complexes it sits in
-          insert        a large insertion through a serine integrase
-          outcomes      predicted repair products at a cut site
-          offtargets    scan a reference, or a whole genome, for one protospacer
-          gold          a CRISPR-Gold particle for a tissue, with its published dose
-          legal         the regulatory path for a somatic design in a jurisdiction
-          protocol      build or revise a versioned protocol
-          inventory     add to, take from or list the freezer
-          passages      a lineage's passages, in population doublings
-          register      the project's graph and where it is incomplete
-          pipeline      write a Nextflow or Snakemake workflow
-          trail         seal an audit trail, or verify a sealed one
-          report        export the record behind an experiment, as HTML or PDF
-          synthesis     what makes a sequence hard to order from a vendor
-          gmo           whether the work makes a modified organism, and what follows
-          consent       what a consent record carries, and what is missing
-          privacy       where the project's genetic data sits, and on what ground
-          committee     which committee decides, and what it is owed
-          programme     what a development programme has to produce
-          packet        assemble the committee submission packet
-          safety        run the safety gate on a design
-          cache         report what the local reference-data cache holds
-          capabilities  report native, render and GUI capabilities
-          gui           start the GTK4 application
-          version       print the version
-      TEXT
     end
 
     # The option list of +rbbiolab help+, built from the one declaration of

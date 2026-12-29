@@ -949,8 +949,8 @@ take the project's own record and say what is missing from it.
 
 ### Window inventory
 
-One row per window, with the commands it covers. Eighty-seven commands,
-eighty-six windows (the nine of v2.1.0 and the twelve of v2.3.0 to v2.5.0 included): the plan began by grouping commands behind shared windows, and the
+One row per window, with the commands it covers. Ninety-three commands,
+ninety-two windows (the nine of v2.1.0, the twelve of v2.3.0 to v2.5.0 and the six of v2.6.0 included): the plan began by grouping commands behind shared windows, and the
 build mostly gave each its own, which is why `Gui::Windows::COVERS` rather than
 this table is what the parity spec reads. The two agree, and a spec checks
 that too.
@@ -1012,6 +1012,12 @@ that too.
 | Protein features | v2.5.0 | `protein` |
 | Protein abundance | v2.5.0 | `abundance` |
 | Interaction partners | v2.5.0 | `partners` |
+| Editor domains | v2.6.0 | `domains` |
+| Fusion layout | v2.6.0 | `fusion` |
+| Split the editor | v2.6.0 | `split` |
+| Turn the editor off | v2.6.0 | `switches` |
+| Solubility and charge | v2.6.0 | `solubility` |
+| Coding sequence | v2.6.0 | `coding` |
 
 `gui` and `help` have no window of their own: the first is how the window
 starts and the second is the command line's own summary.
@@ -1206,7 +1212,7 @@ Module 17, extending module 1. Data only, same cache and licence discipline.
 forbid it, and the source registry says which those are before a fetch, not
 after.
 
-## v2.6.0 — Engineering the effector protein
+## v2.6.0 — Engineering the effector protein (released)
 
 Module 18, extending modules 3 and 5: the editor stops being a black box and
 becomes a construct the application designs.

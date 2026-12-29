@@ -881,6 +881,27 @@ before it is implemented; the roadmap version in brackets says when it lands.
   and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
   `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
   against `CLI::COMMANDS`, so a command with no planned window fails the suite.
+* **Engineering the effector protein** **[v2.6.0]** — the editor stops being a
+  name and becomes a construct: `Effector::Domains` (enzymes, effectors,
+  localisation signals, tags, control domains and the three linkers, each with
+  a length, a source and a licence), `Effector::Fusion` (the arrangement and
+  what it costs against each delivery route's cargo budget), `Effector::Split`
+  (an intein split checked against the domain architecture),
+  `Effector::Control` (degrons, anti-CRISPRs, inducible and dimerised systems),
+  `Effector::Properties` (isoelectric point, charge and hydrophobic windows)
+  and `Effector::Coding` (the v0.5 codon optimiser applied to the editor, plus
+  splice-motif and Kozak checks). The rules: **no protein sequence of anyone's
+  editor ships**, so the catalogue holds a length and the sequence comes from
+  the user's own file; **domain order is stated on every layout**, because a
+  deaminase N-terminal to the nickase is a different editor; **the AAV budget
+  has the promoter and polyA taken out of it before anything is called a fit**;
+  **a split point inside a functional domain is a warning**, while a published
+  point is trusted over the application's own boundary table, and
+  reconstitution is left as something measured; **an editor being off is a
+  measurement, not a setting** — a ligand withdrawn is not a protein degraded,
+  which is what a persistence claim from v2.4.0 actually rests on; and **no
+  ΔΔG and no aggregation prediction is calculated**, because that needs a
+  structure and a trained model, neither of which ships here.
 * **The proteome as reference data** **[v2.5.0]** — thirteen proteome sources in
   the registry, `Proteome::Catalogue` (which source for which kind of data, and
   its terms, **before** a fetch), `Proteome::Features` (UniProt domains,

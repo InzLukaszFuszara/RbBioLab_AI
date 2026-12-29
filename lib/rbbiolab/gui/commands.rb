@@ -88,7 +88,8 @@ module RbBioLab
                 architecture elements repeats clock
                 effectors start_sites repress activate
                 writers mark boundary binding
-                proteome protein abundance partners].freeze
+                proteome protein abundance partners
+                domains fusion split switches solubility coding].freeze
 
       # Ids of the commands that ask the user for something first.
       def asks = ASKS
@@ -128,7 +129,8 @@ module RbBioLab
                    architecture elements repeats clock
                    effectors start_sites repress activate
                    writers mark boundary binding
-                   proteome protein abundance partners].freeze
+                   proteome protein abundance partners
+                   domains fusion split switches solubility coding].freeze
 
       WINDOWS.each { |id| define_method("do_#{id}") { |window| window.ask_command(id) } }
       module_function(*WINDOWS.map { |id| "do_#{id}" })
