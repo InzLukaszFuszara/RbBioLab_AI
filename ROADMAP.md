@@ -228,7 +228,7 @@ Skeleton that every later version builds on, plus a usable guide designer.
   `Response.immunity` reports the measured pre-existing antibody and T-cell
   fractions from the literature instead, and no epitope is predicted here
 
-## v0.8.0 — Modelling and simulation *(current)*
+## v0.8.0 — Modelling and simulation
 
 * **[R]** PDB and mmCIF reader: atoms, residues, chains and per-residue
   confidence. Secondary structure is taken from the file's own records and
@@ -267,12 +267,53 @@ Skeleton that every later version builds on, plus a usable guide designer.
   separate piece of work; the reader uses the file's own HELIX and SHEET
   records and says when a file has none
 
-## v0.9.0 — ELN / LIMS and reproducibility
+## v0.9.0 — ELN / LIMS and reproducibility *(current)*
 
-* Versioned protocols; inventory (plasmids, cell lines, oligos, strains); sample and passage tracking
-* Experiment register and the project → construct → experiment → raw data → conclusion graph
-* Reproducible pipelines (Nextflow / Snakemake, containers); full audit trail
-* PDF / HTML report export
+* **[R]** Versioned protocols (`Lab::Protocol`): a protocol is frozen once
+  built and identified by the digest of its content, a change makes a new
+  version that names the digest it supersedes, and a diff says which step
+  changed. An experiment records the digest it followed, so a later edit
+  cannot change what was done at the bench
+* **[R]** Inventory (`Lab::Inventory`): plasmids, cell lines, oligos, strains
+  and reagents, each kind with the fields it needs. Stock is the sum of its
+  movements and never goes negative; a restock records its lot, and low stock
+  and expired reagents are reported. A reagent with no expiry date is reported
+  as undated rather than as fine
+* **[R]** Sample and passage tracking (`Lab::Sample::Lineage`): population
+  doublings derived from the split ratios rather than the passage count, the
+  supplier's usual limit reported but never enforced, and STR and mycoplasma
+  results with the validity window each has
+* **[R]** Experiment register (`Lab::Register`): the counts a dashboard shows,
+  the gaps in the graph — an open experiment, an unused construct, a data file
+  with no checksum, a protocol digest nothing matches — and a re-read of every
+  checksummed file against what is on disk
+* **[R]** Sealed audit trail (`Lab::Audit`): each entry chained to the digest
+  of the one before it, so an edited or removed entry breaks the chain at a
+  named index. A correction is an appended entry that names what it supersedes,
+  never an edit
+* **[R]** Reproducible pipelines (`Lab::Pipeline`): Nextflow and Snakemake
+  workflows, their configuration and a README. Images must be pinned by
+  digest — a tag is refused — and a tool with no container is listed rather
+  than left out. **Nothing is executed**
+* **[R]** Report export (`Lab::Report`): HTML, and PDF through a small writer
+  of this project's own, so an archive copy needs no library years later. A
+  section with nothing behind it says so in the section
+* **[G]** Notebook tab of the ribbon, with the Record, Protocols,
+  Reproducibility and Report groups, and the notebook panel
+* **[V]** `notebook-record` visual scenario: the record behind an experiment
+  and the register's gaps
+* `rbbiolab protocol`, `inventory`, `passages`, `register`, `pipeline`, `trail`
+  and `report`
+
+### Not in v0.9.0
+
+* **A signature on the audit trail.** Sealing shows that a trail was changed
+  after the fact; it says nothing about who wrote it. That needs a key the
+  project would have to manage, and claiming more than the chain proves would
+  be worse than claiming less
+* **A multi-user LIMS server.** The record stays in the local project store,
+  because genetic data is special-category data under the GDPR and a sync
+  service is the one place it must not go without the owner deciding so
 
 ## v0.10.0 — Safety, ethics and law gate (complete)
 

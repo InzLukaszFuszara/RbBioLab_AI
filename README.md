@@ -164,6 +164,29 @@ the force field it assumed is in the files, and so is the preparation they
 still need. `kinetics` sketches when to sample an animal study from published
 half-lives, and refuses a person, as every dose in the project does.
 
+Keep the record behind the result, and write the report that comes out of it:
+
+```sh
+bin/rbbiolab protocol --protocol rnp_electroporation.json --output v1.json
+bin/rbbiolab inventory --inventory freezer.json --item "Cas9 protein" --amount 85 --consume
+bin/rbbiolab passages --name HEK293T-HBB --cell-type hek293t --passage 8 --passages 4,8
+bin/rbbiolab register --project hbb.rbbiolab.json
+bin/rbbiolab pipeline --kind amplicon --engine nextflow --output pipeline
+bin/rbbiolab trail --project hbb.rbbiolab.json --seal --audit audit.json
+bin/rbbiolab report --project hbb.rbbiolab.json --output report.pdf --format pdf
+```
+
+A protocol is frozen once built and identified by the digest of its content, so
+a later edit makes a new version instead of changing what was followed at the
+bench. The freezer's stock never goes negative. Passages are counted in
+population doublings derived from the split ratios, not in splits. `pipeline`
+writes the workflow files and pins every container by digest — a tag is
+refused — and runs nothing. `trail` chains the audit entries so a later change
+breaks the chain at a named entry, which is all a seal can show: it does not
+say who wrote the file. The report says in each section when nothing is on
+record, and the PDF is written without a third-party library so an archive copy
+still opens years from now.
+
 Reference data is fetched into a local cache and everything works offline once
 it is there; `RBBIOLAB_OFFLINE=1` refuses a cache miss by name instead of going
 to the network.

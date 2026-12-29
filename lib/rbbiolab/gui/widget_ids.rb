@@ -36,7 +36,10 @@ module RbBioLab
         amplicon: "rbbiolab-amplicon-report",
         amplicon_alleles: "rbbiolab-amplicon-alleles",
         amplicon_spectrum: "rbbiolab-amplicon-spectrum",
-        amplicon_warnings: "rbbiolab-amplicon-warnings"
+        amplicon_warnings: "rbbiolab-amplicon-warnings",
+        notebook: "rbbiolab-notebook-record",
+        notebook_sections: "rbbiolab-notebook-sections",
+        notebook_gaps: "rbbiolab-notebook-gaps"
       }.freeze
     end
   end

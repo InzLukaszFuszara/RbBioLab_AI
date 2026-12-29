@@ -9,8 +9,11 @@ Feature: The ribbon is the application's menu
     And every ribbon tab has at least one group of commands
     And every ribbon command names an action
 
-  Scenario: Commands of later versions are visible but disabled
-    Then the command "Export report" is present but disabled
+  Scenario: Every command the ribbon shows is live in this version
+    Then no ribbon command is disabled
+    And the command "Export report" is enabled
+    And the command "Register" is enabled
+    And the command "Audit trail" is enabled
     And the command "Find guides" is enabled
     And the command "AAV" is enabled
     And the command "Electroporation" is enabled

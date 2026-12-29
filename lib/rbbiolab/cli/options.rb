@@ -28,6 +28,8 @@ module RbBioLab
           validation_options(parser, options)
           readout_options(parser, options)
           model_options(parser, options)
+          lab_options(parser, options)
+          lab_item_options(parser, options)
           parser.on("--json", "emit JSON") { options[:json] = true }
         end.parse(argv)
         options
@@ -200,6 +202,40 @@ module RbBioLab
         parser.on("--engine NAME", "gromacs or openmm") { |v| options[:engine] = v }
         parser.on("--length NS", Integer, "simulation length in ns") { |v| options[:length] = v }
         parser.on("--mode NAME", "chains, element or confidence") { |v| options[:mode] = v }
+      end
+
+      # The notebook: protocols, inventory, samples, pipelines and reports.
+      def lab_options(parser, options)
+        parser.on("--project PATH", "a project file") { |v| options[:project] = v }
+        parser.on("--experiment ID", "an experiment in the project") { |v| options[:experiment] = v }
+        parser.on("--protocol PATH", "a protocol file, as JSON") { |v| options[:protocol] = v }
+        parser.on("--revise PATH", "a protocol file the new version replaces") do |v|
+          options[:revise] = v
+        end
+        parser.on("--inventory PATH", "an inventory file, as JSON") { |v| options[:inventory] = v }
+        parser.on("--audit PATH", "a sealed audit trail") { |v| options[:audit] = v }
+        parser.on("--seal", "seal the trail instead of verifying one") { options[:seal] = true }
+      end
+
+      # The inventory item, the passages and the containers a run was in.
+      def lab_item_options(parser, options)
+        parser.on("--item NAME", "an inventory item") { |v| options[:item] = v }
+        parser.on("--kind NAME", "the item's kind, or a pipeline's name") { |v| options[:kind] = v }
+        parser.on("--amount N", Float, "an amount to add or consume") { |v| options[:amount] = v }
+        parser.on("--unit NAME", "the amount's unit") { |v| options[:unit] = v }
+        parser.on("--location TEXT", "where the item is kept") { |v| options[:location] = v }
+        parser.on("--lot TEXT", "the item's lot") { |v| options[:lot] = v }
+        parser.on("--expires DATE", "a reagent's expiry date") { |v| options[:expires_on] = v }
+        parser.on("--consume", "take the amount out instead of adding") { options[:consume] = true }
+        parser.on("--passages LIST", "split ratios, after the starting passage") do |v|
+          options[:passages] = v.split(",").map(&:to_f)
+        end
+        parser.on("--passage N", Integer, "the passage a vial was thawed at") do |v|
+          options[:passage] = v
+        end
+        parser.on("--containers LIST", "TOOL=IMAGE@sha256:... pairs") do |v|
+          options[:containers] = v.split(",").to_h { |pair| pair.split("=", 2) }
+        end
       end
 
       # Patient data, assemblies and the cache.

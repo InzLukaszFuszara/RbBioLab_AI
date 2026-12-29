@@ -179,11 +179,23 @@ module RbBioLab
             { label: "Record",
               commands: [
                 { id: :add_construct, label: "Add construct", action: "app.notebook-add-construct" },
-                { id: :add_experiment, label: "Add experiment", action: "app.notebook-add-experiment" }
+                { id: :add_experiment, label: "Add experiment", action: "app.notebook-add-experiment" },
+                { id: :register, label: "Register", action: "app.notebook-register" }
+              ] },
+            { label: "Protocols",
+              commands: [
+                { id: :protocol, label: "Protocol", action: "app.notebook-protocol" },
+                { id: :inventory, label: "Inventory", action: "app.notebook-inventory" },
+                { id: :passages, label: "Passages", action: "app.notebook-passages" }
+              ] },
+            { label: "Reproducibility",
+              commands: [
+                { id: :pipeline, label: "Pipeline", action: "app.notebook-pipeline" },
+                { id: :trail, label: "Audit trail", action: "app.notebook-trail" }
               ] },
             { label: "Report",
-              commands: [{ id: :export_report, label: "Export report", action: "app.notebook-report",
-                           enabled: false }] }
+              commands: [{ id: :export_report, label: "Export report",
+                           action: "app.notebook-report" }] }
           ]
         },
         {

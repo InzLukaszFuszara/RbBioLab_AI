@@ -4,6 +4,7 @@
 
 require "json"
 require "stringio"
+require "tmpdir"
 require "rbbiolab/cli"
 
 RSpec.describe RbBioLab::CLI do
@@ -172,5 +173,84 @@ RSpec.describe RbBioLab::CLI do
     status, _, errors = run("guides")
     expect(status).to eq(1)
     expect(errors).to match(/give --fasta or --genbank/)
+  end
+  describe "the notebook commands" do
+    let(:project_file) do
+      path = File.join(@dir, "project.json")
+      project = RbBioLab::Project.new(name: "HBB correction", gene: "HBB",
+                                      design: { target: :somatic, cells: :hspc, purpose: :research })
+      construct = project.add_construct(name: "pX458-HBB-g3", kind: :plasmid)
+      project.add_experiment(construct_id: construct[:id], title: "editing rate")
+      project.save(path)
+    end
+
+    around do |example|
+      Dir.mktmpdir { |dir| @dir = dir and example.run }
+    end
+
+    it "prints a protocol with its digest and writes it out" do
+      source = File.join(@dir, "protocol.json")
+      File.write(source, JSON.generate(name: "RNP electroporation",
+                                       steps: [{ text: "Thaw the RNP on ice", duration_min: 10 }]))
+      status, output = run("protocol", "--protocol", source, "--output", File.join(@dir, "v1.json"))
+      expect(status).to eq(0)
+      expect(output).to match(/PROTOCOL\s+RNP electroporation v1/)
+      expect(File.exist?(File.join(@dir, "v1.json"))).to be(true)
+    end
+
+    it "adds an item to the inventory and then takes some out" do
+      inventory = File.join(@dir, "inventory.json")
+      run("inventory", "--inventory", inventory, "--item", "Cas9", "--kind", "reagent",
+          "--amount", "100", "--unit", "ug", "--location", "-80 A1", "--lot", "l1",
+          "--expires", "2030-01-01")
+      out.truncate(0)
+      out.rewind
+      _, output = run("inventory", "--inventory", inventory, "--item", "Cas9",
+                      "--amount", "85", "--consume")
+      expect(output).to match(/Cas9\s+reagent\s+15 ug/)
+      expect(output).to match(/WARNING\s+Cas9 is down to 15 ug of 100/)
+    end
+
+    it "reports passages in doublings" do
+      _, output = run("passages", "--name", "HEK293T", "--cell-type", "hek293t",
+                      "--passage", "8", "--passages", "4,8")
+      expect(output).to match(/DOUBLINGS\s+5.0 since the thaw/)
+    end
+
+    it "names the register's gaps" do
+      _, output = run("register", "--project", project_file)
+      expect(output).to match(/GAP\s+editing rate has no conclusion recorded/)
+    end
+
+    it "seals an audit trail and verifies it again" do
+      audit = File.join(@dir, "audit.json")
+      run("trail", "--project", project_file, "--seal", "--audit", audit)
+      out.truncate(0)
+      out.rewind
+      _, output = run("trail", "--audit", audit)
+      expect(output).to match(/CHAIN\s+intact/)
+    end
+
+    it "refuses a pipeline whose image is pinned by a tag" do
+      status, _, errors = run("pipeline", "--kind", "amplicon",
+                              "--containers", "cutadapt=cutadapt:latest",
+                              "--output", File.join(@dir, "pipe"))
+      expect(status).to eq(1)
+      expect(errors).to match(/pin it by digest/)
+    end
+
+    it "writes a pipeline and says nothing was executed" do
+      _, output = run("pipeline", "--kind", "sanger", "--engine", "snakemake",
+                      "--output", File.join(@dir, "pipe"))
+      expect(output).to match(/WROTE.*Snakefile/)
+      expect(output).to match(/Nothing has been executed/)
+    end
+
+    it "writes a report and names the sections with nothing behind them" do
+      path = File.join(@dir, "report.html")
+      _, output = run("report", "--project", project_file, "--output", path)
+      expect(output).to match(/MISSING\s+conclusion is not on record/)
+      expect(File.read(path)).to include("Not on record.")
+    end
   end
 end

@@ -11,6 +11,7 @@ require_relative "panels"
 require_relative "plasmid_panel"
 require_relative "delivery_panel"
 require_relative "amplicon_panel"
+require_relative "notebook_panel"
 require_relative "widget_ids"
 require_relative "panel_host"
 

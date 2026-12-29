@@ -11,6 +11,7 @@ require_relative "cli/cloning"
 require_relative "cli/delivery"
 require_relative "cli/validation"
 require_relative "cli/model"
+require_relative "cli/lab"
 require_relative "cli/environment"
 
 module RbBioLab
@@ -32,6 +33,7 @@ module RbBioLab
     include Delivery
     include Validation
     include Model
+    include Lab
     include Environment
 
     # Commands the CLI understands.
@@ -39,7 +41,8 @@ module RbBioLab
                   plasmid digest optimise primers assemble cassette structure export \
                   payload aav lnp vector electroporation animal \
                   amplicon tide cleavage measured structural p53 readout \
-                  structure complex duplex folding dynamics kinetics view safety \
+                  structure complex duplex folding dynamics kinetics view \
+                  protocol inventory passages register pipeline trail report safety \
                   cache capabilities gui version help].freeze
 
     # :call-seq:
@@ -245,7 +248,13 @@ module RbBioLab
 
     # +help+: print the option summary.
     def command_help(_options)
-      @out.puts(<<~TEXT)
+      @out.puts(help_commands)
+      @out.puts(help_options)
+    end
+
+    # The command list of +rbbiolab help+.
+    def help_commands
+      <<~TEXT
         Usage: rbbiolab <command> [options]
 
         Commands:
@@ -257,12 +266,24 @@ module RbBioLab
           insert        a large insertion through a serine integrase
           outcomes      predicted repair products at a cut site
           offtargets    scan a reference, or a whole genome, for one protospacer
+          protocol      build or revise a versioned protocol
+          inventory     add to, take from or list the freezer
+          passages      a lineage's passages, in population doublings
+          register      the project's graph and where it is incomplete
+          pipeline      write a Nextflow or Snakemake workflow
+          trail         seal an audit trail, or verify a sealed one
+          report        export the record behind an experiment, as HTML or PDF
           safety        run the safety gate on a design
           cache         report what the local reference-data cache holds
           capabilities  report native, render and GUI capabilities
           gui           start the GTK4 application
           version       print the version
+      TEXT
+    end
 
+    # The option list of +rbbiolab help+.
+    def help_options
+      <<~TEXT
         Options:
           --fasta PATH --genbank PATH --reference PATH
           --nuclease NAME (#{Design::Nuclease.names.join(", ")})
@@ -274,6 +295,10 @@ module RbBioLab
           --cut-site N --tss N --effector NAME --orientation NAME
           --cargo N --system NAME --model NAME
           --variants PATH --chromosome NAME --sample NAME --assembly NAME --offline
+          --project PATH --experiment ID --protocol PATH --revise PATH
+          --inventory PATH --item NAME --kind NAME --amount N --unit NAME
+          --location TEXT --lot TEXT --expires DATE --consume
+          --passage N --passages LIST --containers LIST --audit PATH --seal
           --json
       TEXT
     end
