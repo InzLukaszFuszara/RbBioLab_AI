@@ -85,4 +85,11 @@ RSpec.describe "the release workflow" do
     expect(read).not_to be_empty
     read.each { |secret| expect(instructions).to include(secret) }
   end
+
+  # Run by hand rather than from a tag, the ref is a branch, and a draft
+  # release named from the ref would have been tagged "main".
+  it "names the draft release from the version, not from the ref" do
+    publish = workflow["jobs"]["publish"]["steps"].find { |step| step["uses"].to_s.include?("gh-release") }
+    expect(publish["with"]["tag_name"]).to eq("v${{ needs.linux.outputs.version }}")
+  end
 end
