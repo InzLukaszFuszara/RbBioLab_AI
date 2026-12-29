@@ -9,8 +9,6 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
-## [Unreleased]
-
 ## [1.2.0] - 2026-12-29
 
 The window opens files, keeps what is open, and asks for what a command needs.
