@@ -32,6 +32,7 @@ module Visual
       keyboard-access application-windows ribbon-icons file-dialog
       epigenome-cell-type epigenome-evidence
       chromatin-scored-guides closed-chromatin-warning
+      epigenome-repression epigenome-activation
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -942,6 +943,70 @@ module Visual
       harness.finding(Array(estimate&.notes).join(" ").include?("not quoted") ? :INFO : :ERROR,
                       "no cost is shown that was not quoted")
       harness.finish
+    end
+
+    # Repressing a gene through the window's own controls: the placement
+    # column, the distance from the start site, and the sentence that says no
+    # double-strand break is not no risk.
+    def epigenome_repression
+      harness = GuiHarness.new("epigenome-repression")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:epigenome)
+      harness.click("press Effectors", expected: "the catalogue is listed",
+                                       widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:status]) do
+        harness.window.click_command(:effectors)
+      end
+      catalogue = harness.window.result
+      harness.finding(Array(catalogue&.rows).length == 9 ? :INFO : :WARNING,
+                      "the catalogue is on screen: #{Array(catalogue&.rows).length} effector(s)")
+      run_window(harness, :repress,
+                 { gene: "HBB", cell_type: "hspc", annotation: start_site_track,
+                   sequence_start: 1, top: 5 }, "Repress a gene")
+      await_result(harness, "ZIM3-KRAB")
+      table = harness.window.result
+      notes = Array(table&.notes).join(" ")
+      harness.finding(Array(table&.columns).include?("DIST") ? :INFO : :ERROR,
+                      "the distance from the start site is a column: #{Array(table&.columns).join(", ")}")
+      harness.finding(Array(table&.columns).include?("ON-TGT") ? :INFO : :ERROR,
+                      "the sequence score is shown beside the placement")
+      harness.finding(Array(table&.rows).map(&:last).all? do |word|
+        %w[best inside].include?(word)
+      end ? :INFO : :WARNING,
+                      "every guide offered lands inside the window")
+      harness.finding(notes.include?("not the absence of risk") ? :INFO : :ERROR,
+                      "the window says no double-strand break is not no risk")
+      harness.expect_text("DIST", where: "the candidate table")
+      harness.finish
+    end
+
+    # Activating a gene: the same window with the other default effector, and
+    # the two sentences that keep an activation answer honest.
+    def epigenome_activation
+      harness = GuiHarness.new("epigenome-activation")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:epigenome)
+      run_window(harness, :activate,
+                 { gene: "HBB", cell_type: "hspc", annotation: start_site_track,
+                   sequence_start: 1, top: 5 }, "Activate a gene")
+      await_result(harness, "VPR")
+      table = harness.window.result
+      notes = Array(table&.notes).join(" ")
+      harness.finding(table&.title.to_s.include?("VPR") ? :INFO : :ERROR,
+                      "the activation window designs for VPR by default: #{table&.title.inspect}")
+      harness.finding(notes.include?("how much, not whether") ? :INFO : :ERROR,
+                      "the window says the question is how much, not whether")
+      harness.finding(notes.include?("No fold-change is predicted") ? :INFO : :ERROR,
+                      "no fold-change is promised on screen")
+      harness.finding(notes.match?(/\d+(\.\d+)?[- ]?fold/i) ? :ERROR : :INFO,
+                      "no number of fold appears anywhere in the answer")
+      harness.expect_text("how much, not whether", where: "the notes under the table")
+      harness.finish
+    end
+
+    # An annotated start site inside the example sequence. No annotation ships
+    # with the project, so the scenario writes the one it needs.
+    def start_site_track
+      @start_site_track ||= write_track("tss.bed", "chr11\t150\t151\tHBB\t0\t+")
     end
 
     # The guide designer with chromatin data in it: the candidate table gains a

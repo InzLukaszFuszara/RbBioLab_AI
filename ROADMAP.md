@@ -949,8 +949,8 @@ take the project's own record and say what is missing from it.
 
 ### Window inventory
 
-One row per window, with the commands it covers. Seventy-five commands,
-seventy-four windows (the nine of v2.1.0 included): the plan began by grouping commands behind shared windows, and the
+One row per window, with the commands it covers. Seventy-nine commands,
+seventy-eight windows (the nine of v2.1.0 and the four of v2.3.0 included): the plan began by grouping commands behind shared windows, and the
 build mostly gave each its own, which is why `Gui::Windows::COVERS` rather than
 this table is what the parity spec reads. The two agree, and a spec checks
 that too.
@@ -1000,6 +1000,10 @@ that too.
 | Regulatory elements | v2.1.0 | `elements` |
 | Repeats | v2.1.0 | `repeats` |
 | Methylation clock | v2.1.0 | `clock` |
+| Effectors | v2.3.0 | `effectors` |
+| Start sites | v2.3.0 | `tss` |
+| Repress a gene | v2.3.0 | `repress` |
+| Activate a gene | v2.3.0 | `activate` |
 
 `gui` and `help` have no window of their own: the first is how the window
 starts and the second is the command line's own summary.
@@ -1017,7 +1021,7 @@ starts and the second is the command line's own summary.
 
 # Scope extension: modules 14 to 25
 
-Asked for on 2026-12-29, as a plan. v2.1.0 and v2.2.0 have since been built and
+Asked for on 2026-12-29, as a plan. v2.1.0 to v2.3.0 have since been built and
 are marked released; everything after them is still a plan.
 
 Three things shape the order. First, most of these modules extend ones that
@@ -1120,7 +1124,7 @@ cell type nobody measured, and it will not drop a candidate for chromatin
 alone: a flagged candidate stays in the table with its reason, the way a
 patient-variant-invalidated candidate does.
 
-## v2.3.0 — Epigenome editing: repression and activation
+## v2.3.0 — Epigenome editing: repression and activation (released)
 
 Module 16, first half. A modality without a double-strand break, and therefore
 without indels, translocations or that class of genotoxicity — which is a

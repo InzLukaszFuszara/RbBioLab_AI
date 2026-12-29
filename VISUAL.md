@@ -144,6 +144,8 @@ These are mandatory from v0.1 and must never regress:
 | `epigenome-evidence` | GUI | methylation with its coverage, the imprinting control region flagged, and a methylation clock shown as the model's output with every claim's evidence level |
 | `chromatin-scored-guides` | GUI | the candidate table with its chromatin column beside the sequence score, and the cells it was read in named on screen |
 | `closed-chromatin-warning` | GUI | a target in closed chromatin: the candidate kept in the table with its reason, the alternatives offered, and the term described as a heuristic |
+| `epigenome-repression` | GUI | the effector catalogue, then a repressor placed against a start site: the distance column beside the sequence score, and the sentence that no double-strand break is not no risk |
+| `epigenome-activation` | GUI | the same window designing for VPR: the question stated as how much rather than whether, and no fold-change anywhere in the answer |
 | `vulkan-track-render` | render | the guide track draws and the camera pans |
 | `genome-track-render` | render | annotations, candidates and patient variants draw in one view |
 | `plasmid-map-render` | render | a plasmid draws linearised, and the report says it is linearised |

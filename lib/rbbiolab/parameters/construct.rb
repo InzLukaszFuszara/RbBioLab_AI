@@ -23,8 +23,13 @@ module RbBioLab
           help: "transcription start site, 0-based" },
         { key: :effector, flag: "--effector", arg: "NAME", kind: :text,
           help: "dCas9 effector, e.g. KRAB or VPR" },
+        # A declared default, because this is a dropdown: a GTK dropdown has
+        # its first entry selected, so an optional choice with no default
+        # answers for a user who leaves it alone. Forward is both the first
+        # entry and what every caller already treats a missing value as.
         { key: :orientation, flag: "--orientation", arg: "NAME", kind: :choice,
-          choices: %w[forward reverse], help: "strand the gene is transcribed from" },
+          choices: %w[forward reverse], default: "forward",
+          help: "strand the gene is transcribed from" },
         { key: :cargo, flag: "--cargo", arg: "N", kind: :integer,
           help: "cargo length in base pairs" },
         { key: :system, flag: "--system", arg: "NAME", kind: :text,
