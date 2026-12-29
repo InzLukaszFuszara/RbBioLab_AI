@@ -881,6 +881,20 @@ before it is implemented; the roadmap version in brackets says when it lands.
   and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
   `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
   against `CLI::COMMANDS`, so a command with no planned window fails the suite.
+* **Epigenome editing, repression and activation** **[v2.3.0]** —
+  `Epigenome::Effectors` catalogues nine effector domains with what each was
+  shown to do and in what system, `Epigenome::Promoter` reads start sites from
+  annotation and CAGE, and `Design::EpigenomeEdit` places an effector inside the
+  window measured from the start site. The rules: **no fold-change is ever
+  promised**; **no double-strand break is not no risk**, and every answer says
+  so and names the risks that remain; **the safety gate runs in front of the
+  plan**, before the biosample is looked up, so a germline context is refused as
+  germline — imprinting and epigenetic inheritance are among the reasons that
+  refusal exists, never a route round it; **a gene with several start sites is
+  handed back to the user**, because the window is measured from whichever site
+  their own cells use; and **an activator is offered at a distal element only if
+  it was shown to work from one** (p300), while a repressor is, because it
+  blocks what the element does.
 * **Chromatin-aware guide design** **[v2.2.0]** — `Design::Chromatin` reads
   accessibility, nucleosome occupancy, repressive marks and CpG methylation at
   each candidate's own position and answers with a term between 0 and 1, the

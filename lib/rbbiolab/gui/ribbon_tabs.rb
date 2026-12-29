@@ -112,6 +112,13 @@ module RbBioLab
                 { id: :elements, label: "Regulatory elements",
                   action: "app.epigenome-elements" },
                 { id: :repeats, label: "Repeats", action: "app.epigenome-repeats" }
+              ] },
+            { label: "Editing",
+              commands: [
+                { id: :effectors, label: "Effectors", action: "app.epigenome-effectors" },
+                { id: :start_sites, label: "Start sites", action: "app.epigenome-tss" },
+                { id: :repress, label: "Repress a gene", action: "app.epigenome-repress" },
+                { id: :activate, label: "Activate a gene", action: "app.epigenome-activate" }
               ] }
           ]
         },
