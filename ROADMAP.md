@@ -447,7 +447,7 @@ somatic human gene therapy, with the law that governs it in Poland.
 * **A project-management schedule.** The month ranges are planning ranges; a
   Gantt chart built on them would read as a commitment they cannot support
 
-## v0.12.0 — Our own, where a licence forbids someone else's *(current)*
+## v0.12.0 — Our own, where a licence forbids someone else's
 
 Checked licence by licence on 2026-12-29, reading each project's own licence
 file; the table is in THIRD_PARTY_LICENSES.md. Only three omissions in this
@@ -514,8 +514,48 @@ rest were engineering choices wearing a licence's clothes.
 * **A quantitative-systems or population-pharmacology model.** Out for the
   same reason as always: it would be the no-human-dose refusal undone
 
-## v1.0.0 — Final release
+## v1.0.0 — Final release *(current)*
 
-* All 13 domains feature-complete and documented; plug-in API frozen
-* Full visual-test coverage per VISUAL.md; performance targets met on genome-wide scans
-* Signed AppImage and MSVC `.exe` releases, reproducible builds, upgrade path for project files
+* **[R]** `RbBioLab::Plugins` — the plug-in API, frozen. Four extension points
+  (on-target scoring, repair outcome, reference data, folding parameters),
+  each stating what `register` takes, what the callable receives, what it must
+  return and what happens when it returns something else. Within API version
+  1.0 a point may gain optional arguments and nothing else; a breaking change
+  needs a new major API version and both work for one release. What is **not**
+  promised is written down too: built-in scores, the wording of notes, and the
+  private methods behind a registry
+* **[R]** `Project::Upgrade` — the upgrade path for project files. Schema 1 is
+  migrated to 2 on open, the migration is appended to the project's own audit
+  trail, and nothing on disk changes until the project is saved. A file from a
+  *later* version is refused outright rather than opened and silently stripped
+* **[R]** Project schema 2: the file records the release that wrote it, and
+  the design's keys survive the round trip through JSON, which is the bug
+  class that made a loaded project behave differently from one in memory
+* **[G]** The Model tab's fold panel and the Reference data tab's source list,
+  so every ribbon tab now has a panel and a visual scenario; sequence and
+  dot-bracket lines are set in a fixed-width face, because a structure line
+  that does not align under its sequence is a misleading picture
+* **[V]** `rna-fold` and `reference-sources` scenarios; 21 scenarios in all,
+  and from this version every ribbon tab must have one
+* **[P]** `rake bench` — the performance harness, with a floor for each
+  measurement and the machine printed beside the numbers. On the reference
+  container, over repeated runs: 30 to 36 Mb/s for a genome scan through the
+  native kernel and 0.3 to 0.4 Mb/s through the pure-Ruby fallback, and the
+  report says which one ran and on what machine
+* **[P]** Reproducible builds: one timestamp for every staged file from
+  `SOURCE_DATE_EPOCH` or the commit, a fixed umask, and `SHA256SUMS` over the
+  staged tree. `packaging/verify.sh` builds twice and compares the manifests —
+  checked here, 150 files, identical digests
+* **[P]** Signing is explicit: with `RBBIOLAB_SIGNING_KEY` the AppImage gets a
+  detached GPG signature, with `RBBIOLAB_SIGNING_CERT` the Windows launcher is
+  Authenticode-signed, and without them each build says in plain words that it
+  is unsigned
+
+### Not in v1.0.0
+
+* **Signed artefacts from this repository.** Signing needs the project
+  owner's key, which lives with the owner and not in a build container. The
+  scripts sign when a key is given and say loudly when none is
+* **A published Windows build.** The MSVC script is complete and was not run
+  here: this container is Linux, and claiming a tested Windows build would be
+  claiming something nobody checked

@@ -56,6 +56,11 @@ task :visual do
   sh(command)
 end
 
+desc "Measure performance against the targets in spec/bench/run.rb"
+task :bench do
+  sh("ruby #{File.join(__dir__, "spec", "bench", "run.rb")}")
+end
+
 desc "Generate the RDoc API reference into doc/"
 task :rdoc do
   require_relative "lib/rbbiolab/version"

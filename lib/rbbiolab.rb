@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 require_relative "rbbiolab/version"
+require_relative "rbbiolab/plugins"
 require_relative "rbbiolab/errors"
 require_relative "rbbiolab/sequence"
 require_relative "rbbiolab/codon_table"
@@ -83,6 +84,7 @@ require_relative "rbbiolab/safety/ethics"
 require_relative "rbbiolab/safety/programme"
 require_relative "rbbiolab/safety/packet"
 require_relative "rbbiolab/project"
+require_relative "rbbiolab/project/upgrade"
 require_relative "rbbiolab/lab"
 require_relative "rbbiolab/lab/protocol"
 require_relative "rbbiolab/lab/inventory"

@@ -108,8 +108,23 @@ These are mandatory from v0.1 and must never regress:
 | `offtarget-mismatch-view` | GUI | off-targets listed with their mismatch positions |
 | `germline-block-dialog` | GUI | a germline design is refused and the refusal is visible and final |
 | `wizard-strategy` | GUI | the wizard opens from the ribbon, ranks the strategies and explains the recommendation |
+| `plasmid-editor` | GUI | a construct's map, its features and the fragments a digest gives |
+| `delivery-planner` | GUI | the payload, the vector carrying it and the warnings both carry |
+| `amplicon-report` | GUI | an editing rate with the reads behind it, and its warnings |
+| `notebook-record` | GUI | the record behind an experiment and the gaps in it |
+| `crispr-gold-plan` | GUI | the particle, its layers and the limits printed with them |
+| `compliance-packet` | GUI | the gate's verdict, the prepared sections and what is still missing |
+| `translational-path` | GUI | the gates, the questions the models leave open, the outstanding dossier |
+| `rna-fold` | GUI | a fold with its dot-bracket aligned under the sequence, and the caveat beside the energy |
+| `reference-sources` | GUI | every data source with its licence, restricted ones marked |
 | `vulkan-track-render` | render | the guide track draws and the camera pans |
 | `genome-track-render` | render | annotations, candidates and patient variants draw in one view |
+| `plasmid-map-render` | render | a plasmid draws linearised, and the report says it is linearised |
+| `molecular-viewer` | render | a structure draws with its legend |
+
+From v1.0.0 the rule is stricter than "every GUI feature has a scenario": every
+ribbon tab has a scenario that opens one of its panels, so a tab cannot be added
+without a picture of what it does.
 
 ## 8. How a GUI scenario is driven
 

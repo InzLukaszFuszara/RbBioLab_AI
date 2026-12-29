@@ -78,6 +78,26 @@ module RbBioLab
       end
 
       # :call-seq:
+      #   show_fold(fold, assignment: nil) -> Gtk::ScrolledWindow
+      #
+      # Shows an RNA's fold in the work area, with what its energy rests on,
+      # and a protein's secondary structure where one was assigned. The panel
+      # is built by FoldPanel.
+      def show_fold(fold, assignment: nil)
+        @fold_panel = host(FoldPanel.build(self, fold, assignment: assignment))
+      end
+
+      # :call-seq:
+      #   show_sources(sources) -> Gtk::ScrolledWindow
+      #
+      # Shows the reference-data sources in the work area, each with the
+      # licence it carries and a mark where its terms are restricted. The
+      # panel is built by SourcesPanel.
+      def show_sources(sources)
+        @sources_panel = host(SourcesPanel.build(self, sources))
+      end
+
+      # :call-seq:
       #   show_programme(dossier, verdicts: [], gaps: [], span: nil) -> Gtk::ScrolledWindow
       #
       # Shows the translational path in the work area: the gates and what each

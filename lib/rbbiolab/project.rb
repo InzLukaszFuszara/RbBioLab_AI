@@ -22,7 +22,7 @@ module RbBioLab
   # store (see KNOWLEDGE.md §5).
   class Project
     # Schema version written into every project file.
-    SCHEMA_VERSION = 1
+    SCHEMA_VERSION = 2
 
     # [String] stable identifier.
     attr_reader :id
@@ -148,7 +148,8 @@ module RbBioLab
     # Hash form written to disk by #save.
     def to_h
       {
-        schema_version: SCHEMA_VERSION, id: @id, name: @name, gene: @gene,
+        schema_version: SCHEMA_VERSION, written_by: RbBioLab::VERSION,
+        id: @id, name: @name, gene: @gene,
         design: @design, constructs: @constructs, experiments: @experiments,
         audit: @audit, created_at: @created_at.iso8601
       }
@@ -166,14 +167,15 @@ module RbBioLab
     # :call-seq:
     #   Project.load(path) -> project
     #
-    # Reads a project file. Raises FormatError for an unknown schema version.
+    # Reads a project file, upgrading one written by an older version of
+    # RbBioLab AI on the way in and recording that it did. Raises FormatError
+    # for a file written by a *newer* version, which this one cannot read
+    # without dropping what it does not know about.
     def self.load(path)
-      data = JSON.parse(File.read(path), symbolize_names: true)
-      version = data[:schema_version]
-      raise FormatError, "unsupported project schema version #{version.inspect}" if version != SCHEMA_VERSION
-
+      upgrade = Upgrade.apply(JSON.parse(File.read(path), symbolize_names: true))
       project = allocate
-      project.send(:restore, data)
+      project.send(:restore, upgrade.data)
+      project.send(:record_upgrade, upgrade) if upgrade.upgraded?
       project
     end
 
@@ -189,6 +191,11 @@ module RbBioLab
       @experiments = data[:experiments] || []
       @audit = data[:audit] || []
       @created_at = Time.parse(data[:created_at])
+    end
+
+    # Notes in the trail that the file was read from an older schema.
+    def record_upgrade(upgrade)
+      record(:schema_upgraded, from: upgrade.from, to: upgrade.to, changes: upgrade.changes)
     end
 
     # Appends an entry to the append-only audit trail.

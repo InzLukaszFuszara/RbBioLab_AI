@@ -650,6 +650,24 @@ before it is implemented; the roadmap version in brackets says when it lands.
 
 ### Domain 12 — Technical architecture
 
+* `Plugins.points / .describe / .check! / .manifest` **[v1.0]** — the frozen
+  plug-in API. Four extension points, each with what `register` takes, what
+  the callable receives, what it must return and what happens when it does
+  not. Within API version 1.0 a point may gain optional arguments and nothing
+  else. Built-in scores, the wording of notes and the private methods behind a
+  registry are deliberately outside the promise.
+* `Project::Upgrade.apply(data)` **[v1.0]** — the project-file upgrade path.
+  Schema 1 migrates to 2 on open, the migration goes into the audit trail, and
+  nothing on disk changes until the project is saved. A file from a later
+  version is refused, because opening it would drop what this release does not
+  know about.
+* `rake bench` **[v1.0]** — the performance harness: a floor for every
+  measurement, the machine printed beside the numbers, and the application's
+  own code paths rather than a simulation.
+* `packaging/verify.sh` **[v1.0]** — builds twice and compares `SHA256SUMS`,
+  so "reproducible" is a check and not a claim. Signing is a separate explicit
+  step and an unsigned build says so.
+
 * `RbBioLab.capabilities` **[v0.1]** — which native kernels, GPU devices and
   optional gems are active.
 * `Native.bind(symbol, signature)` **[v0.1]** — Fiddle binding with a pure-Ruby

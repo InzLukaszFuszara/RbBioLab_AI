@@ -8,15 +8,35 @@
 # Reference datasets are never bundled: they are fetched into the user's cache
 # at runtime under their own licences (see THIRD_PARTY_LICENSES.md).
 #
+# The build is reproducible: every staged file is given the same timestamp,
+# taken from SOURCE_DATE_EPOCH or from the commit being built, the file mode
+# mask is fixed, and SHA256SUMS records the digest of everything staged. Two
+# builds of the same commit on the same toolchain produce the same manifest,
+# which packaging/verify.sh checks by building twice.
+#
+# Signing is deliberately a separate, explicit step: set RBBIOLAB_SIGNING_KEY
+# to a GPG key id and the script writes a detached signature. Without it the
+# build says in plain words that the artifact is unsigned, rather than leaving
+# a reader to assume otherwise.
+#
 # Requirements: bash, ruby, cargo, and appimagetool on PATH.
 # Usage: packaging/appimage/build.sh [output-directory]
 
 set -euo pipefail
+umask 022
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 out="${1:-$root/pkg}"
 version="$(ruby -I"$root/lib" -e 'require "rbbiolab/version"; print RbBioLab::VERSION')"
 appdir="$out/RbBioLabAI.AppDir"
+
+# The one timestamp every staged file gets. A build with no git history and no
+# SOURCE_DATE_EPOCH falls back to the release's own epoch rather than to now,
+# because "now" is what makes a build unreproducible.
+if [ -z "${SOURCE_DATE_EPOCH:-}" ]; then
+  SOURCE_DATE_EPOCH="$(git -C "$root" log -1 --pretty=%ct 2>/dev/null || echo 1735689600)"
+fi
+export SOURCE_DATE_EPOCH
 
 echo "==> Building RbBioLab AI $version AppImage"
 
@@ -64,10 +84,34 @@ cp "$appdir/rbbiolab.desktop" "$appdir/usr/share/applications/"
 # A placeholder icon keeps appimagetool happy until the artwork lands.
 printf 'P1\n1 1\n0\n' > "$appdir/rbbiolab.xpm"
 
+echo "==> Making the staged tree reproducible (SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH)"
+find "$appdir" -exec touch --no-dereference --date="@$SOURCE_DATE_EPOCH" {} +
+find "$appdir" -type f -exec chmod a+r,go-w {} +
+chmod +x "$appdir/AppRun"
+
+echo "==> Recording SHA256SUMS of the staged tree"
+( cd "$appdir" && find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z |
+  xargs -0 sha256sum > SHA256SUMS )
+touch --date="@$SOURCE_DATE_EPOCH" "$appdir/SHA256SUMS"
+echo "    $(wc -l < "$appdir/SHA256SUMS") file(s) recorded"
+
 if ! command -v appimagetool >/dev/null 2>&1; then
   echo "appimagetool is not on PATH; the AppDir is staged at $appdir" >&2
+  echo "The manifest at $appdir/SHA256SUMS is complete and can be compared." >&2
   exit 0
 fi
 
-ARCH=x86_64 appimagetool "$appdir" "$out/RbBioLabAI-$version-x86_64.AppImage"
-echo "==> Wrote $out/RbBioLabAI-$version-x86_64.AppImage"
+image="$out/RbBioLabAI-$version-x86_64.AppImage"
+ARCH=x86_64 appimagetool "$appdir" "$image"
+touch --date="@$SOURCE_DATE_EPOCH" "$image"
+( cd "$out" && sha256sum "$(basename "$image")" > "$(basename "$image").sha256" )
+echo "==> Wrote $image"
+
+if [ -n "${RBBIOLAB_SIGNING_KEY:-}" ]; then
+  echo "==> Signing with GPG key $RBBIOLAB_SIGNING_KEY"
+  gpg --local-user "$RBBIOLAB_SIGNING_KEY" --armor --detach-sign --output "$image.asc" "$image"
+  echo "==> Wrote $image.asc"
+else
+  echo "==> UNSIGNED. Set RBBIOLAB_SIGNING_KEY to a GPG key id to sign this build." >&2
+  echo "    The release is not signed and should not be published as if it were." >&2
+fi

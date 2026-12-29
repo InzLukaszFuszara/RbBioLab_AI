@@ -48,7 +48,14 @@ module RbBioLab
         programme_gates: "rbbiolab-programme-gates",
         programme_models: "rbbiolab-programme-models",
         programme_span: "rbbiolab-programme-span",
-        programme_outstanding: "rbbiolab-programme-outstanding"
+        programme_outstanding: "rbbiolab-programme-outstanding",
+        fold: "rbbiolab-rna-fold",
+        fold_structure: "rbbiolab-rna-fold-structure",
+        fold_parameters: "rbbiolab-rna-fold-parameters",
+        fold_secondary: "rbbiolab-secondary-structure",
+        sources: "rbbiolab-reference-sources",
+        sources_list: "rbbiolab-reference-sources-list",
+        sources_restricted: "rbbiolab-reference-sources-restricted"
       }.freeze
     end
   end
