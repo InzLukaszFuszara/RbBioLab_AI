@@ -32,15 +32,6 @@ module RbBioLab
       # line that does the same work now. The text is what the window shows.
       NEEDS = {
         apply_variants: ["a patient VCF and a guide set", "rbbiolab guides --vcf patient.vcf"],
-        payload: ["a payload to plan", "rbbiolab payload --editor spcas9 --donor ssodn"],
-        aav: ["a cargo to fit in a capsid", "rbbiolab aav --serotype AAV9 --cargo 4000"],
-        lnp: ["a payload for the particle", "rbbiolab lnp --payload mrna"],
-        gold: ["a payload for the particle", "rbbiolab gold --payload rnp"],
-        integrating: ["a vector to assess", "rbbiolab vector --kind lentivirus"],
-        electroporation: ["a cell type and a payload",
-                          "rbbiolab electroporation --cells hspc --payload rnp"],
-        animal_dose: ["a species, a route and a weight",
-                      "rbbiolab animal --serotype AAV9 --species macaque --weight 4.2"],
         tide: ["a pair of Sanger traces", "rbbiolab tide --control control.ab1 --edited edited.ab1"],
         cleavage: ["a cleavage assay table", "rbbiolab cleavage --file assay.csv"],
         amplicon: ["sequenced reads", "rbbiolab amplicon --file reads.fastq"],
@@ -116,7 +107,8 @@ module RbBioLab
                 target_context mechanism strategy wizard find_guides scan_offtargets
                 repair_outcomes base_editor prime_editor modulator integrase
                 donor plasmid digest assemble primers optimise cassette synthesis
-                export].freeze
+                export payload aav lnp gold integrating electroporation animal_dose
+                biodistribution regulatory_path].freeze
 
       # Ids of the commands that ask the user for something first.
       def asks = ASKS
@@ -141,7 +133,9 @@ module RbBioLab
       WINDOWS = %i[target_context mechanism strategy wizard find_guides scan_offtargets
                    repair_outcomes base_editor prime_editor modulator integrase
                    donor plasmid digest assemble primers optimise cassette synthesis
-                   export].freeze
+                   export
+                   payload aav lnp gold integrating electroporation animal_dose
+                   biodistribution regulatory_path].freeze
 
       WINDOWS.each { |id| define_method("do_#{id}") { |window| window.ask_command(id) } }
       module_function(*WINDOWS.map { |id| "do_#{id}" })
@@ -254,18 +248,6 @@ module RbBioLab
         Response.new(id: :safety_studies,
                      text: "#{lines.length} study type(s). RbBioLab AI does not say when enough " \
                            "has been done; the regulator does.",
-                     kind: :shown)
-      end
-
-      # The statutes a somatic programme in the EU and Poland runs under.
-      def do_regulatory_path(window)
-        lines = (Safety::Jurisdiction::EU_STEPS + Safety::Jurisdiction::PL_STEPS).map do |step|
-          "#{step[:body]}: #{step[:instrument]} — #{step[:what]}"
-        end
-        window.show_report("Regulatory instruments", lines)
-        Response.new(id: :regulatory_path,
-                     text: "A map of the statutes, not legal advice. " \
-                           "#{Safety::Jurisdiction::DISCLAIMER}",
                      kind: :shown)
       end
 

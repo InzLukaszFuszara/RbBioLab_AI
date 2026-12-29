@@ -86,11 +86,11 @@ RSpec.describe RbBioLab::Gui::Commands do
   # the user away. The commands still waiting for a window say what they need
   # and name the command line that does the work today.
   it "tells a command that has no window yet what it needs" do
-    payload = commands.find { |command| command[:id] == :payload }
-    response = described_class.run(window, payload)
+    tide = commands.find { |command| command[:id] == :tide }
+    response = described_class.run(window, tide)
     expect(response).not_to be_done
     expect(response.text).to include("needs")
-    expect(response.text).to include("rbbiolab payload")
+    expect(response.text).to include("rbbiolab tide")
   end
 
   it "opens a form for a command that has a window" do
@@ -110,7 +110,7 @@ RSpec.describe RbBioLab::Gui::Commands do
   end
 
   it "carries out the commands that need nothing first" do
-    expect(described_class.immediate).to include(:cache_status, :biodistribution, :milestones)
+    expect(described_class.immediate).to include(:cache_status, :milestones)
     described_class.immediate.each do |id|
       command = commands.find { |entry| entry[:id] == id }
       expect(described_class.run(window, command)).to be_done
@@ -144,8 +144,14 @@ RSpec.describe RbBioLab::Gui::Commands do
     expect(response.text).to include("does not calculate a human starting dose")
   end
 
+  # The regulatory window gained a jurisdiction to pick in v1.5.0, so the
+  # disclaimer travels with the answer rather than with the button. It is on
+  # every answer, whichever jurisdiction was picked.
   it "says the regulatory map is not legal advice" do
-    response = described_class.run(window, { id: :regulatory_path, label: "Regulatory path" })
-    expect(response.text).to include("not legal advice")
+    %w[pl eu].each do |jurisdiction|
+      result = RbBioLab::Gui::DeliveryWindows.run(:regulatory_path, RbBioLab::Gui::Document.new,
+                                                  jurisdiction: jurisdiction)
+      expect(result.notes.join(" ")).to include("not legal advice")
+    end
   end
 end
