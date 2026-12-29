@@ -328,4 +328,24 @@ RSpec.describe RbBioLab::CLI do
       expect(errors).to match(/REFUSED/)
     end
   end
+  # The packaged Windows build of 1.2.0 answered a failing cairo.so with
+  # "install the gem group 'gui'", which sent the user to install something
+  # they already had.
+  describe "when the window will not start" do
+    let(:cli) { described_class.new(out: StringIO.new, err: StringIO.new) }
+
+    it "says a library failed to load, not that the gem is missing" do
+      message = cli.send(:gui_load_failure,
+                         LoadError.new("127: The specified procedure could not be found. " \
+                                       "- C:/…/cairo-1.18.5/lib/cairo.so"))
+      expect(message).to include("installed but could not be loaded")
+      expect(message).not_to start_with("GTK4 bindings are not installed")
+      expect(message).to include("report it with this line")
+    end
+
+    it "still says to install the gems when that is what is wrong" do
+      message = cli.send(:gui_load_failure, LoadError.new("cannot load such file -- gtk4"))
+      expect(message).to include("install the gem group 'gui'")
+    end
+  end
 end
