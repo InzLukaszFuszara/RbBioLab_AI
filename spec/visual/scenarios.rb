@@ -26,6 +26,7 @@ module Visual
       delivery-planner-window delivery-animal-refusal
       validation-amplicon validation-sanger
       model-structure-window model-folding-window
+      notebook-inventory notebook-trail
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -833,6 +834,47 @@ module Visual
       notes = Array(result&.notes).join(" ")
       harness.finding(notes.match?(/not a measurement|own loop/i) ? :INFO : :ERROR,
                       "the fold says its absolute energy is not a measurement")
+      harness.finish
+    end
+
+    # The freezer: an item added, then taken from, so that what is left is
+    # visibly the sum of the movements.
+    def notebook_inventory
+      harness = GuiHarness.new("notebook-inventory")
+      open_example(harness)
+      harness.click("select the ribbon's Notebook tab",
+                    expected: "the Notebook tab shows its groups",
+                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:notebook)
+      end
+      path = File.join(scratch, "inventory.json")
+      run_window(harness, :inventory,
+                 { inventory: path, item: "Cas9", amount: "100", unit: "ul",
+                   location: "freezer", lot: "L1", expires_on: "2027-06-01" }, "Inventory")
+      run_window(harness, :inventory,
+                 { inventory: path, item: "Cas9", amount: "30", consume: "yes" }, "Inventory")
+      rows = Array(harness.window.result&.rows).flatten.join(" ")
+      harness.finding(rows.include?("70") ? :INFO : :ERROR,
+                      "what is left is the sum of the movements: #{rows[0, 60].inspect}")
+      harness.finish
+    end
+
+    # A sealed trail, and the line that keeps a seal from being read as a
+    # signature.
+    def notebook_trail
+      harness = GuiHarness.new("notebook-trail")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:notebook)
+      harness.window.document.project = project
+      run_window(harness, :trail,
+                 { seal: "yes", audit: File.join(scratch, "audit.json") }, "Audit trail")
+      result = harness.window.result
+      harness.finding(Array(result&.lines).join(" ").include?("Digest:") ? :INFO : :ERROR,
+                      "the seal shows the digest of the chain")
+      notes = Array(result&.notes).join(" ")
+      harness.finding(notes.include?("does not say who wrote the file") ? :INFO : :ERROR,
+                      "the window says a seal is not a signature")
+      harness.expect_text("does not say who wrote the file", where: "the result pane")
       harness.finish
     end
 

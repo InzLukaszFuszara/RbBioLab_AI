@@ -9,6 +9,32 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-29
+
+The notebook commands have windows. Sixty-nine of the ribbon's commands carry
+out their work now, where sixty-two did in 1.7.0.
+
+### Added
+
+* **Seven windows** of the Notebook tab: the protocol editor, the inventory,
+  the passage history, the project register, the pipeline writer, the audit
+  trail and the report export.
+* **What the record will and will not stand behind, in the window:**
+  * A protocol version is identified by the digest of its content, and the
+    window says that an experiment records it — so a later edit cannot change
+    what was followed at the bench.
+  * Stock is the sum of its movements. Nothing writes a number over the
+    running total, and the window says so under the table.
+  * Passages are counted in population doublings from the split ratios. A
+    passage number counts splits; doublings count cells.
+  * A sealed trail shows that it was changed and never who changed it, which
+    would need a signature this does not have.
+  * The pipeline writer writes the files a run needs, with every container
+    image pinned by digest, and executes nothing.
+  * A report names the sections with nothing on record rather than leaving
+    them out quietly.
+* Two visual scenarios — `notebook-inventory` and `notebook-trail`.
+
 ## [1.7.0] - 2026-12-29
 
 The modelling commands have windows. Sixty-two of the ribbon's commands carry

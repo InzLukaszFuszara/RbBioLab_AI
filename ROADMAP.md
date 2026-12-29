@@ -883,10 +883,11 @@ ribbon's commands carry out their work.
 * **Nothing is simulated, in any window.** This is a hand-off, not an
   engine
 
-## v1.8.0 — Notebook, reproducibility and reports
+## v1.8.0 — Notebook, reproducibility and reports *(released)*
 
 Covers `protocol`, `inventory`, `passages`, `register`, `pipeline`, `trail`,
-`report`.
+`report`. Seven more commands open a window; 69 of the ribbon's commands
+carry out their work.
 
 * **[G]** **Protocol editor** — steps, revisions, the SHA-256 that identifies a
   frozen version, and the experiment that recorded it
@@ -900,7 +901,15 @@ Covers `protocol`, `inventory`, `passages`, `register`, `pipeline`, `trail`,
 * **[G]** **Audit trail** — seal and verify; the window shows that a trail was
   changed and does not claim to show who changed it
 * **[G]** **Report export** — HTML or PDF through the project's own writer
-* **[V]** `gui-notebook`, `gui-trail`
+* **[V]** `notebook-inventory`, `notebook-trail`. 38 scenarios in all
+
+### Still not promised
+
+* **The register is a table, not a drawing.** The graph view needs the
+  instanced pipeline, as the plasmid ring does
+* **No one is named by a seal.** Attribution needs a signature, which this
+  does not have, and a window that implied otherwise would be worse than no
+  window
 
 ## v1.9.0 — Safety, law and programme windows
 

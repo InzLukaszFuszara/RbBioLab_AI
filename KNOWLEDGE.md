@@ -759,6 +759,11 @@ before it is implemented; the roadmap version in brackets says when it lands.
 * `Gui::MainWindow#show_wizard` / `#select_wizard_step` **[v0.3]** — the wizard panel
   and its steps, which the `wizard-strategy` visual scenario drives.
 * `Gui::PlasmidEditor` **[v0.5]** — plasmid maps.
+* `Gui::NotebookWindows` **[v1.8]** — the windows of the Notebook tab. Five
+  statements travel with these answers and must stay: a protocol version is
+  its content's digest and an experiment records it; stock is the sum of its
+  movements; passages are doublings from the split ratios; a seal shows a
+  change but never who made it; and nothing is executed from a window.
 * `Gui::ModelWindows` **[v1.7]** — the windows of the Model tab. The model is
   kept on `Gui::Document#structure`, so one read serves every window. Three
   statements travel with the answers and must stay: a fold's absolute ΔG is
