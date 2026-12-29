@@ -60,7 +60,7 @@ RSpec.describe "the release workflow" do
     notes = workflow["jobs"]["publish"]["steps"]
             .find { |step| step["name"].to_s.include?("release notes") }
     expect(notes["run"]).to include("The AppImage is NOT signed")
-    expect(notes["run"]).to include("The Windows build is NOT signed")
+    expect(notes["run"]).to include("The Windows installer is NOT signed")
     expect(notes["run"]).to include("no dose for a person")
   end
 

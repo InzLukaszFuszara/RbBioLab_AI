@@ -102,8 +102,17 @@ and [VISUAL.md](VISUAL.md).
 
 ### 6. Release rules
 
-* Releases are **AppImage** (Linux x86_64) and **`.exe`** (Windows x86_64, MSVC
-  toolchain). Both bundle Ruby, the native library, GTK4 and the Vulkan loader.
+* Releases are **AppImage** (Linux x86_64) and a **Windows installer** (x86_64,
+  MSVC toolchain, built with Inno Setup). Both carry their own Ruby
+  interpreter, its standard library, the GUI gems, the native library and the
+  GTK4 libraries, and both launchers run the bundled interpreter by its path —
+  **never `exec ruby`** [v1.0.2]: a host with no Ruby is the normal case, not
+  the exception. The graphics stack (glibc, Mesa, libGL, Vulkan ICDs, X11,
+  Wayland) stays the host's, because bundling a driver breaks rendering on a
+  newer machine.
+* `packaging/smoke.sh` runs the staged tree with no interpreter on `PATH`, in
+  CI and before a release is published. A packaging bug of this kind is
+  invisible to every unit test in the project.
 * A release is cut only when unit tests, linters, Cucumber and the mandatory
   visual scenarios are green on both platforms, and CHANGELOG has a dated entry.
 * Project files carry a schema version and an upgrade path.

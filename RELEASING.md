@@ -6,7 +6,7 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 A release is built by GitHub Actions, not on anyone's laptop:
 [`.github/workflows/release.yml`](.github/workflows/release.yml) builds the
-Linux AppImage and the Windows x86_64 (MSVC) folder, checks that the Linux
+Linux AppImage and the Windows x86_64 (MSVC) installer, checks that the Linux
 build is reproducible by building it twice and comparing the digests, signs
 both where the keys are configured, and publishes a **draft** release with the
 artefacts and their `.sha256` files attached.
@@ -71,12 +71,26 @@ check it against.
 * Nothing in the release workflow needs a self-hosted runner: it uses
   `ubuntu-latest` and `windows-latest`.
 
+## What travels inside the packages
+
+Neither package expects anything on the machine it runs on. Both carry the Ruby
+interpreter, its standard library, the GUI gems, the native library and the
+GTK4 libraries those load; the Windows one carries a portable RubyInstaller
+build pinned by SHA-256, so a release cannot change because an upstream file
+did. `packaging/smoke.sh` runs the staged tree through a `PATH` with no
+interpreter on it, in CI on every pull request and in the release run before
+anything is published.
+
+The graphics stack is deliberately left out: glibc, Mesa, libGL, the Vulkan
+ICDs, X11 and Wayland have to be the host's own, or the window never appears on
+a machine whose driver is newer than the build container's.
+
 ## What the workflow does not claim
 
-* **The Windows build is not a tested Windows build.** The job runs on a
-  Windows runner and produces the staged folder; the launcher is packed only
-  where `ocra` installs, and when it does not, the artefact is the folder and
-  the release notes say so instead of promising an `.exe`.
+* **The Windows installer has not been installed by anyone here.** It is built
+  and signed on a Windows runner, and the GUI gems are compiled there against
+  MSYS2, but nobody on this side has run the installer on a Windows desktop.
+  The release notes say so rather than implying otherwise.
 * **Reproducibility is checked on Linux only.** The Windows script writes the
   same kind of manifest, but no job compares two Windows builds yet.
 * **A signature says who built it, not that it is correct.** Signing is here so

@@ -235,6 +235,15 @@ Signing is explicit: set `RBBIOLAB_SIGNING_KEY` for the AppImage or
 `RBBIOLAB_SIGNING_CERT` for the Windows launcher, and a build without a key
 says in plain words that it is unsigned.
 
+Both packages carry their own interpreter. The AppImage holds Ruby, its
+standard library, the GUI gems, the GTK4 libraries and the typelibs, and its
+launcher runs that interpreter by its path; the Windows installer holds a
+portable Ruby pinned by digest and the GTK4 DLLs the gems load. A machine with
+no Ruby and no GTK4 runs either one — `packaging/smoke.sh` checks exactly that,
+by running the staged tree through a `PATH` with no interpreter on it. What is
+deliberately not bundled is the graphics stack: glibc, Mesa, libGL, the Vulkan
+ICDs, X11 and Wayland have to be the host's own.
+
 Releases are built by CI. Pushing a version tag runs
 [`.github/workflows/release.yml`](.github/workflows/release.yml), which builds
 both artefacts on hosted runners, checks the Linux build twice over for

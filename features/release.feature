@@ -37,3 +37,8 @@ Feature: What the first stable release promises
     When I read the release workflow
     Then the release notes say when an artefact is unsigned
     And every secret it reads is documented for whoever has to add it
+
+  Scenario: A package brings its own interpreter
+    When I read the packaging scripts
+    Then the launcher runs the interpreter inside the package
+    And the graphics stack is left to the host
