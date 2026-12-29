@@ -9,6 +9,18 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-29
+
+### Fixed
+
+* **The release job hung on the smoke test.** 1.3.1 added a check that starts
+  `rbbiolab gui` in the packaged image, to catch a file of the application's
+  own that did not get staged. Where the runner has a display, the launcher
+  opens a window and runs its main loop until someone closes it, so the job
+  sat on that step until it was cancelled. The check is bounded now: the
+  launcher is given a minute and then stopped, because one still running after
+  a minute has got past loading its own files, which is all this check asks.
+
 ## [1.5.0] - 2026-12-29
 
 The delivery commands have windows. Forty-six of the ribbon's commands carry
@@ -42,7 +54,6 @@ out their work now, where thirty-nine did in 1.4.0.
   `--donor` option that no parameter declared, so the flag was silently
   ignored and the particle always carried the default. It is a declared
   parameter now, which is what makes it a field in the window too.
-
 ## [1.4.0] - 2026-12-29
 
 The construct studio has windows. Thirty-nine of the ribbon's commands carry

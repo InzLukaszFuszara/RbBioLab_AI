@@ -59,10 +59,16 @@ RSpec.describe "what the packages carry" do
   # on a user's desktop at `rbbiolab gui`: the launcher's own require named a
   # path that does not exist, and the message blamed the GTK4 gems. The smoke
   # test now starts the launcher too.
+  # Where the runner has a display, the GUI opens a window and runs its main
+  # loop until someone closes it. 1.3.1's release job sat on that step until
+  # it was cancelled, so the check is bounded: a launcher still running when
+  # the clock runs out has got past loading its own files, which is what is
+  # being checked.
   it "starts the GUI launcher, so a file of the application's own cannot be missing" do
     smoke = read("packaging/smoke.sh")
-    expect(smoke).to include("run_image gui")
+    expect(smoke).to include("run_image_bounded 60 gui")
     expect(smoke).to include("a file of RbBioLab's own is missing")
+    expect(smoke).to include("timeout -s KILL")
   end
 
   it "hides the build machine's interpreter while it tests the image" do
