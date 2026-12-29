@@ -324,4 +324,10 @@ jobs:
           files: artefacts/**/*
           body_path: notes.md
           draft: true
+          # Named from version.rb, not from the ref. Run by hand, the ref is a
+          # branch, and the draft would have been tagged "main"; the tag guard
+          # has already checked that the version and the tag agree where there
+          # is one. The tag itself is created when the draft is published, by
+          # the person publishing it.
+          tag_name: v${{ needs.linux.outputs.version }}
           name: RbBioLab AI ${{ needs.linux.outputs.version }}
