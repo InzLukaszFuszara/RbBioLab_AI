@@ -32,15 +32,6 @@ module RbBioLab
       # line that does the same work now. The text is what the window shows.
       NEEDS = {
         apply_variants: ["a patient VCF and a guide set", "rbbiolab guides --vcf patient.vcf"],
-        fetch_structure: ["a structure to fetch", "rbbiolab structure --id 1A8O"],
-        complex: ["a structure and a guide", "rbbiolab complex --file structure.pdb"],
-        viewer: ["a structure to draw", "rbbiolab view --file examples/1A8O.pdb"],
-        hybridisation: ["two sequences to hybridise", "rbbiolab duplex --rna GUUUU --dna GTTTT"],
-        folding: ["an RNA sequence to fold", "rbbiolab folding --spacer GUUUUAGAGCUAGAAAUAGCAAG"],
-        mfe: ["an RNA sequence to fold", "rbbiolab mfe --spacer GUUUUAGAGCUAGAAAUAGCAAG"],
-        secondary: ["a structure file", "rbbiolab secondary --file examples/1A8O.pdb"],
-        dynamics: ["a structure to simulate", "rbbiolab dynamics --file structure.pdb"],
-        kinetics: ["an animal species and a dose", "rbbiolab kinetics --species mouse"],
         add_construct: ["a project and a construct", nil],
         add_experiment: ["a project and an experiment", nil],
         register: ["a project to register the work in", nil],
@@ -102,7 +93,9 @@ module RbBioLab
                 donor plasmid digest assemble primers optimise cassette synthesis
                 export payload aav lnp gold integrating electroporation animal_dose
                 biodistribution regulatory_path
-                tide cleavage amplicon measured structural p53 readout].freeze
+                tide cleavage amplicon measured structural p53 readout
+                fetch_structure complex viewer hybridisation folding mfe secondary
+                dynamics kinetics].freeze
 
       # Ids of the commands that ask the user for something first.
       def asks = ASKS
@@ -130,7 +123,9 @@ module RbBioLab
                    export
                    payload aav lnp gold integrating electroporation animal_dose
                    biodistribution regulatory_path
-                   tide cleavage amplicon measured structural p53 readout].freeze
+                   tide cleavage amplicon measured structural p53 readout
+                   fetch_structure complex viewer hybridisation folding mfe secondary
+                   dynamics kinetics].freeze
 
       WINDOWS.each { |id| define_method("do_#{id}") { |window| window.ask_command(id) } }
       module_function(*WINDOWS.map { |id| "do_#{id}" })

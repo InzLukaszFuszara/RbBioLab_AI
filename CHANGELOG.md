@@ -9,6 +9,31 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-29
+
+The modelling commands have windows. Sixty-two of the ribbon's commands carry
+out their work now, where fifty-three did in 1.6.0.
+
+### Added
+
+* **Nine windows** of the Model tab: the structure reader, the complex, the
+  viewer, hybridisation, folding, the minimum-free-energy structure,
+  secondary structure from coordinates, the dynamics hand-off and kinetics.
+* **A structure read once stays read.** The model is kept on the document, so
+  the assignment, the complex and the viewer work on it without reading or
+  fetching it again.
+* **What was computed and what was only prepared stay apart.** The dynamics
+  window writes the input files an engine needs and says, in the answer, that
+  nothing was simulated. A fold carries the line that its absolute ΔG is not
+  a measurement — the stacking terms are measured, the loop penalties are the
+  project's own. A duplex says it used the RNA:DNA table and warns off the
+  DNA:DNA one, which is wrong here by several kcal/mol.
+* **The assignment says how far it agrees with the depositor's own records.**
+  A method that agreed with nothing would be a method to distrust.
+* **Kinetics refuses a human species**, as `Model::Kinetics` does: a time
+  course for a person is the shape of a human dose.
+* Two visual scenarios — `model-structure-window` and `model-folding-window`.
+
 ## [1.6.0] - 2026-12-29
 
 The validation commands have windows. Fifty-three of the ribbon's commands

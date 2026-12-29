@@ -52,6 +52,10 @@ module RbBioLab
       attr_accessor :guide
       # [Object, nil] the construct being worked on.
       attr_accessor :construct
+      # [Model::Structure, nil] the structure last read or fetched. It is kept
+      # so that the next window works on the same model rather than fetching
+      # it again.
+      attr_accessor :structure
       # [Hash] the record, GenBank record, annotations and variants read in.
       attr_reader :records, :annotations, :variants, :paths
       # [IO::Genbank::Record, nil] the GenBank record, when one was opened. A

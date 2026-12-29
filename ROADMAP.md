@@ -856,10 +856,11 @@ carry out their work.
 * **No batch.** One run at a time, because a table of runs needs a project
   view that does not exist yet
 
-## v1.7.0 — Model windows
+## v1.7.0 — Model windows *(released)*
 
 Covers `structure`, `complex`, `duplex`, `folding`, `mfe`, `secondary`,
-`dynamics`, `kinetics`, `view`.
+`dynamics`, `kinetics`, `view`. Nine more commands open a window; 62 of the
+ribbon's commands carry out their work.
 
 * **[G]** **Structure** — read a PDB or mmCIF file, or fetch one; chains,
   residues, atoms, mean confidence, and the notes
@@ -872,7 +873,15 @@ Covers `structure`, `complex`, `duplex`, `folding`, `mfe`, `secondary`,
 * **[G]** **Dynamics** — writes GROMACS and OpenMM inputs and says plainly that
   nothing was simulated
 * **[G]** **Kinetics** — refuses a human species, as the module does
-* **[V]** `gui-structure`, `gui-folding`
+* **[V]** `model-structure-window`, `model-folding-window`. 36 scenarios in
+  all
+
+### Still not promised
+
+* **The viewer does not select yet.** It draws, colours by chain and writes a
+  PNG; picking a residue in the image is later work
+* **Nothing is simulated, in any window.** This is a hand-off, not an
+  engine
 
 ## v1.8.0 — Notebook, reproducibility and reports
 
