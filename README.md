@@ -147,6 +147,23 @@ a number: a run of forty reads is a pilot, a decomposition that explains a
 third of the signal is a failed fit, and a phenotype measured on a mosaic pool
 belongs to the mixture.
 
+Look at the structure behind the design, and sketch what a study will see:
+
+```sh
+bin/rbbiolab structure --pdb 4OO8
+bin/rbbiolab complex --pdb 4OO8 --spacer GTAACGGCAGACTTCTCCTC
+bin/rbbiolab duplex --spacer GTAACGGCAGACTTCTCCTC
+bin/rbbiolab folding --spacer GGGGCCCCAAAGGGGCCCC
+bin/rbbiolab view --uniprot Q99ZW2 --mode confidence --output cas9.png
+bin/rbbiolab dynamics --pdb 4OO8 --engine gromacs --output md
+bin/rbbiolab kinetics --species macaque --vector AAV8
+```
+
+`dynamics` writes the input a molecular-dynamics engine needs and runs nothing:
+the force field it assumed is in the files, and so is the preparation they
+still need. `kinetics` sketches when to sample an animal study from published
+half-lives, and refuses a person, as every dose in the project does.
+
 Reference data is fetched into a local cache and everything works offline once
 it is there; `RBBIOLAB_OFFLINE=1` refuses a cache miss by name instead of going
 to the network.

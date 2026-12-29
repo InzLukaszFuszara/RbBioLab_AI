@@ -103,7 +103,11 @@ module RbBioLab
         end
       end
 
-      # Refuses a human, whatever the species is called.
+      # :call-seq:
+      #   refuse_person!(species) -> nil
+      #
+      # Refuses a human, whatever the species is called. Public, because every
+      # module that puts a number against a species asks it first.
       def refuse_person!(species)
         return unless %i[human person patient homo_sapiens].include?(species.to_sym)
 

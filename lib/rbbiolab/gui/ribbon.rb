@@ -153,6 +153,27 @@ module RbBioLab
           ]
         },
         {
+          id: :model, label: "Model",
+          groups: [
+            { label: "Structure",
+              commands: [
+                { id: :fetch_structure, label: "Fetch structure", action: "app.model-fetch" },
+                { id: :complex, label: "Complex", action: "app.model-complex" },
+                { id: :viewer, label: "Viewer", action: "app.model-viewer" }
+              ] },
+            { label: "Energetics",
+              commands: [
+                { id: :hybridisation, label: "Duplex energy", action: "app.model-hybridisation" },
+                { id: :folding, label: "Guide folding", action: "app.model-folding" }
+              ] },
+            { label: "Simulation",
+              commands: [
+                { id: :dynamics, label: "MD input", action: "app.model-dynamics" },
+                { id: :kinetics, label: "Kinetics", action: "app.model-kinetics" }
+              ] }
+          ]
+        },
+        {
           id: :notebook, label: "Notebook",
           groups: [
             { label: "Record",

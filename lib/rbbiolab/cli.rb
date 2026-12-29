@@ -10,6 +10,8 @@ require_relative "cli/editors"
 require_relative "cli/cloning"
 require_relative "cli/delivery"
 require_relative "cli/validation"
+require_relative "cli/model"
+require_relative "cli/environment"
 
 module RbBioLab
   # The command-line front end.
@@ -29,12 +31,15 @@ module RbBioLab
     include Cloning
     include Delivery
     include Validation
+    include Model
+    include Environment
 
     # Commands the CLI understands.
     COMMANDS = %w[strategy guides editors pegrna modulate insert outcomes offtargets donor \
                   plasmid digest optimise primers assemble cassette structure export \
                   payload aav lnp vector electroporation animal \
-                  amplicon tide cleavage measured structural p53 readout safety \
+                  amplicon tide cleavage measured structural p53 readout \
+                  structure complex duplex folding dynamics kinetics view safety \
                   cache capabilities gui version help].freeze
 
     # :call-seq:
@@ -225,36 +230,6 @@ module RbBioLab
         @out.puts("  containment: #{verdict.biosafety[:containment]}")
       end
       raise SafetyRefusal, verdict.refusals unless verdict.allowed?
-    end
-
-    # +cache+: what the local reference-data cache holds.
-    def command_cache(options)
-      cache = Data::Cache.new(offline: options[:offline])
-      entries = cache.entries
-
-      if options[:json]
-        @out.puts JSON.pretty_generate(root: cache.root, bytes: cache.size, entries: entries)
-      else
-        @out.puts("cache:   #{cache.root}")
-        @out.puts("entries: #{entries.length} (#{cache.size} bytes)")
-        @out.puts("offline: #{cache.offline}")
-        cache.attributions.each { |line| @out.puts("  #{line}") }
-        @out.puts("  (empty — reference data is fetched on first use)") if entries.empty?
-      end
-    end
-
-    # +capabilities+: what this installation can do.
-    def command_capabilities(options)
-      caps = RbBioLab.capabilities
-      if options[:json]
-        @out.puts JSON.pretty_generate(caps)
-      else
-        @out.puts("rbbiolab #{caps[:version]}")
-        @out.puts("native:  #{caps[:native][:native] ? caps[:native][:library] : "ruby fallback"}")
-        @out.puts("render:  #{caps[:render][:backend]} — #{caps[:render][:name]}")
-        @out.puts("vulkan:  #{caps[:vulkan][:reason]}")
-        @out.puts("gui:     #{caps[:gui] ? "gtk4 available" : "gtk4 not installed"}")
-      end
     end
 
     # +gui+: start the GTK4 application.

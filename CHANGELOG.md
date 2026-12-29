@@ -9,6 +9,59 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-26
+
+Structures, energetics and kinetics: the physical objects a design describes.
+Nothing here simulates anything RbBioLab AI cannot simulate honestly.
+
+### Added
+
+* **Structure reader** (`Model::Structure`) — PDB and mmCIF, chosen by what the
+  file holds rather than by its name. Atoms, residues, chains, per-residue
+  confidence, chain bounds and the interface between two chains. Secondary
+  structure comes from the file's own HELIX and SHEET records: a DSSP-style
+  assignment from coordinates is not computed, and a file without those records
+  says so.
+* **Structure clients** (`Data::Rcsb`, `Data::AlphaFold`) — cache-first, with
+  the coordinate licences recorded in the source registry (CC0 for RCSB,
+  CC BY 4.0 for AlphaFold).
+* **Complex model** (`Model::Complex`) — sorts the chains of a loaded Cas9
+  structure into protein, guide and the two DNA strands by composition,
+  measures the interface, and names the PAM-reading (Anders et al. 2014) and
+  catalytic residues, which is what tells a nuclease structure from a dead-Cas9
+  one. A threaded spacer is reported as what it is: the same coordinates with
+  different letters, useful for reasoning about contacts and useless for
+  predicting affinity.
+* **Energetics** (`Model::Energetics`) — the RNA:DNA nearest-neighbour table
+  (Sugimoto et al. 1995) for a guide against its target, and the RNA:RNA table
+  (Xia et al. 1998) for the guide folding on itself. Using a DNA:DNA table, as
+  a primer calculator does, is wrong here by several kcal/mol. The folding is
+  the most stable single hairpin and says so rather than implying a partition
+  function.
+* **Molecular-dynamics hand-off** (`Model::Dynamics`) — writes the coordinates,
+  the run configuration and a README for GROMACS or OpenMM. **Nothing is
+  simulated.** The force field assumed is written down, and the solvation,
+  ions, equilibration and missing loops the files still need are listed as
+  warnings.
+* **Kinetics** (`Model::Kinetics`) — a one-compartment vector curve and a
+  first-order product curve with the half-lives published animal studies
+  measured, for planning when to bleed an animal. A transient payload fades
+  instead of holding a plateau, and the sketch says it is a sampling schedule
+  and not a pharmacokinetic model.
+* **Molecular viewer** (`Render::MolecularView`) — an orthographic projection
+  with depth shading in the CPU rasteriser, coloured by chain, by element or by
+  prediction confidence in the AlphaFold bands, with a legend. The
+  `molecular-viewer` visual scenario draws all three and orbits the structure.
+* **Model tab** of the ribbon, and `rbbiolab structure`, `complex`, `duplex`,
+  `folding`, `dynamics`, `kinetics` and `view`.
+
+### Safety
+
+* `Model::Kinetics.simulate` refuses a human species, as `Delivery::Animal` and
+  `Delivery::Dose` do. QSP and population-pharmacology models are left out of
+  this version for the same reason: a population model of human patients would
+  be that refusal undone by another name. ROADMAP.md says so.
+
 ## [0.7.0] - 2026-12-26
 
 Reading the bench result back into the project. Every rate here is a

@@ -451,12 +451,54 @@ before it is implemented; the roadmap version in brackets says when it lands.
 
 ### Domain 8 — Modelling and simulation
 
-* `Structure.fetch(id)` **[v0.8]** — PDB and AlphaFold models.
-* `Complex.model(cas, grna, dna)` **[v0.8]** — Cas9–gRNA–DNA complex assembly.
-* `Energetics.hybridisation(guide)` / `Rna.fold(grna)` **[v0.8]** — duplex energy
-  and guide secondary structure.
-* `PKPD.simulate(dose, model)` / `QSP.simulate` **[v0.8]** — dose prediction and
-  population pharmacology.
+* `Model::Structure.read(path)` / `.parse(text)` **[v0.8]** — PDB or mmCIF,
+  chosen by what the file holds. Atoms, residues, chains, per-residue
+  confidence (which in a predicted model is pLDDT, not a temperature factor),
+  and `#contacts`, the interface between two chains. **Secondary structure is
+  taken from the file's own HELIX and SHEET records and never computed**: a
+  DSSP-style assignment from coordinates is separate work, and a guess at it
+  would be invisible in the output.
+* `Data::Rcsb#structure(id)` / `Data::AlphaFold#structure(accession)` **[v0.8]** —
+  cache-first fetches, with the coordinate licences in the source registry.
+* `Model::Complex.assemble(structure)` **[v0.8]** — which chain is the protein,
+  which the guide and which the two DNA strands, worked out from what the
+  residues are; the interface measured; the PAM-reading residues (Anders et al.
+  2014) and the catalytic centres named, which is what tells a nuclease
+  structure from a dead-Cas9 one. **RbBioLab AI does not build a complex from
+  nothing**: threading a new spacer onto a solved structure changes the letters
+  shown and not the coordinates, and the model says so, because that is useful
+  for reasoning about contacts and useless for predicting affinity.
+* `Model::Energetics.hybridisation(spacer)` **[v0.8]** — the guide:target free
+  energy on the **RNA:DNA** table (Sugimoto et al. 1995). Which table applies
+  matters: a DNA:DNA table, as a primer calculator uses, is wrong here by
+  several kcal/mol.
+* `Model::Energetics.fold(sequence)` **[v0.8]** — the most stable single
+  hairpin on the RNA:RNA table (Xia et al. 1998), with a loop penalty. It is
+  not a partition function and the output says so; a guide that folds below
+  about −5 kcal/mol loads poorly, and that is the warning it carries.
+* `Model::Dynamics.prepare(structure, engine:, directory:)` **[v0.8]** —
+  **RbBioLab AI does not run molecular dynamics.** A trajectory needs a force
+  field, a solvated box, an equilibration protocol and hours of GPU time, and a
+  Ruby application pretending otherwise would produce numbers no one should
+  trust. This writes what GROMACS or OpenMM needs — coordinates, a run
+  configuration, and a README naming the engine, the force field assumed and
+  the command — then stops. The solvation, ions, equilibration and any missing
+  loop are listed as warnings, because they are the engine's job and not this
+  tool's.
+* `Model::Kinetics.simulate(species, vector:)` **[v0.8]** — a one-compartment
+  vector curve and a first-order product curve, with the half-lives published
+  animal studies measured. It is a planning sketch for a protocol — when to
+  bleed the animal, when to expect a plateau — and says that rather than
+  claiming to be a pharmacokinetic model. **A human species is refused**, as in
+  `Delivery::Animal` and `Delivery::Dose`. QSP and population-pharmacology
+  models are deliberately absent for the same reason: a population model of
+  human patients would be that refusal undone by another name.
+* `Render::MolecularView.png(structure, mode:)` **[v0.8]** — the structure as an
+  orthographic projection with depth shading, coloured by chain, by element or
+  by prediction confidence in the AlphaFold bands. An alpha-carbon trace by
+  default, because every atom of a 1,400-residue protein tells a reader
+  nothing. Drawn by the CPU rasteriser behind `Render::Vulkan`, which
+  `#device[:drawn_by]` states.
 
 ### Domain 9 — Laboratory layer (ELN / LIMS)
 
