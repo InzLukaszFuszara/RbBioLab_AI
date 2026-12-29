@@ -124,6 +124,34 @@ module RbBioLab
           default: 1_000,
           help: "how close a binding site must be to a start site to count as at a promoter" }
       ].freeze
+
+      # The proteome reference layer (v2.5.0). Every one of these is a file the
+      # user fetched themselves: no proteomics database ships here, and the
+      # +proteome+ command states each source's terms before a fetch.
+      #
+      # Three flags are reused rather than declared again: +--kind+ from the
+      # laboratory group, +--tissue+ from the construct group, and +--links+
+      # stays what the regulatory layer declared it to be, so STRING's file is
+      # +--associations+ — which is the more honest name for it anyway, since a
+      # STRING score is an association and not a measured link.
+      PROTEOME = [
+        { key: :entry, flag: "--entry", arg: "PATH", kind: :file,
+          help: "a UniProt entry as JSON, or a UniProt tab-separated export" },
+        { key: :protein, flag: "--protein", arg: "ID", kind: :text,
+          help: "the protein to answer about, by its identifier in the files given" },
+        { key: :abundance, flag: "--abundance", arg: "PATH", kind: :file,
+          help: "a PaxDb abundance file" },
+        { key: :localisation, flag: "--localisation", arg: "PATH", kind: :file,
+          help: "a Human Protein Atlas subcellular-location export" },
+        { key: :associations, flag: "--associations", arg: "PATH", kind: :file,
+          help: "a STRING detailed links file, scored per channel" },
+        { key: :interactions, flag: "--interactions", arg: "PATH", kind: :file,
+          help: "a BioGRID export, one row per experiment" },
+        { key: :complexes, flag: "--complexes", arg: "PATH", kind: :file,
+          help: "a CORUM export of characterised complexes" },
+        { key: :minimum_score, flag: "--minimum-score", arg: "F", kind: :float, default: 0.4,
+          help: "smallest STRING combined score to keep" }
+      ].freeze
     end
   end
 end

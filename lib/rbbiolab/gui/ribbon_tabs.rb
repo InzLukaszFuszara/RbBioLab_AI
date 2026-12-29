@@ -126,6 +126,13 @@ module RbBioLab
                 { id: :mark, label: "Write or erase a mark", action: "app.epigenome-mark" },
                 { id: :boundary, label: "Domain boundary", action: "app.epigenome-boundary" },
                 { id: :binding, label: "Binding sites", action: "app.epigenome-binding" }
+              ] },
+            { label: "Proteome",
+              commands: [
+                { id: :proteome, label: "Proteome sources", action: "app.proteome-sources" },
+                { id: :protein, label: "Protein features", action: "app.proteome-protein" },
+                { id: :abundance, label: "Protein abundance", action: "app.proteome-abundance" },
+                { id: :partners, label: "Interaction partners", action: "app.proteome-partners" }
               ] }
           ]
         },

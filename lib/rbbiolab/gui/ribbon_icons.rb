@@ -55,7 +55,8 @@ module RbBioLab
         cpg_islands: "▨", architecture: "⟐", elements: "⚟", repeats: "⁑",
         clock: "⧗",
         effectors: "⬣", start_sites: "⇥", repress: "⊖", activate: "⍐",
-        writers: "✑", mark: "❂", boundary: "⊣", binding: "⌅"
+        writers: "✑", mark: "❂", boundary: "⊣", binding: "⌅",
+        proteome: "⛃", protein: "⌾", abundance: "▰", partners: "⧅"
       }.freeze
 
       module_function

@@ -164,6 +164,78 @@ module RbBioLab
           name: :mondo, title: "MONDO", base_url: "https://mondo.monarchinitiative.org",
           licence: "CC BY 4.0",
           description: "Disease ontology"
+        ),
+        # The proteome sources of v2.5.0. Each licence below was read from the
+        # project's own licence page or data-availability statement on
+        # 2026-12-29, not from memory: these terms change, and a wrong one here
+        # would be an instruction to break someone's licence.
+        interpro: new(
+          name: :interpro, title: "InterPro", base_url: "https://www.ebi.ac.uk/interpro",
+          licence: "CC0 1.0 for the InterPro data, which includes the Pfam entries",
+          description: "Protein families, domains and functional sites"
+        ),
+        proteinatlas: new(
+          name: :proteinatlas, title: "Human Protein Atlas", base_url: "https://www.proteinatlas.org",
+          licence: "CC BY 4.0; some third-party data inside it carries its own terms",
+          description: "Protein abundance and subcellular localisation across tissues"
+        ),
+        paxdb: new(
+          name: :paxdb, title: "PaxDb", base_url: "https://pax-db.org",
+          licence: "CC BY 4.0",
+          description: "Absolute protein abundance in parts per million, by tissue"
+        ),
+        string: new(
+          name: :string, title: "STRING", base_url: "https://string-db.org",
+          licence: "CC BY 4.0",
+          description: "Functional protein-protein association networks with scores"
+        ),
+        biogrid: new(
+          name: :biogrid, title: "BioGRID", base_url: "https://downloads.thebiogrid.org",
+          licence: "MIT; cite the contributing authors as well as the repository",
+          description: "Curated physical and genetic interactions"
+        ),
+        corum: new(
+          name: :corum, title: "CORUM", base_url: "https://mips.helmholtz-muenchen.de/corum",
+          licence: "CC BY 4.0",
+          description: "Experimentally characterised mammalian protein complexes"
+        ),
+        reactome: new(
+          name: :reactome, title: "Reactome", base_url: "https://reactome.org",
+          licence: "CC0 1.0 for the data; the software is Apache-2.0",
+          description: "Curated pathways and reactions"
+        ),
+        phosphosite: new(
+          name: :phosphosite, title: "PhosphoSitePlus", base_url: "https://www.phosphosite.org",
+          licence: "Research use only under Cell Signaling Technology's terms; not " \
+                   "redistributable, and commercial use needs their agreement",
+          description: "Experimentally observed post-translational modification sites",
+          restricted: true
+        ),
+        dbptm: new(
+          name: :dbptm, title: "dbPTM", base_url: "https://awi.cuhk.edu.cn/dbPTM",
+          licence: "Free for academic use; the site states no redistribution licence",
+          description: "Post-translational modification sites collected from the literature",
+          restricted: true
+        ),
+        iedb: new(
+          name: :iedb, title: "Immune Epitope Database", base_url: "https://www.iedb.org",
+          licence: "CC BY 4.0 for the database, under the IEDB terms of use",
+          description: "Experimentally characterised B- and T-cell epitopes with assay outcomes"
+        ),
+        pride: new(
+          name: :pride, title: "PRIDE Archive", base_url: "https://www.ebi.ac.uk/pride",
+          licence: "CC0 1.0 as the ProteomeXchange default; a submitter may set other terms",
+          description: "Mass-spectrometry proteomics datasets and their identifications"
+        ),
+        peptideatlas: new(
+          name: :peptideatlas, title: "PeptideAtlas", base_url: "https://peptideatlas.org",
+          licence: "CC0 1.0 as the ProteomeXchange default; check the build's own statement",
+          description: "Reprocessed peptide identifications and spectral libraries"
+        ),
+        massive: new(
+          name: :massive, title: "MassIVE", base_url: "https://massive.ucsd.edu",
+          licence: "CC0 1.0 as the ProteomeXchange default; a submitter may set other terms",
+          description: "Mass-spectrometry datasets, reanalyses and DIA libraries"
         )
       }.freeze
 
