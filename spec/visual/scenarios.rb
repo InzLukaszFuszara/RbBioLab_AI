@@ -19,6 +19,7 @@ module Visual
       guide-table-sorting offtarget-mismatch-view germline-block-dialog
       wizard-strategy plasmid-editor delivery-planner amplicon-report
       notebook-record crispr-gold-plan compliance-packet translational-path
+      rna-fold reference-sources
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -388,6 +389,68 @@ module Visual
                   secondary_use: :none, retention_years: 20, signed_on: Date.today.to_s }
       RbBioLab::Safety::Packet.assemble(project, design: design, consent: consent,
                                                  provided: %w[protocol consent_form])
+    end
+
+    # An RNA folded by this project's own code, with the sentence that says
+    # what its energy is worth.
+    def rna_fold
+      harness = GuiHarness.new("rna-fold", sequence: target)
+      fold = RbBioLab::Model::Folding.mfe("GUUUUAGAGCUAGAAAUAGCAAGUUAAAAUAAGGCUAGUCCGUUAUCAA")
+      structure = RbBioLab::Model::Structure.read(File.join(EXAMPLES, "1A8O.pdb"))
+      assignment = RbBioLab::Model::SecondaryStructure.assign(structure)
+
+      harness.click("select the ribbon's Model tab",
+                    expected: "the Model tab shows RNA fold and Secondary structure",
+                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:model)
+      end
+      harness.click("fold the guide from the ribbon's Model tab",
+                    expected: "a panel with the dot-bracket structure, " \
+                              "#{fold.pair_count} pair(s) and what the energy rests on",
+                    widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:fold]) do
+        harness.window.show_fold(fold, assignment: assignment)
+      end
+      harness.expect_text(fold.structure, where: "the dot-bracket line")
+      harness.expect_text("LIMIT", where: "the parameter caveat")
+      harness.expect_text("Kabsch and Sander 1983", where: "the secondary-structure basis")
+
+      harness.finding(:INFO, "#{fold.pair_count} pair(s), #{fold.energy} kcal/mol under " \
+                             "this project's parameter set")
+      harness.finding(:INFO, "helix fraction #{assignment.fraction(:helix)} on 1A8O")
+      if harness.window.texts.grep(/not a measurement|LIMIT/).empty?
+        harness.finding(:ERROR, "the panel printed a free energy with no caveat beside it")
+      end
+      harness.finish
+    end
+
+    # Every reference-data source with the licence it carries.
+    def reference_sources
+      harness = GuiHarness.new("reference-sources", sequence: target)
+      sources = RbBioLab::Data::Source.all
+      restricted = sources.select(&:restricted?)
+
+      harness.click("select the ribbon's Reference data tab",
+                    expected: "the Reference data tab shows its groups",
+                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:data)
+      end
+      harness.click("open the source list from the ribbon's Reference data tab",
+                    expected: "a panel with #{sources.length} source(s) and " \
+                              "#{restricted.length} marked restricted",
+                    widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:sources]) do
+        harness.window.show_sources(sources)
+      end
+      harness.expect_text("Restricted", where: "the restricted heading")
+
+      harness.finding(:INFO, "#{sources.length} source(s) listed with their licences")
+      restricted.each do |source|
+        harness.finding(:WARNING, "#{source.title} is restricted: a licence is needed " \
+                                  "before its data goes into an export")
+      end
+      if restricted.any? && harness.window.texts.grep(/RESTRICTED/).empty?
+        harness.finding(:ERROR, "a restricted source was listed without its mark")
+      end
+      harness.finish
     end
 
     # The translational path: the gates, the model gaps and the dossier's holes.

@@ -14,6 +14,8 @@ require_relative "amplicon_panel"
 require_relative "notebook_panel"
 require_relative "compliance_panel"
 require_relative "programme_panel"
+require_relative "fold_panel"
+require_relative "sources_panel"
 require_relative "widget_ids"
 require_relative "panel_host"
 
@@ -68,7 +70,30 @@ module RbBioLab
         @sequence = sequence
         @guides = Array(guides)
         @texts = []
+        self.class.apply_style
         @root = build_root
+      end
+
+      # The window's own stylesheet. Only what the panels actually rely on:
+      # a fixed-width face where characters have to line up under each other.
+      STYLE = ".monospace { font-family: monospace; }"
+
+      # :call-seq:
+      #   MainWindow.apply_style -> true or false
+      #
+      # Loads the stylesheet for this display, once. Returns false where there
+      # is no display to style, which is the headless case rather than an
+      # error.
+      def self.apply_style
+        return false if @styled
+
+        display = Gdk::Display.default or return false
+
+        provider = Gtk::CssProvider.new
+        provider.load_from_data(STYLE)
+        Gtk::StyleContext.add_provider_for_display(display, provider,
+                                                   Gtk::StyleProvider::PRIORITY_APPLICATION)
+        @styled = true
       end
 
       # Records a string the window displays and returns it.
@@ -195,6 +220,19 @@ module RbBioLab
       def line(text)
         label = Gtk::Label.new(remember(text))
         label.xalign = 0
+        label
+      end
+
+      # :call-seq:
+      #   monospace(text) -> Gtk::Label
+      #
+      # A line in a fixed-width face. Sequence and structure lines go through
+      # this: a dot-bracket line under a sequence claims that its characters
+      # line up with the bases above them, and in a proportional face they do
+      # not, which turns a correct answer into a misleading picture.
+      def monospace(text)
+        label = line(text)
+        label.add_css_class("monospace")
         label
       end
 

@@ -210,6 +210,31 @@ what the project already holds and leaves the documents only the investigator
 can write listed as missing — and a refused design gets no packet at all,
 because there is nothing to submit.
 
+Check what this release promises to keep stable, and measure it:
+
+```sh
+bin/rbbiolab capabilities
+bundle exec rake bench
+packaging/verify.sh
+```
+
+Version 1.0 freezes two things. The plug-in API — on-target scoring, repair
+outcome, reference data and folding parameters — keeps its interfaces, so a
+model you install today still loads after the next release; within API version
+1.0 an extension point may gain optional arguments and nothing else. And the
+project file: a file written by an older version is upgraded when it is opened,
+with the upgrade written into the project's own audit trail, while a file from
+a *newer* version is refused rather than opened and quietly stripped.
+
+`rake bench` measures the work whose cost you notice, against a floor for each
+measurement, and prints the machine beside the numbers; on the reference
+container a genome-wide scan runs at 30 to 36 Mb/s through the native kernel
+and 0.3 to 0.4 Mb/s through the pure-Ruby fallback. `packaging/verify.sh` builds twice and
+compares the digests, so reproducibility is checked rather than claimed.
+Signing is explicit: set `RBBIOLAB_SIGNING_KEY` for the AppImage or
+`RBBIOLAB_SIGNING_CERT` for the Windows launcher, and a build without a key
+says in plain words that it is unsigned.
+
 Work out secondary structure and fold an RNA without anyone else's binary:
 
 ```sh

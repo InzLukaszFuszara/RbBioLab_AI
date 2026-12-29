@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+
+Feature: What the first stable release promises
+  A plug-in written today should still load after the next release, and a
+  project file saved today should still open. Those are the two promises a 1.0
+  makes, and this is where they are checked.
+
+  Scenario: The plug-in interfaces are frozen and say what they take
+    When I ask what can be extended
+    Then every extension point says what it receives and what it must return
+    And it says what the freeze does not cover
+
+  Scenario: A plug-in from another major version is refused with a reason
+    When a plug-in declares API version "2.0"
+    Then it is refused and told which side differs
+
+  Scenario: An old project file opens
+    Given a project file written by an older version
+    When I open it
+    Then it is upgraded and the trail records that the shape changed
+
+  Scenario: A project file from a newer version is not guessed at
+    Given a project file written by a later version than this one
+    When I open it
+    Then it refuses and says to upgrade the application
+
+  Scenario: The performance targets are stated, not implied
+    When I ask what performance is expected
+    Then every measurement the harness takes has a floor

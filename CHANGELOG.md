@@ -9,6 +9,59 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-29
+
+The first stable release. Two promises: a plug-in written against this version
+keeps loading, and a project file saved by it keeps opening.
+
+### Added
+
+* **Frozen plug-in API** (`RbBioLab::Plugins`) — four extension points with
+  their contracts: on-target scoring, repair outcome, reference data and
+  folding parameters. `compatible?` and `check!` accept a plug-in from this or
+  an earlier minor version of API 1.0 and refuse another major version with a
+  message saying which side differs. `manifest` prints the whole frozen
+  surface, and `PROMISE` says what the freeze does not cover.
+* **Project file upgrade path** (`Project::Upgrade`) — schema 1 files are
+  migrated to schema 2 when opened, each step recorded and appended to the
+  project's audit trail; nothing on disk changes until the project is saved. A
+  file written by a later version is refused with an explanation rather than
+  opened and stripped of what this release does not understand.
+* **Project schema 2** — the file records the release that wrote it, and the
+  design's keys are stored so that a project read back from disk behaves like
+  one held in memory.
+* **Performance harness** (`rake bench`) — a floor for every measurement and
+  the machine printed beside the numbers. On the reference container, over
+  repeated runs: 30 to 36 Mb/s for a genome-wide scan through the native
+  kernel and 0.3 to 0.4 Mb/s through the pure-Ruby fallback, about half a
+  second to fold a 100-base RNA, and 18 to 29 secondary-structure assignments
+  a second. The floors sit well below those, so a tripped floor means the code
+  changed and not that the machine was busy.
+* **Reproducible builds** — one timestamp for every staged file, a fixed
+  umask, and `SHA256SUMS` over the staged tree. `packaging/verify.sh` builds
+  twice and compares: 150 files, identical digests.
+* **Explicit signing** — `RBBIOLAB_SIGNING_KEY` produces a detached GPG
+  signature for the AppImage, `RBBIOLAB_SIGNING_CERT` Authenticode-signs the
+  Windows launcher, and a build without either says plainly that it is
+  unsigned.
+* **Complete visual coverage** — the Model tab's fold panel and the Reference
+  data tab's source list, with the `rna-fold` and `reference-sources`
+  scenarios. Every ribbon tab now has a panel and a scenario, and VISUAL.md
+  makes that the rule.
+
+### Fixed
+
+* Sequence and dot-bracket lines are set in a fixed-width face. The
+  `.monospace` class the panels already used was never defined, so structure
+  lines did not align under their sequences — a correct answer drawn as a
+  misleading picture.
+
+### Not in this release
+
+* Signed artefacts from this repository: signing needs the owner's key.
+* A tested Windows build: the MSVC script is complete and this container is
+  Linux, so it is written and unrun, and says so rather than implying otherwise.
+
 ## [0.12.0] - 2026-12-29
 
 Our own code where a third party's licence forbids shipping theirs — and an
