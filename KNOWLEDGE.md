@@ -881,6 +881,23 @@ before it is implemented; the roadmap version in brackets says when it lands.
   and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
   `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
   against `CLI::COMMANDS`, so a command with no planned window fails the suite.
+* **The extended scope, modules 14 to 25** **[v2.0.2]** — ROADMAP.md plans
+  thirteen further versions (v2.1.0 to v3.0.0) that add chromatin and the
+  epigenome, the proteome, epigenome editing as a second modality, and the
+  pipelines and interface they need. None of it is built. Two rules apply to
+  all of it and are read back by `spec/rbbiolab/gui_plan_spec.rb`. First, the
+  **cell type is the axis of every answer**: a chromatin or expression state is
+  reported with the cell type it was measured in, and a query without one is
+  refused by name rather than defaulted, because an answer from the wrong cell
+  type looks exactly like the right one. Second, **every claim carries its
+  evidence level** (`Evidence::Level`), so that molecular epigenetics is
+  distinguishable in the interface and in every report from consumer
+  "epigenetic biohacking". The existing refusals are carried in unchanged: the
+  gate refuses a germline context for an epigenome edit exactly as it does for
+  a nuclease — imprinting and epigenetic inheritance are described as a reason
+  the refusal exists, never as a route around it — no human dose and no
+  population pharmacology model of human patients is calculated, no sequence or
+  licensed model is redistributed, and nothing is uploaded anywhere.
 * `Render::Vulkan` **[v0.1]** — track renderer with headless PNG capture; the
   instanced GPU pipeline in **[v0.3.1]**, molecular viewer in **[v0.8]**.
 * `Render::Device` **[v0.3]** — Vulkan device enumeration and selection through the
