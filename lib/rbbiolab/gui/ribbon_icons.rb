@@ -57,7 +57,9 @@ module RbBioLab
         effectors: "⬣", start_sites: "⇥", repress: "⊖", activate: "⍐",
         writers: "✑", mark: "❂", boundary: "⊣", binding: "⌅",
         proteome: "⛃", protein: "⌾", abundance: "▰", partners: "⧅",
-        domains: "▣", fusion: "⫘", split: "⋔", switches: "⏻", solubility: "◰", coding: "⬔"
+        domains: "▣", fusion: "⫘", split: "⋔", switches: "⏻", solubility: "◰", coding: "⬔",
+        transcript: "⍉", truncation: "⌻", bystanders: "⍟", regulation: "◱",
+        silencing: "◲", alleles: "⬕"
       }.freeze
 
       module_function

@@ -89,7 +89,8 @@ module RbBioLab
                 effectors start_sites repress activate
                 writers mark boundary binding
                 proteome protein abundance partners
-                domains fusion split switches solubility coding].freeze
+                domains fusion split switches solubility coding
+                transcript truncation bystanders regulation silencing alleles].freeze
 
       # Ids of the commands that ask the user for something first.
       def asks = ASKS
@@ -130,7 +131,8 @@ module RbBioLab
                    effectors start_sites repress activate
                    writers mark boundary binding
                    proteome protein abundance partners
-                   domains fusion split switches solubility coding].freeze
+                   domains fusion split switches solubility coding
+                   transcript truncation bystanders regulation silencing alleles].freeze
 
       WINDOWS.each { |id| define_method("do_#{id}") { |window| window.ask_command(id) } }
       module_function(*WINDOWS.map { |id| "do_#{id}" })
