@@ -71,7 +71,7 @@ end
 Then("the answer says nothing was sent anywhere") do
   expect(@result.lines.join(" ")).to include("Nothing was sent anywhere")
 ensure
-  FileUtils.remove_entry(@directory) if @directory
+  FileUtils.remove_entry(@directory) if @directory && File.exist?(@directory)
 end
 
 Then("every construct window runs in the window itself") do

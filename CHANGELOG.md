@@ -9,6 +9,29 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
+The validation commands have windows. Fifty-three of the ribbon's commands
+carry out their work now, where forty-six did in 1.5.0.
+
+### Added
+
+* **Seven windows** of the Validation tab: the Sanger import, the cleavage
+  assay, amplicon NGS, measured off-targets, structural variants, the p53
+  response and the functional readout.
+* **No rate without the data under it.** An amplicon rate is shown with the
+  reads analysed and the reads discarded, a TIDE decomposition with its R²
+  and its upstream aberrance, a cleavage estimate with the share of the lane
+  it rests on, and a structural share against the alignments it was counted
+  from. An empty alignment table is reported as empty, not as a clean result.
+* **The Sanger window reads a scan table as well as an ABIF file.** Some
+  sequencers export one and not the other; which it is is decided by the
+  file, not by a setting the user has to find.
+* **A read file is the one thing that leaves the main loop here.** A FASTQ can
+  hold a great many reads, so the amplicon window runs off it and can be
+  cancelled; a trace or a table is read in a moment.
+* Two visual scenarios — `validation-amplicon` and `validation-sanger`.
+
 ## [1.5.1] - 2026-12-29
 
 ### Fixed

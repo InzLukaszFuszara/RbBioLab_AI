@@ -32,13 +32,6 @@ module RbBioLab
       # line that does the same work now. The text is what the window shows.
       NEEDS = {
         apply_variants: ["a patient VCF and a guide set", "rbbiolab guides --vcf patient.vcf"],
-        tide: ["a pair of Sanger traces", "rbbiolab tide --control control.ab1 --edited edited.ab1"],
-        cleavage: ["a cleavage assay table", "rbbiolab cleavage --file assay.csv"],
-        amplicon: ["sequenced reads", "rbbiolab amplicon --file reads.fastq"],
-        measured: ["measured outcomes to report", "rbbiolab measured --file outcomes.csv"],
-        structural: ["an alignment table", "rbbiolab structural --file alignment.tsv"],
-        p53: ["a response readout", "rbbiolab p53 --file readout.csv"],
-        readout: ["a readout to interpret", "rbbiolab readout --file readout.csv"],
         fetch_structure: ["a structure to fetch", "rbbiolab structure --id 1A8O"],
         complex: ["a structure and a guide", "rbbiolab complex --file structure.pdb"],
         viewer: ["a structure to draw", "rbbiolab view --file examples/1A8O.pdb"],
@@ -108,7 +101,8 @@ module RbBioLab
                 repair_outcomes base_editor prime_editor modulator integrase
                 donor plasmid digest assemble primers optimise cassette synthesis
                 export payload aav lnp gold integrating electroporation animal_dose
-                biodistribution regulatory_path].freeze
+                biodistribution regulatory_path
+                tide cleavage amplicon measured structural p53 readout].freeze
 
       # Ids of the commands that ask the user for something first.
       def asks = ASKS
@@ -135,7 +129,8 @@ module RbBioLab
                    donor plasmid digest assemble primers optimise cassette synthesis
                    export
                    payload aav lnp gold integrating electroporation animal_dose
-                   biodistribution regulatory_path].freeze
+                   biodistribution regulatory_path
+                   tide cleavage amplicon measured structural p53 readout].freeze
 
       WINDOWS.each { |id| define_method("do_#{id}") { |window| window.ask_command(id) } }
       module_function(*WINDOWS.map { |id| "do_#{id}" })
