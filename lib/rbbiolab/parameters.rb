@@ -6,6 +6,7 @@ require_relative "errors"
 require_relative "parameters/sequence"
 require_relative "parameters/construct"
 require_relative "parameters/laboratory"
+require_relative "parameters/epigenome"
 
 module RbBioLab
   # Every input the application takes, declared once.
@@ -34,7 +35,9 @@ module RbBioLab
       part: Construct::PART, delivery: Construct::DELIVERY, validation: Laboratory::VALIDATION,
       readout: Laboratory::READOUT, model: Laboratory::MODEL, lab: Laboratory::LAB,
       lab_item: Laboratory::LAB_ITEM, translational: Laboratory::TRANSLATIONAL,
-      record: Laboratory::RECORD, output: Laboratory::OUTPUT
+      record: Laboratory::RECORD, output: Laboratory::OUTPUT,
+      track: Epigenome::TRACK, methylation: Epigenome::METHYLATION,
+      architecture: Epigenome::ARCHITECTURE
     }.freeze
 
     # Every parameter, in declaration order.

@@ -50,7 +50,10 @@ module RbBioLab
         regulatory_path: "⚖", programme: "⌗",
         gmo: "⌬", consent: "✔", privacy: "⧈", committee: "☍", packet: "⊡",
         milestones: "⚐", gate: "⎋", animal_models: "⚲", safety_studies: "⚗",
-        estimate: "⧖", dossier: "❏"
+        estimate: "⧖", dossier: "❏",
+        biosamples: "◍", chromatin: "▧", accessibility: "◫", methylation: "⊛",
+        cpg_islands: "▨", architecture: "⟐", elements: "⚟", repeats: "⁑",
+        clock: "⧗"
       }.freeze
 
       module_function

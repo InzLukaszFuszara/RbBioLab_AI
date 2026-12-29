@@ -27,6 +27,11 @@ Metrics/MethodLength:
     # A visual scenario is a script of unit operations and findings; splitting
     # one into helpers hides the sequence the reviewer is meant to read.
     - "spec/visual/**/*"
+    # Gui::Ribbon::TABS is one declaration of the whole menu: eleven tabs of
+    # labelled groups. It was split out of ribbon.rb in v2.1.0 so the behaviour
+    # stays under the limit, and breaking the layout itself across files would
+    # put half the menu where nobody looks for it.
+    - "lib/rbbiolab/gui/ribbon_tabs.rb"
 
 # RbBioLab::Data::Cache#fetch is not Hash#fetch: its second argument is a cache
 # key and the block is the fetcher, so "simplifying" the block into a default
@@ -41,6 +46,11 @@ Metrics/AbcSize:
     # script of unit operations and findings; splitting either hides the shape.
     - "lib/rbbiolab/cli.rb"
     - "spec/visual/**/*"
+    # Gui::Ribbon::TABS is one declaration of the whole menu: eleven tabs of
+    # labelled groups. It was split out of ribbon.rb in v2.1.0 so the behaviour
+    # stays under the limit, and breaking the layout itself across files would
+    # put half the menu where nobody looks for it.
+    - "lib/rbbiolab/gui/ribbon_tabs.rb"
 
 Metrics/ClassLength:
   Max: 250
@@ -51,6 +61,11 @@ Metrics/ModuleLength:
     # Visual::Scenarios is the catalogue of every scenario in VISUAL.md §7; it
     # grows by one method per scenario and splitting it by file would hide that.
     - "spec/visual/**/*"
+    # Gui::Ribbon::TABS is one declaration of the whole menu: eleven tabs of
+    # labelled groups. It was split out of ribbon.rb in v2.1.0 so the behaviour
+    # stays under the limit, and breaking the layout itself across files would
+    # put half the menu where nobody looks for it.
+    - "lib/rbbiolab/gui/ribbon_tabs.rb"
 
 # Keyword arguments are how the domain value objects are built; counting them
 # as a long parameter list does not make those constructors clearer.

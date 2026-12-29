@@ -30,6 +30,7 @@ module Visual
       notebook-inventory notebook-trail
       safety-gate-window safety-compliance
       keyboard-access application-windows ribbon-icons file-dialog
+      epigenome-cell-type epigenome-evidence
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -940,6 +941,124 @@ module Visual
       harness.finding(Array(estimate&.notes).join(" ").include?("not quoted") ? :INFO : :ERROR,
                       "no cost is shown that was not quoted")
       harness.finish
+    end
+
+    # The Epigenome tab, driven through its own controls. The claim this tab
+    # makes is that no answer appears without the cells it is about, so the
+    # scenario fills a query in with the cell type left empty, presses Run and
+    # photographs what the window does with it.
+    def epigenome_cell_type
+      harness = GuiHarness.new("epigenome-cell-type")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:epigenome)
+      harness.click("press Biosamples", expected: "the biosamples are listed",
+                                        widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:status]) do
+        harness.window.click_command(:biosamples)
+      end
+      listed = harness.window.result
+      harness.finding(Array(listed&.rows).length >= 10 ? :INFO : :WARNING,
+                      "the biosamples are listed with their caveats: " \
+                      "#{Array(listed&.rows).length} row(s)")
+      harness.expect_text("refused rather than defaulted", where: "the result pane")
+      refused = run_window(harness, :accessibility,
+                           { track: atac_track, assay: "atac", chromosome: "chr11",
+                             start: 5_226_100, stop: 5_226_200 }, "Accessibility")
+      harness.finding(refused.to_s.include?("cell-type") ? :INFO : :ERROR,
+                      "the window will not run the query without the cells: #{refused.inspect}")
+      answered = answer_with_cell_type(harness)
+      harness.finding(answered.to_s.include?("Accessibility") ? :INFO : :ERROR,
+                      "the same query answers once the cells are named: #{answered.inspect}")
+      accessible = harness.window.result
+      harness.finding(accessible&.title.to_s.include?("haematopoietic") ? :INFO : :ERROR,
+                      "the answer names the cells it is about: #{accessible&.title.inspect}")
+      harness.finish
+    end
+
+    # Types the cell type into the form that is already open and presses Run
+    # again, which is how a user recovers from the refusal above.
+    def answer_with_cell_type(harness)
+      harness.key("type hspc into cell_type", expected: "the field holds hspc",
+                                              widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:form]) do
+        harness.window.enter(:cell_type, "hspc")
+      end
+      answer = harness.window.submit_form
+      harness.click("press Run again", expected: answer.text,
+                                       widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:status]) do
+        # Captures the answer the press produced.
+      end
+      await_result(harness, "Accessibility")
+      answer.text
+    end
+
+    # Waits for work that runs off the main thread to put its answer on the
+    # screen. Reading the result pane before the work has finished reads the
+    # previous command's answer, which is how a scenario can pass while
+    # checking nothing.
+    def await_result(harness, expected)
+      40.times do
+        break if harness.window.result&.title.to_s.include?(expected)
+
+        harness.pump(5)
+      end
+      harness.click("wait for the answer", expected: "#{expected} is on screen",
+                                           widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:result]) do
+        # Captures the frame the finished work produced.
+      end
+    end
+
+    # Every claim the tab shows carries an evidence level, and a methylation
+    # clock is shown as the model's output. Both are read off the result pane,
+    # because that is where a reader would see them or not see them.
+    def epigenome_evidence
+      harness = GuiHarness.new("epigenome-evidence")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:epigenome)
+      run_window(harness, :methylation,
+                 { track: methylation_track, coverage_column: 4, chromosome: "chr11",
+                   start: 1_999_900, stop: 2_000_100, cell_type: "hspc" }, "Methylation")
+      methylation = harness.window.result
+      notes = Array(methylation&.notes).join(" ")
+      harness.finding(notes.include?("imprinting control region") ? :INFO : :ERROR,
+                      "the imprinting control region is flagged in the window")
+      harness.finding(notes.include?("refuses in the safety gate") ? :INFO : :ERROR,
+                      "the germline refusal is repeated where imprinting is touched")
+      harness.expect_text("coverage:", where: "the result pane")
+      run_window(harness, :clock, { clock: "horvath", clock_value: 47.2 }, "Methylation clock")
+      clock = harness.window.result
+      clock_notes = Array(clock&.notes).join(" ")
+      harness.finding(clock_notes.include?("not a biological age") ? :INFO : :ERROR,
+                      "the clock is shown as the model's output: #{clock&.title.inspect}")
+      harness.finding(evidence_levels_shown?(clock_notes) ? :INFO : :ERROR,
+                      "every claim shown carries its evidence level")
+      harness.finish
+    end
+
+    # Whether the notes on screen carry an evidence level at all.
+    def evidence_levels_shown?(notes)
+      RbBioLab::Evidence::LEVELS.any? { |level| notes.include?("[#{level.label}]") }
+    end
+
+    # A small ATAC-seq peak file for the epigenome scenarios, written where the
+    # scenario can reach it. No chromatin data ships with the project, so the
+    # scenarios make their own rather than reading someone else's track.
+    def atac_track
+      @atac_track ||= write_track("atac.bed", "chr11\t5226000\t5227000\tpeak1\t900\t.")
+    end
+
+    # A per-CpG methylation file over the H19/IGF2 control region, with read
+    # counts, so the window has a coverage column to show.
+    def methylation_track
+      @methylation_track ||= write_track(
+        "meth.bg",
+        (0..4).map { |i| "chr11\t#{2_000_000 + (i * 10)}\t#{2_000_001 + (i * 10)}\t90\t30" }.join("\n")
+      )
+    end
+
+    # Writes one of those files into the scenario's scratch directory.
+    def write_track(name, content)
+      path = File.join(scratch, name)
+      File.write(path, content)
+      path
     end
 
     # The keyboard's own path to a command: an accelerator, and the search

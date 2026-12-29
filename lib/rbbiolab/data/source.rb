@@ -126,6 +126,40 @@ module RbBioLab
           licence: "CC BY 4.0",
           description: "Predicted structures with per-residue confidence"
         ),
+        encode: new(
+          name: :encode, title: "ENCODE", base_url: "https://www.encodeproject.org",
+          licence: "Unrestricted use once released; citation requested",
+          description: "Chromatin accessibility, histone marks, cCREs and segmentations"
+        ),
+        roadmap: new(
+          name: :roadmap, title: "Roadmap Epigenomics",
+          base_url: "https://egg2.wustl.edu/roadmap",
+          licence: "NIH-funded, open; citation requested",
+          description: "Reference epigenomes with 15-state ChromHMM segmentations"
+        ),
+        blueprint: new(
+          name: :blueprint, title: "BLUEPRINT",
+          base_url: "https://projects.ensembl.org/blueprint",
+          licence: "Processed data open; most raw data is managed access through the EGA",
+          description: "Haematopoietic epigenomes, including primary CD34+ cells",
+          restricted: true
+        ),
+        ihec: new(
+          name: :ihec, title: "IHEC Data Portal", base_url: "https://epigenomesportal.ca",
+          licence: "Per-consortium terms; some member datasets are controlled access",
+          description: "Reference epigenomes of the member consortia in one index",
+          restricted: true
+        ),
+        jaspar: new(
+          name: :jaspar, title: "JASPAR", base_url: "https://jaspar.elixir.no",
+          licence: "CC BY 4.0",
+          description: "Transcription-factor binding profiles"
+        ),
+        hocomoco: new(
+          name: :hocomoco, title: "HOCOMOCO", base_url: "https://hocomoco.autosome.org",
+          licence: "WTFPL, which the project suggests treating as CC BY",
+          description: "Human and mouse transcription-factor binding models"
+        ),
         mondo: new(
           name: :mondo, title: "MONDO", base_url: "https://mondo.monarchinitiative.org",
           licence: "CC BY 4.0",

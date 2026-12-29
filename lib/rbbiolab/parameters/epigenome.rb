@@ -1,0 +1,74 @@
+# frozen_string_literal: true
+
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+module RbBioLab
+  module Parameters
+    # The inputs the epigenome modules take, added in v2.1.0.
+    #
+    # Three are reused rather than declared again: +--cell-type+ from the target
+    # group, because "which cells is this about" is the same question there and
+    # here; +--chromosome+ from the sequence group; and +--assay+ from the
+    # laboratory group. A second declaration of a flag is how two front ends
+    # start asking for different things, which is what this table exists to
+    # prevent. +--track+ is a file the user fetched themselves: no chromatin
+    # data ships with the application, so every command here reads the user's
+    # own download or cache.
+    module Epigenome
+      # Where a measurement comes from and which part of the genome it is about.
+      TRACK = [
+        { key: :track, flag: "--track", arg: "PATH", kind: :file,
+          help: "BED, bedGraph or narrowPeak file with the measurement" },
+        { key: :start, flag: "--start", arg: "N", kind: :integer,
+          help: "first base of the region, 1-based inclusive" },
+        { key: :stop, flag: "--stop", arg: "N", kind: :integer,
+          help: "last base of the region, 1-based inclusive" },
+        # Free text rather than a choice on purpose: a dropdown has a first
+        # entry selected, so an optional biosample field would quietly answer
+        # "HEK293" for a user who left it alone. Empty means "the same cells
+        # the question is about".
+        { key: :track_cell_type, flag: "--track-cell-type", arg: "NAME", kind: :text,
+          help: "biosample the track was measured in, when it is not the one asked about" },
+        { key: :tracks, flag: "--tracks", arg: "PATHS", kind: :list,
+          help: "several mark tracks, comma-separated, as NAME=PATH" }
+      ].freeze
+
+      # Methylation, its coverage and the comparison a difference is read from.
+      METHYLATION = [
+        { key: :coverage_column, flag: "--coverage-column", arg: "N", kind: :integer,
+          help: "column holding the read count at each CpG, counted from 0" },
+        { key: :compare, flag: "--compare", arg: "PATH", kind: :file,
+          help: "second methylation track, to report where the two differ" },
+        { key: :compare_cell_type, flag: "--compare-cell-type", arg: "NAME", kind: :text,
+          help: "biosample the second track was measured in, if not the same" },
+        { key: :minimum_difference, flag: "--minimum-difference", arg: "F", kind: :float,
+          default: 0.2, help: "smallest difference to report, 0.2 is 20 points" },
+        { key: :clock, flag: "--clock", arg: "NAME", kind: :choice, choices: :clocks,
+          help: "methylation clock whose output is being reported" },
+        { key: :clock_value, flag: "--clock-value", arg: "F", kind: :float,
+          help: "the number the user's own pipeline produced for that clock" }
+      ].freeze
+
+      # The three-dimensional annotation and the links read against it.
+      ARCHITECTURE = [
+        { key: :domains, flag: "--domains", arg: "PATH", kind: :file,
+          help: "BED file of called contact domains or TADs" },
+        { key: :ctcf, flag: "--ctcf", arg: "PATH", kind: :file,
+          help: "BED6 file of CTCF motifs, strand required" },
+        { key: :loops, flag: "--loops", arg: "PATH", kind: :file,
+          help: "BEDPE file of called loops" },
+        { key: :from_position, flag: "--from-position", arg: "N", kind: :integer,
+          help: "first position to relate, 1-based" },
+        { key: :to_position, flag: "--to-position", arg: "N", kind: :integer,
+          help: "second position to relate, 1-based" },
+        { key: :links, flag: "--links", arg: "PATH", kind: :file,
+          help: "element-to-gene links: element, gene and where there is one a score" },
+        { key: :link_method, flag: "--link-method", arg: "NAME", kind: :choice,
+          choices: :link_methods, default: "abc",
+          help: "how the links were established, which sets their evidence level" },
+        { key: :element, flag: "--element", arg: "LOCUS", kind: :text,
+          help: "one element, to list what it is linked to" }
+      ].freeze
+    end
+  end
+end
