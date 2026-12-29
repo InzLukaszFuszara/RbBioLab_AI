@@ -588,10 +588,39 @@ before it is implemented; the roadmap version in brackets says when it lands.
 
 ### Domain 11 — Translational path
 
-* `Milestone.plan(programme)` **[v0.11]** — target selection to clinical trial.
-* `Model.animal(programme)` **[v0.11]** — humanised mice, non-human primates.
-* `Tox.plan`, `GoNoGo.evaluate`, `Cost.estimate` **[v0.11]** — toxicology and
-  tumorigenicity studies, go / no-go criteria, cost and time.
+* `Translate::Milestone.path / .find / .next_after / .blocked_by` **[v0.11]** —
+  the seven milestones from target selection to a first dose in a person, as a
+  dependency chain rather than a schedule. Each names what it needs, the
+  criteria it has to meet and the evidence its gate is judged on. The last one
+  says that RbBioLab AI does not calculate the starting dose.
+* `Translate::AnimalModel.find / .for / .gaps` **[v0.11]** — each model with
+  both lists: what it answers and what it cannot. NSG and NBSGW answer
+  engraftment and nothing about immunity; a macaque answers immunity and
+  explicitly no human dose; Townes, mdx and Fmr1 answer a phenotype. `gaps`
+  reports the questions a programme's models leave unanswered.
+  `refuse_person!` refuses a person as a model, through the delivery layer's
+  own refusal.
+* `Translate::Toxicology.plan(delivery:, cells:, expanded:, systemic:)`
+  **[v0.11]** — the safety studies a first dose rests on, derived from the
+  delivery and the cells: insertional mutagenesis where the vector integrates,
+  tumorigenicity where the cells are expanded or self-renewing, gonadal
+  sampling for a systemic product, and always a measured off-target assay and a
+  search for large deletions, translocations and chromosome loss. It names the
+  studies; the regulator decides when enough has been done.
+* `Translate::Decision.judge(milestone, evidence:)` **[v0.11]** — three
+  outcomes, not two. Missing evidence returns `insufficient_evidence` and
+  outranks a recorded failure, so silence is never read as a pass. A gate is a
+  record of a decision, never a permission.
+* `Translate::Estimate.duration / .cost` **[v0.11]** — planning ranges in
+  months, the longest dependency path where milestones run in parallel, and the
+  statutory clocks cited to their articles (Articles 5 to 8 of Regulation (EU)
+  536/2014; 21 CFR 312.40). No cost is invented: quotes are added up, unpriced
+  stages are named, and the total stays empty while any stage is unpriced.
+* `Translate::Dossier.assemble / .write` **[v0.11]** — the clinical-trial
+  application in the Common Technical Document's five modules, filled from the
+  project's records and with everything only the sponsor can write listed as
+  outstanding. A refused design gets no dossier, and module 5 states that no
+  human starting dose is calculated here.
 
 ### Domain 12 — Technical architecture
 

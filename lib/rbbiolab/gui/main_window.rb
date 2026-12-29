@@ -13,6 +13,7 @@ require_relative "delivery_panel"
 require_relative "amplicon_panel"
 require_relative "notebook_panel"
 require_relative "compliance_panel"
+require_relative "programme_panel"
 require_relative "widget_ids"
 require_relative "panel_host"
 

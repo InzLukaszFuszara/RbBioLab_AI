@@ -347,7 +347,7 @@ somatic human gene therapy, with the law that governs it in Poland.
   because genetic data is special-category data under the GDPR and a sync
   service is the one place it must not go without the owner deciding so
 
-## v0.10.0 — Safety, ethics and law gate (complete) *(current)*
+## v0.10.0 — Safety, ethics and law gate (complete)
 
 * **[R]** `Safety::Gmo` — whether the work makes a genetically modified
   organism, and what follows: contained use or deliberate release, the
@@ -391,10 +391,50 @@ somatic human gene therapy, with the law that governs it in Poland.
   would be the most harmful thing this project could do
 * **Automatic submission.** Nothing here files anything with anyone
 
-## v0.11.0 — Translational path and project management
+## v0.11.0 — Translational path and project management *(current)*
 
-* Milestones from target selection to clinical trial; animal models (humanised mice, NHP)
-* Toxicology and tumorigenicity studies; go / no-go criteria; cost and time estimation; submission dossiers
+* **[R]** `Translate::Milestone` — the seven milestones from target selection to
+  a first dose in a person, as a dependency chain rather than a schedule: what
+  each one needs, the criteria it has to meet and the evidence its gate is
+  judged on
+* **[R]** `Translate::AnimalModel` — the models and, for each, both what it
+  answers and what it cannot: a humanised mouse (NSG, NBSGW) says nothing about
+  immunity, a macaque answers immunity and no human dose, a disease model
+  (Townes, mdx, Fmr1) answers a phenotype. `gaps` reports the questions a
+  programme's chosen models leave unanswered, and a person is refused as a model
+* **[R]** `Translate::Toxicology` — the safety studies a first dose rests on,
+  chosen from the delivery and the cells: general toxicity, a measured
+  off-target assay in the treated tissue, large deletions and translocations,
+  immunogenicity, insertional mutagenesis where the vector integrates,
+  tumorigenicity where the cells are expanded or self-renewing, and gonadal
+  sampling for a systemic product
+* **[R]** `Translate::Decision` — the go / no-go gate with three outcomes, not
+  two: missing evidence returns `insufficient_evidence` and outranks a
+  failure, so silence is never read as a pass
+* **[R]** `Translate::Estimate` — planning ranges in months, never a single
+  figure, with the longest dependency path taken where milestones run in
+  parallel; the statutory clocks of Regulation (EU) 536/2014 and 21 CFR 312.40
+  cited to their articles; and no cost invented — quotes are added up and an
+  unpriced stage leaves the total empty
+* **[R]** `Translate::Dossier` — the clinical-trial application in the Common
+  Technical Document's five modules, filled from the project's own records and
+  with everything only the sponsor can write listed as outstanding. A refused
+  design gets no dossier, and module 5 states that no human starting dose is
+  calculated here
+* **[G]** Programme tab on the ribbon (Path, Evidence, Planning) and the
+  programme panel: the gates and what each waits on, the unanswered model
+  questions, the planning range and the dossier's outstanding documents
+* **[V]** `translational-path` visual scenario
+* `rbbiolab milestones`, `gate`, `models`, `studies`, `estimate` and `dossier`
+
+### Not in v0.11.0
+
+* **A human starting dose, scaled or otherwise.** Module 5 says so in writing:
+  the non-clinical package and the investigators justify the first dose
+* **A programme budget.** No figure is printed that was not quoted to the
+  project, and a programme with an unpriced stage gets no total
+* **A project-management schedule.** The month ranges are planning ranges; a
+  Gantt chart built on them would read as a commitment they cannot support
 
 ## v1.0.0 — Final release
 

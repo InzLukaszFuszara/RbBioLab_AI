@@ -43,7 +43,12 @@ module RbBioLab
         compliance: "rbbiolab-compliance-packet",
         compliance_verdict: "rbbiolab-compliance-verdict",
         compliance_sections: "rbbiolab-compliance-sections",
-        compliance_missing: "rbbiolab-compliance-missing"
+        compliance_missing: "rbbiolab-compliance-missing",
+        programme: "rbbiolab-programme-path",
+        programme_gates: "rbbiolab-programme-gates",
+        programme_models: "rbbiolab-programme-models",
+        programme_span: "rbbiolab-programme-span",
+        programme_outstanding: "rbbiolab-programme-outstanding"
       }.freeze
     end
   end

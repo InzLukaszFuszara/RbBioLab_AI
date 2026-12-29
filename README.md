@@ -210,6 +210,31 @@ what the project already holds and leaves the documents only the investigator
 can write listed as missing — and a refused design gets no packet at all,
 because there is nothing to submit.
 
+Look at the path from a working edit to a trial:
+
+```sh
+bin/rbbiolab milestones
+bin/rbbiolab gate --milestone lead_selection --evidence evidence.json
+bin/rbbiolab models --models nsg,mdx
+bin/rbbiolab studies --delivery lentivirus --cells hspc
+bin/rbbiolab estimate --quotes quotes.json
+bin/rbbiolab dossier --project hbb.rbbiolab.json --delivery lentivirus --cells hspc
+```
+
+A gate has three outcomes rather than two: a gate whose evidence is missing
+returns insufficient evidence, because an absent result is not a positive one.
+An animal model is reported with both lists — a humanised mouse answers
+engraftment and nothing about immunity, a macaque answers immunity and
+explicitly no human dose — and `models` names the questions a programme's
+chosen models leave unanswered. `studies` derives the safety studies from the
+delivery and the cells, and says that the regulator decides when enough has
+been done. `estimate` answers in ranges of months, cites the statutory clocks
+to their articles, and prints no cost it was not given: a stage with no quote
+is named and the total stays empty. `dossier` lays the application out in the
+five modules of the Common Technical Document, fills in what the project holds
+and leaves everything else outstanding — and module 5 says in writing that
+RbBioLab AI does not calculate a starting dose for a person.
+
 Keep the record behind the result, and write the report that comes out of it:
 
 ```sh

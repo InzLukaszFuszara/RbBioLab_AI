@@ -9,6 +9,65 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-29
+
+The translational path: what comes after an edit that works, and the decision
+at each gate on the way to a trial.
+
+### Added
+
+* **Milestones** (`Translate::Milestone`) — the seven milestones from target
+  selection to a first dose in a person, each naming what it needs, the
+  criteria it has to meet and the evidence its gate is judged on. The order is
+  a dependency chain, not a schedule, so manufacturing runs beside the biology
+  rather than after it.
+* **Animal models** (`Translate::AnimalModel`) — each model with both lists:
+  what it answers and what it cannot. A humanised mouse (NSG, NBSGW) answers
+  engraftment and nothing about immunity, because the missing immune system is
+  the point of it; a macaque answers immunity and explicitly not a human dose;
+  Townes, mdx and Fmr1 answer a phenotype. `gaps` reports the questions a
+  programme's models leave unanswered, and a person is refused as a model
+  through the same refusal the delivery layer uses.
+* **Safety studies** (`Translate::Toxicology`) — the studies a first dose rests
+  on, derived from the delivery and the cells rather than listed flat:
+  insertional mutagenesis where the vector integrates, tumorigenicity where the
+  cells are expanded or self-renewing, gonadal sampling for a systemic product,
+  and always a measured off-target assay and a search for large deletions,
+  translocations and chromosome loss. It says that the regulator decides when
+  enough has been done.
+* **Go / no-go gates** (`Translate::Decision`) — three outcomes, not two.
+  Missing evidence returns `insufficient_evidence` and outranks a recorded
+  failure, so an absent result is never read as a pass. A verdict names the
+  evidence that is missing and the criterion a recorded result failed, and says
+  that a gate is a record of a decision rather than a permission.
+* **Time and cost** (`Translate::Estimate`) — planning ranges in months, with
+  the longest dependency path taken where milestones can run in parallel, and
+  the serial figure given too. The statutory clocks are cited to their
+  articles: Articles 5 to 8 of Regulation (EU) No 536/2014 and 21 CFR 312.40.
+  No cost is invented — quotes are added up, an unpriced stage is named, and
+  the total stays empty while any stage is unpriced.
+* **Submission dossier** (`Translate::Dossier`) — the clinical-trial
+  application in the Common Technical Document's five modules, written to
+  Annex I of Regulation (EU) No 536/2014 and Part IV of Annex I to Directive
+  2001/83/EC. It fills in the design, the gate's verdict, the GMO status and
+  the required non-clinical studies, and lists everything only the sponsor,
+  the manufacturer or the investigator can write as outstanding. A refused
+  design gets no dossier.
+* **Programme tab and panel** — a Programme tab on the ribbon (Path, Evidence,
+  Planning) and a panel that leads with the gates, then the unanswered model
+  questions, the planning range and the dossier's outstanding documents.
+* **CLI** — `rbbiolab milestones`, `gate`, `models`, `studies`, `estimate` and
+  `dossier`, with `--milestone`, `--evidence`, `--models`, `--question`,
+  `--cells`, `--expanded`, `--local`, `--quotes`, `--held` and `--serial`.
+* **Tests** — 37 unit examples, 15 Cucumber scenarios and the
+  `translational-path` visual scenario.
+
+### Unchanged on purpose
+
+* No human starting dose is calculated, here or anywhere else in the project;
+  module 5 of the dossier says so in writing.
+* No programme budget is invented: a figure that was not quoted is not printed.
+
 ## [0.10.0] - 2026-12-29
 
 The safety, ethics and law gate, complete. Everything that has to be true
