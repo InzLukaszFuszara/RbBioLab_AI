@@ -133,9 +133,12 @@ Then("it lists every reference source with its licence") do
   expect(@response.text).to include("restricted by their terms")
 end
 
-Then("it shows only what a published study measured, and nothing for a person") do
-  _title, lines = @window.reports.last
-  expect(lines).not_to be_empty
-  expect(lines.join(" ")).not_to match(/human|patient/i)
-  expect(@response.text).to include("No human figure is given")
+Then("it asks which serotype, route and species, and answers only for an animal") do
+  expect(@window.forms.last.fields.map { |field| field[:key] }).to include(:serotype, :route, :species)
+  result = RbBioLab::Gui::DeliveryWindows.run(:biodistribution, @window.document,
+                                              serotype: "aav9", route: "intravenous",
+                                              species: "mouse")
+  rendered = (result.lines + result.notes + Array(result.rows).flatten).join(" ")
+  expect(rendered).not_to be_empty
+  expect(rendered).not_to match(/human|patient/i)
 end

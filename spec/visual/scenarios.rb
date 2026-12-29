@@ -27,6 +27,7 @@ module Visual
       validation-amplicon validation-sanger
       model-structure-window model-folding-window
       notebook-inventory notebook-trail
+      safety-gate-window safety-compliance
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -875,6 +876,67 @@ module Visual
       harness.finding(notes.include?("does not say who wrote the file") ? :INFO : :ERROR,
                       "the window says a seal is not a signature")
       harness.expect_text("does not say who wrote the file", where: "the result pane")
+      harness.finish
+    end
+
+    # The gate window on a germline design and on a somatic one: the refusal
+    # has to be in the window itself, not in a dialog a user can dismiss, and
+    # a somatic design has to get through, or the gate is a wall and not a
+    # judgement.
+    def safety_gate_window
+      harness = GuiHarness.new("safety-gate-window")
+      open_example(harness)
+      harness.click("select the ribbon's Safety tab",
+                    expected: "the Safety tab shows its groups",
+                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:safety)
+      end
+      run_window(harness, :run_gate,
+                 { gene: "HBB", context: "zygote", delivery: "rnp" }, "Run gate")
+      refusal = harness.window.result
+      harness.finding(refusal&.kind == :refusal ? :INFO : :ERROR,
+                      "a germline design is refused in the window: #{refusal&.title.inspect}")
+      reasons = Array(refusal&.lines).join(" ")
+      harness.finding(reasons.match?(/[a-z]{4,}\s[a-z]{4,}/) ? :INFO : :WARNING,
+                      "the refusal is written for a person to read")
+      harness.expect_text(refusal&.title.to_s, where: "the result pane")
+      run_window(harness, :run_gate,
+                 { gene: "HBB", context: "hspc", delivery: "rnp" }, "Run gate")
+      passed = harness.window.result
+      harness.finding(passed&.kind == :refusal ? :ERROR : :INFO,
+                      "a somatic design gets through: #{passed&.title.inspect}")
+      harness.finish
+    end
+
+    # The law and programme windows, read for what they do not claim: no
+    # compliance opinion, no document written for the investigator, no
+    # unquoted cost, and nothing filed with anyone.
+    def safety_compliance
+      harness = GuiHarness.new("safety-compliance")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:safety)
+      harness.window.document.project = project
+      run_window(harness, :gmo, { delivery: "aav" }, "GMO classification")
+      notes = Array(harness.window.result&.notes).join(" ")
+      harness.finding(notes.include?("in addition") ? :INFO : :ERROR,
+                      "the GMO answer is not shown as the whole duty")
+      run_window(harness, :committee, { gene: "HBB", context: "hspc" }, "Ethics committee")
+      committee = harness.window.result
+      harness.finding(Array(committee&.rows).flatten.include?("missing") ? :INFO : :WARNING,
+                      "a missing document is named, not written")
+      run_window(harness, :packet, { output: File.join(scratch, "submission") },
+                 "Submission packet")
+      packet_notes = Array(harness.window.result&.notes).join(" ")
+      harness.finding(packet_notes.include?("Nothing has been filed") ? :INFO : :ERROR,
+                      "the packet says nothing was filed with anyone")
+      harness.expect_text("investigator writes it", where: "the result pane")
+      harness.window.select_ribbon_tab(:programme)
+      run_window(harness, :estimate, {}, "Estimate")
+      estimate = harness.window.result
+      harness.finding(estimate&.title.to_s.match?(/\d+–\d+ months/) ? :INFO : :ERROR,
+                      "the estimate answers in a range: #{estimate&.title.inspect}")
+      harness.finding(Array(estimate&.notes).join(" ").include?("not quoted") ? :INFO : :ERROR,
+                      "no cost is shown that was not quoted")
       harness.finish
     end
 

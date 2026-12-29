@@ -4,6 +4,7 @@
 
 require "spec_helper"
 require "rbbiolab/gui/commands"
+require "rbbiolab/gui/safety_windows"
 require "rbbiolab/gui/document"
 require "rbbiolab/gui/form"
 require "rbbiolab/gui/windows"
@@ -86,11 +87,11 @@ RSpec.describe RbBioLab::Gui::Commands do
   # the user away. The commands still waiting for a window say what they need
   # and name the command line that does the work today.
   it "tells a command that has no window yet what it needs" do
-    estimate = commands.find { |command| command[:id] == :estimate }
-    response = described_class.run(window, estimate)
+    waiting = commands.find { |command| command[:id] == :apply_variants }
+    response = described_class.run(window, waiting)
     expect(response).not_to be_done
     expect(response.text).to include("needs")
-    expect(response.text).to include("rbbiolab estimate")
+    expect(response.text).to include("rbbiolab guides")
   end
 
   it "opens a form for a command that has a window" do
@@ -110,7 +111,7 @@ RSpec.describe RbBioLab::Gui::Commands do
   end
 
   it "carries out the commands that need nothing first" do
-    expect(described_class.immediate).to include(:cache_status, :milestones)
+    expect(described_class.immediate).to include(:cache_status, :new_project)
     described_class.immediate.each do |id|
       command = commands.find { |entry| entry[:id] == id }
       expect(described_class.run(window, command)).to be_done
@@ -132,16 +133,17 @@ RSpec.describe RbBioLab::Gui::Commands do
   end
 
   it "reports only biodistribution that was measured, and never for a person" do
-    described_class.run(window, { id: :biodistribution, label: "Biodistribution" })
-    title, lines = window.reports.last
-    expect(title).to include("what has been measured")
-    expect(lines).to all(match(/\(.+\)\z/)) # every line names where the figure came from
-    expect(lines.join(" ")).not_to match(/human|patient/i)
+    result = RbBioLab::Gui::DeliveryWindows.run(:biodistribution, RbBioLab::Gui::Document.new,
+                                                serotype: "aav9", route: "intravenous",
+                                                species: "mouse")
+    expect(result.notes.join(" ")).to match(/\(.+\)|reference|Lee|et al|\d{4}/)
+    rendered = (result.lines + result.notes + Array(result.rows).flatten).join(" ")
+    expect(rendered).not_to match(/human|patient/i)
   end
 
   it "keeps the no-human-dose refusal in what the window says" do
-    response = described_class.run(window, { id: :milestones, label: "Milestones" })
-    expect(response.text).to include("does not calculate a human starting dose")
+    result = RbBioLab::Gui::SafetyWindows.run(:milestones, RbBioLab::Gui::Document.new, {})
+    expect(result.notes.join(" ")).to include("does not calculate a human starting dose")
   end
 
   # The regulatory window gained a jurisdiction to pick in v1.5.0, so the
@@ -153,5 +155,17 @@ RSpec.describe RbBioLab::Gui::Commands do
                                                   jurisdiction: jurisdiction)
       expect(result.notes.join(" ")).to include("not legal advice")
     end
+  end
+
+  # A command whose window was written later must not be answered by the
+  # hand-written description it had before the window existed: the later
+  # definition wins in Ruby, and the window never opens. That is how
+  # :biodistribution, :gmo, :consent, :milestones, :programme,
+  # :animal_models and :safety_studies were shadowed until v1.9.0.
+  it "lets no hand-written handler shadow a command that has a window" do
+    source = File.read(File.expand_path("../../lib/rbbiolab/gui/commands.rb", __dir__),
+                       encoding: "UTF-8")
+    written = source.scan(/^      def do_(\w+)/).flatten.map(&:to_sym)
+    expect(written & RbBioLab::Gui::Commands::WINDOWS).to be_empty
   end
 end

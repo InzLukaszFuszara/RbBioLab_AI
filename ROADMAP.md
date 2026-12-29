@@ -911,7 +911,7 @@ carry out their work.
   does not have, and a window that implied otherwise would be worse than no
   window
 
-## v1.9.0 — Safety, law and programme windows
+## v1.9.0 — Safety, law and programme windows (released)
 
 Covers `safety`, `gmo`, `consent`, `privacy`, `committee`, `packet`,
 `programme`, `milestones`, `gate`, `models`, `studies`, `estimate`, `dossier`.
@@ -932,7 +932,7 @@ take the project's own record and say what is missing from it.
   the sponsor can write left outstanding)
 * **[G]** None of these windows gives a compliance opinion, a legal opinion or
   an assurance that a package suffices, and none files anything with anyone
-* **[V]** `gui-safety-gate`, `gui-compliance`
+* **[V]** `safety-gate-window`, `safety-compliance`
 
 ## v2.0.0 — Parity
 
