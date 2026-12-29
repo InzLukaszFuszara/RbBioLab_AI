@@ -20,6 +20,45 @@ module RbBioLab
         model.notes.each { |note| @out.puts("NOTE        #{note}") }
       end
 
+      # +secondary+: secondary structure worked out from the coordinates.
+      def command_secondary(options)
+        model = structure_from(options)
+        assignment = RbBioLab::Model::SecondaryStructure.assign(model)
+        assignment.strings.each { |chain, codes| @out.puts("CHAIN #{chain}     #{codes}") }
+        assignment.segments.each do |segment|
+          @out.puts(format("SEGMENT     %s %s %d-%d (%d residues)", segment.chain,
+                           segment.code, segment.from, segment.to, segment.span))
+        end
+        @out.puts("HELIX       #{assignment.fraction(:helix)} of residues")
+        @out.puts("STRAND      #{assignment.fraction(:strand)} of residues")
+        print_agreement(model, assignment)
+        @out.puts("BASIS       #{assignment.basis}")
+        assignment.limits.each { |limit| @out.puts("LIMIT       #{limit}") }
+      end
+
+      # How the assignment compares with the depositor's own records.
+      def print_agreement(model, assignment)
+        %i[helix strand].each do |kind|
+          agreement = RbBioLab::Model::SecondaryStructure.agreement(model, assignment, kind: kind)
+          next if agreement.recorded.zero? && agreement.assigned.zero?
+
+          @out.puts(format("AGREEMENT   %s: %d recorded, %d assigned, %d shared (%.2f)",
+                           kind, agreement.recorded, agreement.assigned, agreement.both,
+                           agreement.fraction))
+        end
+      end
+
+      # +mfe+: the minimum-free-energy structure of an RNA.
+      def command_mfe(options)
+        sequence = options[:spacer] || sequence_from(options).bases
+        fold = RbBioLab::Model::Folding.mfe(sequence)
+        @out.puts("SEQUENCE    #{fold.sequence}")
+        @out.puts("STRUCTURE   #{fold.structure}")
+        @out.puts("ENERGY      #{fold.energy} kcal/mol, #{fold.pair_count} pair(s)")
+        fold.notes.each { |note| @out.puts("NOTE        #{note}") }
+        fold.limits.each { |limit| @out.puts("LIMIT       #{limit}") }
+      end
+
       # +complex+: which chain is which, and where they touch.
       def command_complex(options)
         assembly = RbBioLab::Model::Complex.assemble(structure_from(options), spacer: options[:spacer])

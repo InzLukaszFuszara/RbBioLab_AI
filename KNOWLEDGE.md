@@ -489,6 +489,22 @@ before it is implemented; the roadmap version in brackets says when it lands.
   hairpin on the RNA:RNA table (Xia et al. 1998), with a loop penalty. It is
   not a partition function and the output says so; a guide that folds below
   about −5 kcal/mol loads poorly, and that is the warning it carries.
+* `Model::SecondaryStructure.assign(structure)` **[v0.12]** — secondary
+  structure from the coordinates, by the Kabsch and Sander 1983 hydrogen-bond
+  energy implemented here: helices (H, G, I), strands and bridges (E, B) and
+  turns (T), with segments and per-chain code strings. Bonds between chains
+  count, so an inter-chain sheet is found. `agreement` compares it with the
+  file's own HELIX or SHEET records and calls a difference a difference, not an
+  error. DSSP is BSD-2-Clause — the licence was never the obstacle, carrying a
+  C++ binary in two installers was.
+* `Model::Folding.mfe(sequence, stacks:)` **[v0.12]** — minimum-free-energy
+  folding by the Zuker and Stiegler 1981 recursion. ViennaRNA may not be
+  shipped inside a GPL-3 work (its terms forbid redistribution for a fee and
+  restrict commercial inclusion), so the algorithm is implemented here.
+  Stacking and hairpin initiation are measured values already in the project;
+  bulge, internal and multibranch penalties are RbBioLab AI's own and are
+  marked `own`. Every fold says the absolute free energy is this parameter
+  set's, not a measurement.
 * `Model::Dynamics.prepare(structure, engine:, directory:)` **[v0.8]** —
   **RbBioLab AI does not run molecular dynamics.** A trajectory needs a force
   field, a solvated box, an equilibration protocol and hours of GPU time, and a

@@ -389,7 +389,7 @@ somatic human gene therapy, with the law that governs it in Poland.
   would be the most harmful thing this project could do
 * **Automatic submission.** Nothing here files anything with anyone
 
-## v0.11.1 — Animal biodistribution *(current)*
+## v0.11.1 — Animal biodistribution
 
 * **[R]** `Delivery::Biodistribution` — where a vector went in a published
   animal study: the tissues in the order that study found them, with the
@@ -446,6 +446,73 @@ somatic human gene therapy, with the law that governs it in Poland.
   project, and a programme with an unpriced stage gets no total
 * **A project-management schedule.** The month ranges are planning ranges; a
   Gantt chart built on them would read as a commitment they cannot support
+
+## v0.12.0 — Our own, where a licence forbids someone else's *(current)*
+
+Checked licence by licence on 2026-12-29, reading each project's own licence
+file; the table is in THIRD_PARTY_LICENSES.md. Only three omissions in this
+project are caused by a licence — ViennaRNA, inDelphi and NetMHCpan — and the
+rest were engineering choices wearing a licence's clothes.
+
+### Stage 1 — shipped in this version
+
+* **[R]** `Model::SecondaryStructure` — secondary structure from the
+  coordinates: the Kabsch and Sander (1983) electrostatic hydrogen-bond
+  energy, the amide hydrogen placed along the preceding carbonyl, turns,
+  helices (H, G, I), bridges and ladders (E, B) and turns (T). Checked against
+  the depositor's own records on 1A8O (helices) and 2BEG (strands), where it
+  agrees residue for residue. DSSP is BSD-2-Clause, so the licence was never
+  the obstacle: carrying a C++ binary in an AppImage and an MSVC build was
+* **[R]** `Model::Folding` — minimum-free-energy folding by the Zuker and
+  Stiegler (1981) recursion with traceback, measured stacking parameters
+  (Xia et al. 1998) and hairpin initiation (Mathews et al. 1999), and this
+  project's own bulge, internal and multibranch penalties, each marked `own`
+  in `PARAMETERS`. Every fold says that its absolute free energy is this
+  parameter set's and not a measurement
+* **[R]** A parameter table of your own goes to `Folding.mfe(stacks:)`, the
+  same pattern as `Scoring::Models`: licensed or locally measured values are
+  used without this project shipping them
+* **[G]** RNA fold and Secondary structure on the ribbon's Model tab
+* `rbbiolab mfe` and `rbbiolab secondary`
+
+### Stage 2 — next, and feasible
+
+* **Turner parameter import** — read a complete nearest-neighbour parameter
+  file the user supplies, so an absolute free energy can be quoted where the
+  user holds the table. The reader is ours; the table stays theirs
+* **Partition function and base-pair probabilities** (McCaskill 1990) over the
+  same recursion, which turns one structure into an ensemble and a dot plot
+* **Bend and chirality codes** in `SecondaryStructure`, closing the last gap
+  between this assignment and DSSP's output
+* **Structure-aware guide ranking** — fold the spacer and the scaffold
+  together and penalise a spacer that pairs into the scaffold, which is the
+  practical reason to have a folder at all
+
+### Stage 3 — feasible, later, and larger
+
+* **Own repair-outcome model trained on public data** — the published
+  measurement sets (for example the FORECasT and inDelphi training libraries,
+  where their own data licences permit) rather than anyone's trained weights.
+  It is a research project, not a release task, and it is listed so that the
+  plug-in API is never mistaken for a permanent answer
+* **Alignment kernel for long reads** — the Rust layer already does exact and
+  bulge-tolerant search; a banded affine-gap aligner would remove the external
+  aligner from the validation path
+
+### Not feasible, and not planned
+
+* **A protein structure predictor.** AlphaFold 2's parameters are CC BY 4.0,
+  so the licence is not the obstacle — a training run and a genetic-database
+  pipeline are. RbBioLab AI fetches predicted models from AlphaFold DB and says
+  they are predictions
+* **An MHC binding predictor.** NetMHCpan may not be shipped, and writing a
+  replacement means training on immunopeptidomics data under their own terms.
+  Nothing is predicted; measured pre-existing immunity is reported instead
+* **A molecular dynamics engine.** GROMACS and OpenMM are both freely
+  licensed; writing a third one is not a sensible use of this project.
+  `Model::Dynamics` writes inputs and `Handoff#simulated?` stays false
+* **A quantitative-systems or population-pharmacology model.** Out for the
+  same reason as always: it would be the no-human-dose refusal undone
 
 ## v1.0.0 — Final release
 
