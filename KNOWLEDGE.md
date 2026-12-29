@@ -750,6 +750,14 @@ before it is implemented; the roadmap version in brackets says when it lands.
 * `Gui::MainWindow#show_wizard` / `#select_wizard_step` **[v0.3]** — the wizard panel
   and its steps, which the `wizard-strategy` visual scenario drives.
 * `Gui::PlasmidEditor` **[v0.5]** — plasmid maps.
+* `Gui::DesignWindows` **[v1.3]** — the windows of the Home and Design tabs:
+  `ASKS` says what each asks for and what it cannot run without, `form` prefills
+  one from what the window has open, `run` carries it out and answers with a
+  `Gui::Result`, and `long?` says which command leaves the main loop (only a
+  genome scan does). Each runner calls the domain code the command line calls,
+  so the two front ends cannot answer differently, and every ranked answer
+  carries `Design::Scoring::MODEL_VERSION`. `MainWindow#ask_command` is the
+  window's side of it.
 * `RbBioLab::Parameters` **[v1.2]** — every input the application takes, declared
   once: `all`, `group`, `fetch`, `defaults` and `convert`, which turns what was
   typed into the value a command reads and refuses a word where a number belongs,

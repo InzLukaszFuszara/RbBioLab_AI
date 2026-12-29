@@ -120,6 +120,9 @@ These are mandatory from v0.1 and must never regress:
 | `ribbon-commands` | GUI | every ribbon button pressed through its own `clicked` signal; a button that answers nothing is an ERROR |
 | `open-and-save` | GUI | a file opened from the window and a project written from it, with what the window holds after each |
 | `command-form` | GUI | a command's form, its fields built from the parameter declarations, and what Run kept |
+| `design-guides` | GUI | the guide designer driven through its own form: candidates, their scores, and the model that ranked them |
+| `design-offtargets` | GUI | an off-target scan, each hit with its bulge beside its mismatches |
+| `design-editors` | GUI | repair outcomes with their frameshift, and a substitution no base editor can make |
 | `vulkan-track-render` | render | the guide track draws and the camera pans |
 | `genome-track-render` | render | annotations, candidates and patient variants draw in one view |
 | `plasmid-map-render` | render | a plasmid draws linearised, and the report says it is linearised |

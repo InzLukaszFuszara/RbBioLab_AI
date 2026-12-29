@@ -744,12 +744,13 @@ from the ribbon become ordinary cases of it.
 * **Nineteen of the ribbon's commands carry out their work; the rest still say
   what they need.** The windows for them are v1.3.0 and after
 * **No recent-files list, and no Save As yet.** Save writes back to where the
-  project came from, and asks once where it has nowhere to write, `gui-cancel-long-command`
+  project came from, and asks once where it has nowhere to write
 
-## v1.3.0 — Target and design windows
+## v1.3.0 — Target and design windows *(released)*
 
 Covers `strategy`, `guides`, `offtargets`, `outcomes`, `editors`, `pegrna`,
-`modulate`, `insert`.
+`modulate`, `insert`. Eleven commands of the Home and Design tabs open a window
+and answer in it; 30 of the ribbon's commands now carry out their work.
 
 * **[G]** **Target** — gene, consequence, inheritance, zygosity, cell type,
   evidence; the mechanism classification with its `:uncertain` verdict shown as
@@ -764,9 +765,20 @@ Covers `strategy`, `guides`, `offtargets`, `outcomes`, `editors`, `pegrna`,
 * **[G]** **Repair outcomes**, **Base editor**, **Prime editor**, **Modulator**,
   **Integrase** — one window each, every model's `model_version` on the result
   so a built-in heuristic is never mistaken for a licensed predictor
-* **[G]** **Wizard** — the existing wizard panel drives these windows in order
-  instead of describing them
-* **[V]** `gui-guides`, `gui-offtargets`, `gui-editors`
+* **[G]** **Wizard** — opens on the plan the form just built, instead of
+  saying it needs one
+* **[G]** `Gui::DesignWindows` holds what each window asks for and what it
+  answers; the runner calls the same domain code the command line calls, so
+  the two front ends cannot drift into answering differently
+* **[V]** `design-guides`, `design-offtargets`, `design-editors`. 27 scenarios
+  in all
+
+### Still not promised
+
+* **A score breakdown behind a row.** The table shows the scores; opening a row
+  to see what each rests on is later work
+* **No progress bar over the records.** A genome scan runs off the main loop
+  and can be cancelled, but it reports only when it is done
 
 ## v1.4.0 — The construct studio
 

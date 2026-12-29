@@ -21,6 +21,7 @@ module Visual
       wizard-strategy plasmid-editor delivery-planner amplicon-report
       notebook-record crispr-gold-plan compliance-packet translational-path
       rna-fold reference-sources ribbon-commands open-and-save command-form
+      design-guides design-offtargets design-editors
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -567,6 +568,88 @@ module Visual
                       "the document kept the nuclease #{kept.inspect}, " \
                       "so the next command works from it")
       harness.finish
+    end
+
+    # The guide designer: a sequence opened, the form filled in and Run
+    # pressed, all through the window's own controls.
+    def design_guides
+      harness = GuiHarness.new("design-guides")
+      open_example(harness)
+      harness.click("select the ribbon's Design tab", expected: "the Design tab shows its groups",
+                                                      widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:design)
+      end
+      run_window(harness, :find_guides, { top: "5" }, "Find guides")
+      rows = harness.window.result&.rows&.length
+      harness.finding(rows == 5 ? :INFO : :ERROR, "the candidate table holds #{rows.inspect} row(s)")
+      model = harness.window.result&.notes&.last
+      harness.finding(model.to_s.include?("model") ? :INFO : :ERROR,
+                      "the answer names #{model.inspect}, so a built-in heuristic is not " \
+                      "mistaken for a licensed predictor")
+      harness.finish
+    end
+
+    # The off-target scanner, driven from the candidate the designer ranked
+    # first.
+    def design_offtargets
+      harness = GuiHarness.new("design-offtargets")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:design)
+      spacer = RbBioLab::Gui::DesignWindows.run(:find_guides, harness.window.document, top: 1)
+                                           .rows.first.first.to_s
+      run_window(harness, :scan_offtargets, { spacer: spacer, max_mismatches: "3" }, "Off-targets")
+      result = harness.window.result
+      harness.finding(result&.columns&.include?("BULGE") ? :INFO : :ERROR,
+                      "the hits are reported with their bulge as well as their mismatches")
+      harness.finish
+    end
+
+    # The repair outcomes and the base editor, including the refusal a
+    # substitution no editor can make answers with.
+    def design_editors
+      harness = GuiHarness.new("design-editors")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:design)
+      run_window(harness, :repair_outcomes, { cut_site: "100" }, "Repair outcomes")
+      harness.finding(harness.window.result&.notes&.first.to_s.match?(/frameshift/) ? :INFO : :ERROR,
+                      "the prediction carries the frameshift it implies")
+      answer = run_window(harness, :base_editor, { position: "60", to: "G" }, "Base editor")
+      harness.finding(answer.to_s.include?("prime editing") ? :INFO : :ERROR,
+                      "an impossible substitution answers #{answer.inspect}")
+      harness.finish
+    end
+
+    # Opens the example sequence through the Home tab's own button.
+    def open_example(harness)
+      harness.window.file_chooser = ->(_kind, _mode) { File.join(EXAMPLES, "HBB_exon1.fa") }
+      opened = harness.window.click_command(:open_fasta)
+      harness.click("press Open FASTA", expected: opened.text,
+                                        widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:status]) do
+        # Captures the frame the press produced.
+      end
+    end
+
+    # Presses a command's button, fills its form in and presses Run, each as a
+    # unit operation with a frame of its own.
+    def run_window(harness, id, fields, label)
+      asked = harness.window.click_command(id)
+      harness.click("press #{label}", expected: asked.text,
+                                      widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:form]) do
+        # Captures the form the press produced.
+      end
+      fields.each do |key, value|
+        harness.key("type #{value} into #{key}", expected: "the field holds #{value}",
+                                                 widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:form]) do
+          harness.window.enter(key, value)
+        end
+      end
+      answer = harness.window.submit_form
+      harness.click("press Run", expected: answer.text,
+                                 widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:status]) do
+        # Captures the answer the press produced.
+      end
+      harness.expect_text(answer.text, where: "the status line")
+      answer.text
     end
 
     # Presses one button and records what it answered.
