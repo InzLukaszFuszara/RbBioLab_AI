@@ -881,6 +881,23 @@ before it is implemented; the roadmap version in brackets says when it lands.
   and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
   `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
   against `CLI::COMMANDS`, so a command with no planned window fails the suite.
+* **Product characterisation and biomarkers** **[v2.11.0]** —
+  `Product::Attributes` (ten quality attributes of the RNP, the AAV and a cell
+  product), `Product::Impurities` (five, each with the blind spot of its own
+  assay), `Product::Stability` (a sequence scan for five liabilities, and what
+  a study records), `Product::Biomarkers` (seven markers across five panels,
+  with their sample handling and evidence levels) and `Product::Durability`
+  (the five questions that decide whether an epigenetic effect holds). The
+  rules: **no limit, no specification, no release** — every measurement is
+  shown with what it was compared against, which here is nothing, because a
+  limit is the sponsor's to propose and the regulator's to accept; **an
+  attribute nobody measured is missing, not passing**; **an impurity assay's
+  blind spot travels with its result**, since what an antiserum does not see is
+  not reported as absent; **a motif is not a rate** and no shelf life is
+  calculated; **a methylation clock is not a biological age**, a prognosis or a
+  health claim; and **durability is the interval it was measured over**, with
+  nothing called permanent and an effect with no interval carrying no claim
+  rather than a weak one.
 * **Analysis pipelines, and the search database** **[v2.10.0]** —
   `Analysis::Tools` (twenty-two programs, each with its licence and whether a
   workflow may name it), `Analysis::VariantFasta` (the search database holding

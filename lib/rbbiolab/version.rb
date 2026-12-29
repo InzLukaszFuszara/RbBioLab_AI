@@ -5,5 +5,5 @@
 # Top-level namespace of RbBioLab AI.
 module RbBioLab
   # Semantic version of the library and the application.
-  VERSION = "2.10.0"
+  VERSION = "2.11.0"
 end

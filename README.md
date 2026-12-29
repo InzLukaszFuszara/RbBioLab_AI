@@ -172,6 +172,27 @@ application: MSFragger is academic-use-only, DIA-NN has required a paid licence
 since 1.9.2 and modkit is under Oxford Nanopore's own licence, so none of them
 is on a default path and each is named only where you say you have it.
 
+Characterise what is in the vial, and read the blood afterwards:
+
+```sh
+bin/rbbiolab attributes --product aav --attributes empty_capsids=0.22
+bin/rbbiolab impurities --impurities endotoxin=0.05,host_cell_proteins=40
+bin/rbbiolab stability  --residues editor.fa
+bin/rbbiolab biomarkers --panels complement,inflammation --delivery systemic
+bin/rbbiolab durability --mark 5mC --interval 90 --dividing
+```
+
+No limit is printed anywhere here and no value is called acceptable: each
+measurement is shown with what it was compared against, which is nothing,
+because a specification is the sponsor's to propose and the regulator's to
+accept. An attribute nobody measured is shown as missing rather than passing,
+and each impurity assay carries the blind spot of its own method — what an
+antiserum does not bind is not reported as absent. `stability` finds the places
+in a sequence where a modification can happen and says plainly that a motif is
+not a rate. `durability` turns the epigenetic question into the five things
+that decide it, and the interval you measured over is the claim: nothing here is
+permanent.
+
 Search a whole genome for off-targets, including the sites that only pair by
 looping a base out:
 
@@ -466,7 +487,7 @@ to the network.
 ## Documentation
 
 * [KNOWLEDGE.md](KNOWLEDGE.md) — project rules and the description of every function in the roadmap and the visual-test system
-* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v2.10.0, built and documented, then
+* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v2.11.0, built and documented, then
   two plans: the complete GUI (every command of the command line mapped to the
   window that covers it) and the scope extension of modules 14 to 25
   (v2.1.0 → v3.0.0: chromatin, the epigenome, the proteome and the pipelines

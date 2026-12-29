@@ -61,6 +61,11 @@ module RbBioLab
           methylome     one epigenetics workflow, written out and run by nobody here
           spectra       the search and quantification route for an acquisition mode
           provenance    what a run has to record to be repeatable
+          attributes    the quality attributes of a product, with no limit set here
+          impurities    what else is in the vial, with each assay's blind spot
+          stability     where the protein is liable to change on the shelf
+          biomarkers    what the patient's blood is asked, and what each answer is worth
+          durability    whether an epigenetic effect holds, over the interval measured
             insert        a large insertion through a serine integrase
             outcomes      predicted repair products at a cut site
             offtargets    scan a reference, or a whole genome, for one protospacer

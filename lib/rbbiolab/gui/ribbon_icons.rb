@@ -62,7 +62,8 @@ module RbBioLab
         silencing: "◲", alleles: "⬕",
         epitopes: "▢", neoantigens: "⍤", deimmunise: "⍥", immunity: "⎔", ligandome: "⏢",
         assays: "⍚", phasing: "⍜", peptides: "⌺", mosaic: "⊠",
-        tools: "❖", database: "◩", methylome: "⌹", spectra: "⍡", provenance: "◪"
+        tools: "❖", database: "◩", methylome: "⌹", spectra: "⍡", provenance: "◪",
+        attributes: "✦", impurities: "⌵", stability: "⌷", biomarkers: "⌽", durability: "⌘"
       }.freeze
 
       module_function

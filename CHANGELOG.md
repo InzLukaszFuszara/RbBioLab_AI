@@ -9,6 +9,49 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-12-29
+
+### Added
+
+* Product characterisation and biomarkers (module 23), extending modules 10
+  and 11.
+* `Product::Attributes`: ten quality attributes across the RNP, the AAV and a
+  cell product — identity and intact mass, purity, protein-to-guide ratio,
+  aggregation, VP1:VP2:VP3 stoichiometry, empty against full capsids, capsid
+  modifications, population purity, residual editor, and the product's own
+  epigenetic profile — each with how it is measured and what the measurement
+  does not establish.
+* `Product::Impurities`: host-cell proteins, residual process enzymes,
+  endotoxin, residual host DNA and packaged plasmid backbone, each with the
+  blind spot of its own assay.
+* `Product::Stability`: a sequence scan for deamidation, isomerisation,
+  oxidation, acid-catalysed fragmentation and free cysteine, and what a
+  stability study has to record.
+* `Product::Biomarkers`: seven markers across five panels — C3a, C5a, sC5b-9,
+  a cytokine panel, the plasma proteome platforms, antibody kinetics and the
+  methylation clocks — each with its sample handling and its evidence level.
+* `Product::Durability`: the five questions that decide whether an epigenetic
+  effect holds, with DNA methylation separated from the histone marks that are
+  diluted through division.
+* Five commands — `attributes`, `impurities`, `stability`, `biomarkers` and
+  `durability` — and five windows in a Product group on the Validation tab.
+* Visual scenarios `product-attributes` and `complement-biomarkers`.
+
+### Promises this version makes
+
+* **No limit is set, no specification is written and no batch is released.**
+  Every measurement is shown with what it was compared against, which here is
+  nothing: a limit is the sponsor's to propose and the regulator's to accept.
+* **An attribute or an impurity that was not measured is missing, not
+  passing**, and the unmeasured ones are named.
+* **An impurity assay's blind spot travels with its result.** What an
+  antiserum or a primer pair does not see is not reported as absent.
+* **A motif is not a rate**, and no shelf life is calculated.
+* **A methylation clock is not a biological age**, a prognosis or a health
+  claim.
+* **Durability is the interval it was measured over.** Nothing is permanent,
+  and an effect with no interval has no claim rather than a weak one.
+
 ## [2.10.0] - 2026-12-29
 
 ### Added

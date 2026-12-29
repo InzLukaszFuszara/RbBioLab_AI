@@ -39,6 +39,7 @@ module Visual
       epitope-map pre-existing-immunity
       long-read-phasing peptide-coverage-of-the-edit
       variant-fasta epigenetics-pipeline
+      product-attributes complement-biomarkers
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -1117,6 +1118,56 @@ module Visual
       harness.finding(text.match?(/we ran|results show/i) ? :ERROR : :INFO,
                       "nothing on screen claims an analysis was carried out")
       harness.expect_text("Peaks", where: "the result title")
+      harness.finish
+    end
+
+    # The quality attributes of a vector preparation, through the window's own
+    # controls: a measurement compared against nothing, because no limit is set
+    # here, and the unmeasured attributes shown as unmeasured.
+    def product_attributes
+      harness = GuiHarness.new("product-attributes")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :attributes, { product: "aav" }, "Quality attributes")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      harness.finding(answer&.title.to_s.include?("none judged") ? :INFO : :ERROR,
+                      "the title says nothing is judged: #{answer&.title}")
+      harness.finding(Array(answer&.columns).include?("DOES_NOT_TELL_YOU") ? :INFO : :ERROR,
+                      "every attribute has a column for what its measurement does not establish")
+      harness.finding(text.include?("No limit is set here") ? :INFO : :ERROR,
+                      "the window says no limit is set here")
+      harness.finding(text.include?("missing, not passing") ? :INFO : :ERROR,
+                      "an unmeasured attribute is called missing rather than passing")
+      harness.finding(text.match?(/within limits|fit for release/i) ? :ERROR : :INFO,
+                      "nothing on screen reads as a release decision")
+      harness.expect_text("attribute", where: "the result title")
+      harness.finish
+    end
+
+    # The complement panel after a systemic dose, through the window's own
+    # controls: the handling that decides whether the number means anything, and
+    # the baseline the comparison needs.
+    def complement_biomarkers
+      harness = GuiHarness.new("complement-biomarkers")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :biomarkers, { panels: "complement", delivery: "systemic" },
+                 "Patient biomarkers")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      rows = Array(answer&.rows)
+      harness.finding(rows.length >= 3 ? :INFO : :ERROR,
+                      "C3a, C5a and sC5b-9 are all on screen (#{rows.length} row(s))")
+      harness.finding(rows.map { |row| row[3].to_s }.join(" ").include?("EDTA") ? :INFO : :ERROR,
+                      "the sample handling is beside each marker, not in a footnote")
+      harness.finding(text.include?("activates in the tube") ? :INFO : :ERROR,
+                      "the window says complement activates in the tube")
+      harness.finding(text.include?("baseline before the infusion") ? :INFO : :ERROR,
+                      "the window asks for the baseline before the infusion")
+      harness.finding(Array(answer&.columns).include?("EVIDENCE") ? :INFO : :ERROR,
+                      "every marker carries its evidence level on screen")
+      harness.expect_text("complement", where: "the marker table")
       harness.finish
     end
 

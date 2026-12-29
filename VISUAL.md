@@ -160,6 +160,8 @@ These are mandatory from v0.1 and must never regress:
 | `peptide-coverage-of-the-edit` | GUI | a tryptic digest that covers nothing of the edited region, said in the title, with the protease that would see it offered |
 | `variant-fasta` | GUI | the variant database on screen with each sequence's provenance, its checksum, and the sentence that a peptide absent from it is not identified |
 | `epigenetics-pipeline` | GUI | the decisions that change a workflow's answer shown as decisions, and the files named as a workflow rather than a run |
+| `product-attributes` | GUI | every attribute with what its measurement does not establish, compared against nothing because no limit is set here |
+| `complement-biomarkers` | GUI | the complement panel with each marker's sample handling beside it, and the baseline the comparison needs |
 | `vulkan-track-render` | render | the guide track draws and the camera pans |
 | `genome-track-render` | render | annotations, candidates and patient variants draw in one view |
 | `plasmid-map-render` | render | a plasmid draws linearised, and the report says it is linearised |
