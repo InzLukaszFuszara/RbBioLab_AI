@@ -61,7 +61,8 @@ module RbBioLab
         transcript: "⍉", truncation: "⌻", bystanders: "⍟", regulation: "◱",
         silencing: "◲", alleles: "⬕",
         epitopes: "▢", neoantigens: "⍤", deimmunise: "⍥", immunity: "⎔", ligandome: "⏢",
-        assays: "⍚", phasing: "⍜", peptides: "⌺", mosaic: "⊠"
+        assays: "⍚", phasing: "⍜", peptides: "⌺", mosaic: "⊠",
+        tools: "❖", database: "◩", methylome: "⌹", spectra: "⍡", provenance: "◪"
       }.freeze
 
       module_function

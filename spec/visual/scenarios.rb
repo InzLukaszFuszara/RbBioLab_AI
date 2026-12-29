@@ -38,6 +38,7 @@ module Visual
       protein-consequence imprinted-locus-warning
       epitope-map pre-existing-immunity
       long-read-phasing peptide-coverage-of-the-edit
+      variant-fasta epigenetics-pipeline
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -1067,6 +1068,74 @@ module Visual
                       "#{Array(answer&.columns).join(", ")}")
       harness.expect_text("usable", where: "the result title")
       harness.finish
+    end
+
+    # The search database, through the window's own controls: the sequences a
+    # reference database does not hold, and the sentence that says what their
+    # absence would have cost.
+    def variant_fasta
+      harness = GuiHarness.new("variant-fasta")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :database,
+                 { proteome: reference_proteome, alleles: predicted_alleles },
+                 "Search database")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      harness.finding(answer&.title.to_s.include?("nothing found") ? :INFO : :ERROR,
+                      "the title says what the edited peptides would do without this " \
+                      "database: #{answer&.title}")
+      harness.finding(text.include?("cannot be identified") ? :INFO : :ERROR,
+                      "the window says a peptide absent from the database is not identified")
+      harness.finding(Array(answer&.columns).include?("PROVENANCE") ? :INFO : :ERROR,
+                      "every variant is shown with where it came from")
+      harness.finding(text.match?(/sha256 [0-9a-f]{64}/) ? :INFO : :ERROR,
+                      "the checksum the record has to name is on screen")
+      harness.finding(text.match?(/upload|send it to/i) ? :ERROR : :INFO,
+                      "nothing on screen offers to send the database anywhere")
+      harness.expect_text("sequence", where: "the result title")
+      harness.finish
+    end
+
+    # An epigenetics workflow, through the window's own controls: the choices
+    # that change the answer shown as choices, and the files named as a
+    # workflow rather than a run.
+    def epigenetics_pipeline
+      harness = GuiHarness.new("epigenetics-pipeline")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :methylome, { workflow: "peaks" }, "Epigenetics workflow")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      decisions = Array(answer&.rows).select { |row| row.first == "decision" }
+      harness.finding(decisions.length >= 3 ? :INFO : :ERROR,
+                      "#{decisions.length} decision(s) that change the answer are on screen")
+      harness.finding(text.include?("not a run") ? :INFO : :ERROR,
+                      "the window says these files are a workflow and not a run")
+      harness.finding(text.include?("ships with this application") ? :INFO : :ERROR,
+                      "the window says no program here is bundled")
+      harness.finding(text.match?(/we ran|results show/i) ? :ERROR : :INFO,
+                      "nothing on screen claims an analysis was carried out")
+      harness.expect_text("Peaks", where: "the result title")
+      harness.finish
+    end
+
+    # A reference proteome, as the user's own download: nothing of anyone's
+    # proteome ships with this application.
+    def reference_proteome
+      @reference_proteome ||= write_track(
+        "reference.fasta",
+        ">sp|P68871|HBB_HUMAN haemoglobin beta\nMVHLTPEEKSAVTALWGKVNVDEVGGEALGR\n"
+      )
+    end
+
+    # The predicted edit products, as coding sequences.
+    def predicted_alleles
+      @predicted_alleles ||= write_track(
+        "alleles.fasta",
+        ">HBB_allele_1\nATGGTGCATCTGACTCCTGAGGAGAAGTAA\n" \
+        ">HBB_allele_2\nATGGTGCATCTGACTCCTGAGTAA\n"
+      )
     end
 
     # A protein whose edited region carries no lysine or arginine, so trypsin

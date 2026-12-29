@@ -158,6 +158,8 @@ These are mandatory from v0.1 and must never regress:
 | `pre-existing-immunity` | GUI | every published figure with its assay and cohort, and the twentyfold disagreement between the studies in the title |
 | `long-read-phasing` | GUI | the phasing plan with coverage per allele, and the sentence that short reads cannot put sequence and methylation on one molecule |
 | `peptide-coverage-of-the-edit` | GUI | a tryptic digest that covers nothing of the edited region, said in the title, with the protease that would see it offered |
+| `variant-fasta` | GUI | the variant database on screen with each sequence's provenance, its checksum, and the sentence that a peptide absent from it is not identified |
+| `epigenetics-pipeline` | GUI | the decisions that change a workflow's answer shown as decisions, and the files named as a workflow rather than a run |
 | `vulkan-track-render` | render | the guide track draws and the camera pans |
 | `genome-track-render` | render | annotations, candidates and patient variants draw in one view |
 | `plasmid-map-render` | render | a plasmid draws linearised, and the report says it is linearised |

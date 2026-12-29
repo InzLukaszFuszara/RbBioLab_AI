@@ -18,6 +18,7 @@ require_relative "engineering_windows"
 require_relative "consequence_windows"
 require_relative "immunity_windows"
 require_relative "multiomic_windows"
+require_relative "analysis_windows"
 
 module RbBioLab
   module Gui
@@ -33,7 +34,8 @@ module RbBioLab
                 ModelWindows, NotebookWindows, SafetyWindows,
                 SystemWindows, EpigenomeWindows, EpigenomeEditWindows,
                 MarkWindows, ProteomeWindows, EngineeringWindows,
-                ConsequenceWindows, ImmunityWindows, MultiomicWindows].freeze
+                ConsequenceWindows, ImmunityWindows, MultiomicWindows,
+                AnalysisWindows].freeze
 
       # Which command of the command line each window carries out. This is the
       # parity contract of v2.0.0: every command in +CLI::COMMANDS+ appears
@@ -79,7 +81,8 @@ module RbBioLab
         alleles: %w[alleles], epitopes: %w[epitopes], neoantigens: %w[neoantigens],
         deimmunise: %w[deimmunise], immunity: %w[immunity], ligandome: %w[ligandome],
         assays: %w[assays], phasing: %w[phasing], peptides: %w[peptides],
-        mosaic: %w[mosaic]
+        mosaic: %w[mosaic], tools: %w[tools], database: %w[database],
+        methylome: %w[methylome], spectra: %w[spectra], provenance: %w[provenance]
       }.freeze
 
       # The commands of the command line that are the front end itself rather

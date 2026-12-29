@@ -56,6 +56,11 @@ module RbBioLab
           phasing       the long-read run that phases an edit with its methylation
           peptides      whether a targeted assay can see the edited region at all
           mosaic        what a bulk mean is consistent with, cell by cell
+          tools         the analysis programs, with the licence of each
+          database      the search database with the patient's alleles and edit products
+          methylome     one epigenetics workflow, written out and run by nobody here
+          spectra       the search and quantification route for an acquisition mode
+          provenance    what a run has to record to be repeatable
             insert        a large insertion through a serine integrase
             outcomes      predicted repair products at a cut site
             offtargets    scan a reference, or a whole genome, for one protospacer

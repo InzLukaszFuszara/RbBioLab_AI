@@ -881,6 +881,25 @@ before it is implemented; the roadmap version in brackets says when it lands.
   and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
   `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
   against `CLI::COMMANDS`, so a command with no planned window fails the suite.
+* **Analysis pipelines, and the search database** **[v2.10.0]** —
+  `Analysis::Tools` (twenty-two programs, each with its licence and whether a
+  workflow may name it), `Analysis::VariantFasta` (the search database holding
+  the user's own reference download, the patient's own alleles and every
+  predicted edit product), `Analysis::Epigenetics` (six workflows, each with
+  the decisions that change its answer), `Analysis::Proteomics` (the route for
+  DDA, DIA, PRM and TMT, with false discovery control at three levels) and
+  `Analysis::Provenance` (what a run records, with an image named by tag
+  rejected). The rules: **a peptide absent from the search database cannot be
+  identified**, which is why the database is treated as part of the method and
+  not as a setting — the peptides spanning an edit are exactly the ones a
+  reference database does not hold, and their absence reads as the protein not
+  being there; **no program needing somebody else's licence is on a default
+  path**, so MSFragger (academic use only), DIA-NN (paid since 1.9.2) and
+  modkit (Oxford Nanopore's own licence) are named only where the user says
+  they have them, with the open route beside them; **nothing is bundled,
+  installed or run**; **the variant database is the patient's own genetic
+  data** and stays in the local project store; and **an image named by tag is
+  not pinned**, so a record naming one is incomplete.
 * **Multi-omic validation** **[v2.9.0]** — `Validation::Catalogue` (twelve
   assays, each with what it settles and what it cannot settle however well it
   is done, and the material that usually decides the plan),

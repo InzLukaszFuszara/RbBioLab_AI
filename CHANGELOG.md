@@ -9,6 +9,48 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-29
+
+### Added
+
+* Analysis pipelines (module 22), extending module 12. The pipeline writer
+  writes workflows and runs nothing, which stays true here.
+* `Analysis::Tools`: twenty-two programs — Bismark, BWA-meth, modkit, MACS3,
+  DiffBind, csaw, methylKit, DSS, metilene, ChromHMM, chromVAR, TOBIAS,
+  cooltools, HiCExplorer, Comet, Sage, MSFragger, DIA-NN, MSstats, limma and
+  GSEA — each with its licence and whether a workflow may name it at all.
+* `Analysis::VariantFasta`: the search database holding the user's own
+  reference download, the patient's own alleles and every predicted edit
+  product, with each sequence's provenance in its header, a check that no
+  identifier repeats, and the SHA-256 the result has to be able to name again.
+* `Analysis::Epigenetics`: six workflows (methylation, long-read
+  modifications, peaks, chromatin states, single-cell accessibility,
+  contacts), each with the decisions that change its answer and what it still
+  needs.
+* `Analysis::Proteomics`: the route for DDA, DIA, PRM and TMT, with false
+  discovery control at the spectrum, peptide and protein levels.
+* `Analysis::Provenance`: what a run records to be repeatable, with an image
+  named by tag rejected as unpinned.
+* Five commands — `tools`, `database`, `methylome`, `spectra` and
+  `provenance` — and five windows in a Pipelines group on the Validation tab.
+* Visual scenarios `variant-fasta` and `epigenetics-pipeline`.
+
+### Promises this version makes
+
+* **A peptide absent from the search database cannot be identified**, however
+  good its spectrum is. The peptides spanning an edit are the ones a reference
+  database does not hold, so without this version's database the edited region
+  comes back as nothing found rather than as absent.
+* **No program needing somebody else's licence is on a default path.**
+  MSFragger is academic-use-only, DIA-NN has required a paid licence since
+  1.9.2, and modkit is under Oxford Nanopore's own licence; each is named only
+  where the user says they have it, and the open route is offered beside it.
+* **Nothing is bundled, installed or run.**
+* **The variant database is the patient's own genetic data** and stays in the
+  local project store.
+* **An image named by tag is not pinned**, and a record naming one is reported
+  as incomplete.
+
 ## [2.9.0] - 2026-12-29
 
 ### Added
