@@ -24,3 +24,14 @@ Feature: The ribbon is the application's menu
     And the command "Donor" is enabled
     And the command "Milestones" is enabled
     And the command "Dossier" is enabled
+
+  Scenario: Pressing a command answers
+    When I press every command in the ribbon
+    Then every one of them answers something a person can act on
+    And the ones that cannot run yet name the command line that can
+
+  Scenario: A command that needs nothing first does its work
+    When I press the command "Cache"
+    Then it lists every reference source with its licence
+    When I press the command "Biodistribution"
+    Then it shows only what a published study measured, and nothing for a person

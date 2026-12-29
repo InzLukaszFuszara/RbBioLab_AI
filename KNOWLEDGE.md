@@ -43,6 +43,13 @@ and [VISUAL.md](VISUAL.md).
   shortcuts, the wizard and the tests. A command belonging to a later version is
   shown **disabled, not hidden**, so the shape of the workflow stays visible.
   A new feature adds its command to a ribbon group in the same commit.
+* **A ribbon button must be connected, and every press must answer** [v1.1.0].
+  Every command in `Ribbon::TABS` has an entry in `Gui::Commands`: either it
+  runs with what the application already has, or it says what it needs and
+  names the command line that does that work today. Each press writes on the
+  status line, so no press is silent. The `ribbon-commands` visual scenario
+  presses every button through the widget's own `clicked` signal — checking
+  that a button was *drawn* is what let 79 dead buttons ship in 1.0.x.
 * **Rendering is Vulkan.** Devices are enumerated and selected through the
   installed Vulkan loader from Ruby with `Fiddle` (`Render::Device`), so no Vulkan
   binding gem and no build step are needed to find out what the machine has. The
@@ -719,6 +726,11 @@ before it is implemented; the roadmap version in brackets says when it lands.
 * `Gui::Ribbon` **[v0.2]** — the ribbon layout as data: tabs, groups, commands,
   their GTK action names and whether each is live in this version. `Ribbon.widget_id`
   gives the widget id a visual scenario names.
+* `Gui::Commands` **[v1.1]** — what each ribbon command does: `run` carries one
+  out and returns the line the window shows, `runnable` lists the ones that need
+  nothing first, `described?` is what the spec uses to refuse a command with no
+  answer. `Gui::CommandHost` is the window's side of it: the button registry,
+  `click_command` and the status line.
 * `Gui::MainWindow` **[v0.2]** — the window contents, built from that declaration and
   usable without an application lifecycle, which is what lets the visual harness open,
   drive and photograph a real window. `#show_safety_refusal` is the germline refusal

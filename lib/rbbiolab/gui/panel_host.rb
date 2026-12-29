@@ -23,8 +23,28 @@ module RbBioLab
         scroller.vexpand = true
         scroller.child = panel
         @work_area.visible = false
+        # One panel at a time. Opening a second without taking the first away
+        # stacked them down the window, which is how a ribbon full of working
+        # commands turns into an unreadable window.
+        @root.remove(@hosted_panel) if @hosted_panel
         @root.append(scroller)
-        scroller
+        @hosted_panel = scroller
+      end
+
+      # :call-seq:
+      #   show_report(title, lines) -> Gtk::ScrolledWindow
+      #
+      # Shows a plain list of lines under a heading. The ribbon's commands that
+      # answer with a list — the published biodistribution studies, the
+      # programme milestones, the toxicology studies, the statutes — use this
+      # rather than each growing a panel of its own.
+      def show_report(title, lines)
+        panel = Gtk::Box.new(:vertical, 4)
+        panel.name = MainWindow::WIDGET_IDS[:report]
+        %i[margin_top margin_start margin_end].each { |margin| panel.send("#{margin}=", 16) }
+        panel.append(heading(title))
+        Array(lines).each { |text| panel.append(line(text)) }
+        @report_panel = host(panel)
       end
 
       # :call-seq:

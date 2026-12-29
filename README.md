@@ -253,6 +253,14 @@ publishes by itself and never signs with a key that is not there.
 [RELEASING.md](RELEASING.md) lists the secrets and settings only the repository
 owner can add, and what happens without each of them.
 
+Every button in the ribbon answers. Ten commands run with what the application
+already has — a new project, the reference sources and their licences, the
+published biodistribution studies, the programme milestones, the animal models
+and what each cannot answer, the toxicology studies, the EU and Polish
+instruments, the consent elements, the contained-use categories. The rest say
+what they still need and name the command below that does the same work, which
+is the honest answer while the window is behind the command line.
+
 Work out secondary structure and fold an RNA without anyone else's binary:
 
 ```sh

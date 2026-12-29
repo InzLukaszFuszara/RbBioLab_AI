@@ -9,6 +9,38 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-29
+
+The ribbon's buttons do something. Up to 1.0.3 all 79 of them were built,
+named, shown and photographed by the visual tests — and connected to nothing.
+Pressing one did nothing and said nothing.
+
+### Fixed
+
+* **Every ribbon button is connected and every press answers.** Ten commands
+  carry out their work with what the application already has: a new project,
+  the reference sources with their licences, the published biodistribution
+  studies, the programme milestones, the animal models and what each cannot
+  answer, the toxicology studies, the EU and Polish instruments, the consent
+  elements, and which deliveries make a modified organism. The rest say what
+  they still need — a file, a project, a target — and name the command line
+  that does the same work today, because RbBioLab AI's command line is
+  complete where its window is not.
+* **One panel at a time.** Opening a second panel without taking the first
+  away stacked them down the window.
+
+### Added
+
+* **A status line** under the research-use-only banner: what the last command
+  answered. A press is never silent.
+* **`Gui::Commands`** — one entry per ribbon command, so a command added to
+  the ribbon without an answer is a failing spec rather than a dead button.
+* **The `ribbon-commands` visual scenario** presses all 79 buttons through
+  each widget's own `clicked` signal and reads what came back. A button
+  connected to nothing answers nothing, and that is an ERROR with a
+  screenshot beside it. The older scenarios called the window's methods
+  directly, which is why a ribbon wired to nothing passed them all.
+
 ## [1.0.3] - 2026-12-29
 
 1.0.2's AppImage still did not run on a machine with no Ruby. It started the
