@@ -59,6 +59,41 @@ module RbBioLab
         print_phasing(plan)
       end
 
+      # +modified+: the modified bases a basecaller wrote into the reads.
+      def command_modified(options)
+        path = options[:alignment] or raise Error, "give --alignment, a SAM file of reads"
+        report = RbBioLab::Validation::ModifiedBases.read(
+          path, threshold: options[:call_threshold] || 0.8
+        )
+        return @out.puts(JSON.pretty_generate(modified_hash(report))) if options[:json]
+
+        print_modified(report)
+      end
+
+      # The calls, read by read, as the command line prints them.
+      def print_modified(report)
+        @out.puts("READS       #{report.reads} alignment(s), #{report.skipped} left out")
+        @out.puts("CALLED      #{report.counted(:modified)} modified, " \
+                  "#{report.counted(:unmodified)} unmodified, " \
+                  "#{report.counted(:no_call)} no call")
+        report.calls.each do |call|
+          @out.puts(format("CALL        %s %s:%d %s %.3f %s (%s)", call.read, call.reference,
+                           call.position, call.strand, call.probability, call.call,
+                           call.modification))
+        end
+        pattern = RbBioLab::Validation::ModifiedBases.pattern(report)
+        pattern[:reads].each { |read| @out.puts("READ        #{read}") }
+        @out.puts("POSITIONS   #{pattern[:positions].join(", ")}") if pattern[:positions].any?
+        report.notes.each { |note| @out.puts("NOTE        #{note}") }
+        report.limits.each { |limit| @out.puts("LIMIT       #{limit}") }
+      end
+
+      # The report as the +--json+ flag prints it.
+      def modified_hash(report)
+        { reads: report.reads, skipped: report.skipped, threshold: report.threshold,
+          calls: report.calls.map(&:to_h), notes: report.notes, limits: report.limits }
+      end
+
       # The phasing plan, as the command line prints it.
       def print_phasing(plan)
         @out.puts("#{plan.locus} on #{plan.platform}, reads spanning #{plan.span} bases")

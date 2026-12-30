@@ -141,3 +141,52 @@ end
 Then("it says the window is open by construction rather than by preference") do
   expect(@opening.notes.join(" ")).to include("open by construction rather than by preference")
 end
+
+When("I read the example alignment's modification tags") do
+  @report = RbBioLab::Validation::ModifiedBases.read(File.join(EXAMPLES, "HBB_methylation.sam"))
+end
+
+When("I read a reverse-strand alignment whose first cytosine is modified") do
+  line = "r2\t16\tchr11\t101\t60\t9M\t*\t0\t0\tAGCTCGCTA\tIIIIIIIII\tMM:Z:C+m,0;\tML:B:C,250"
+  @call = RbBioLab::Validation::ModifiedBases.calls_for(RbBioLab::IO::Sam.record(line)).first
+end
+
+When("I read an alignment of a hard-clipped read") do
+  line = "r5\t0\tchr11\t101\t60\t2H7M\t*\t0\t0\tGCTCGCTA\tIIIIIIII\tMM:Z:C+m,0;\tML:B:C,250"
+  @clipped = RbBioLab::IO::Sam.record(line)
+end
+
+Then("each call carries the position it aligned to and what the caller thought") do
+  expect(@report.calls).not_to be_empty
+  expect(@report.calls.map(&:position)).to all(be_positive)
+  expect(@report.calls.map(&:probability)).to all(be_between(0.0, 1.0))
+end
+
+Then("a base between the thresholds is reported as no call") do
+  expect(@report.counted(:no_call)).to be_positive
+  expect(@report.notes.join(" ")).to include("no call, not unmodified")
+end
+
+Then("it says the call is the basecaller's rather than this application's") do
+  expect(@report.limits.join(" ")).to include("basecaller's, read back without being")
+end
+
+Then("the call lands on the reference position that base aligns to") do
+  expect(@call.position).to eq(106)
+end
+
+Then("the call says it was made on the minus strand") do
+  expect(@call.strand).to eq(:minus)
+end
+
+Then("it refuses rather than counting through the bases that are gone") do
+  expect { RbBioLab::Validation::ModifiedBases.calls_for(@clipped) }
+    .to raise_error(RbBioLab::Error, /hard-clipped/)
+end
+
+Then("the reads can be handed to the methylation map as patterns") do
+  pattern = RbBioLab::Validation::ModifiedBases.pattern(@report)
+  view = RbBioLab::Browser::MethylationMap.view(reads: pattern[:reads],
+                                                positions: pattern[:positions])
+  expect(view.rows).not_to be_empty
+end

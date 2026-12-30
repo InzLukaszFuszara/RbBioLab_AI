@@ -11,4 +11,10 @@ suite to check `Model::SecondaryStructure` against the helix records its own
 depositor wrote. wwPDB distributes PDB entries under CC0, as recorded in
 THIRD_PARTY_LICENSES.md.
 
+`HBB_methylation.sam` is five alignment records written by hand from the
+SAMtags specification's description of the `MM` and `ML` tags, to exercise
+`Validation::ModifiedBases`: a forward read, a read with one base left
+uncertain, a reverse-strand read, a read with a deletion, and an unmapped read.
+No basecaller output is redistributed here, and nothing in it is measured data.
+
 Documentation licensed CC BY-SA 4.0.

@@ -246,7 +246,9 @@ module RbBioLab
                 { id: :phasing, label: "Phase the edit", action: "app.multiomic-phasing" },
                 { id: :peptides, label: "Peptide coverage",
                   action: "app.multiomic-peptides" },
-                { id: :mosaic, label: "What the mean hides", action: "app.multiomic-mosaic" }
+                { id: :mosaic, label: "What the mean hides", action: "app.multiomic-mosaic" },
+                { id: :modified, label: "Modified bases",
+                  action: "app.multiomic-modified" }
               ] },
             { label: "Pipelines",
               commands: [

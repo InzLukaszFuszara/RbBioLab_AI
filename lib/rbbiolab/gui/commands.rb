@@ -92,7 +92,7 @@ module RbBioLab
                 domains fusion split switches solubility coding
                 transcript truncation bystanders regulation silencing alleles
                 epitopes neoantigens deimmunise immunity ligandome
-                assays phasing peptides mosaic
+                assays phasing peptides mosaic modified
                 tools database methylome spectra provenance
                 attributes impurities stability biomarkers durability
                 chain disagree allelic verify threshold
@@ -140,7 +140,7 @@ module RbBioLab
                    domains fusion split switches solubility coding
                    transcript truncation bystanders regulation silencing alleles
                    epitopes neoantigens deimmunise immunity ligandome
-                   assays phasing peptides mosaic
+                   assays phasing peptides mosaic modified
                    tools database methylome spectra provenance
                    attributes impurities stability biomarkers durability
                    chain disagree allelic verify threshold

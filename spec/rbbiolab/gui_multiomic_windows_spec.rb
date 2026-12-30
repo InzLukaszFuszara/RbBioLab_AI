@@ -39,8 +39,8 @@ RSpec.describe RbBioLab::Gui::MultiomicWindows do
           ">edited\nMKRTADGSEKFESPKKRKVIIILLLVVVFFFQQQNNNWWWYYYSSSTTTGGGAAADDDEEEIIILLLVVV\n")
   end
 
-  it "runs the four commands of this version and nothing else" do
-    expect(described_class::ASKS.keys).to eq(%i[assays phasing peptides mosaic])
+  it "runs the four commands of this version, and the one v3.3.0 added" do
+    expect(described_class::ASKS.keys).to eq(%i[assays phasing peptides mosaic modified])
   end
 
   it "declares a default for every optional dropdown, so none answers for the user" do
