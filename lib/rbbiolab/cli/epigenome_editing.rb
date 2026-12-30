@@ -125,6 +125,15 @@ module RbBioLab
         )
       end
 
+      # The strand a user named. The declared choices are "forward" and
+      # "reverse", and "plus" and "minus" are what the coordinates are written
+      # in, so both spellings are read here rather than one of them being
+      # silently taken for the other. The window has its own copy of this, and
+      # the two agree; a spec drives both.
+      def strand_of(value)
+        %w[reverse minus -].include?(value.to_s.downcase) ? :minus : :plus
+      end
+
       # The start sites named by --tss and --cage, read together so that a
       # measurement and an annotation of the same gene are compared rather than
       # chosen between by the order of the flags.

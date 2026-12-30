@@ -881,6 +881,29 @@ before it is implemented; the roadmap version in brackets says when it lands.
   and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
   `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
   against `CLI::COMMANDS`, so a command with no planned window fails the suite.
+* **A splice site is made of consensus, not of its dinucleotide**
+  **[v3.6.0]** — a GT at the start of an intron is necessary and nowhere near
+  sufficient, and a kilobase of intron holds many unused ones. The allele that
+  causes the commonest form of Leber congenital amaurosis 10 takes one
+  position from five of nine consensus matches to seven, and that is what puts
+  a cryptic exon into the transcript. The application scans the consensus,
+  counts the matches and calls none of them a splice site, because the
+  published predictors are trained models and this is a motif scan.
+* **A guide chosen for where it cuts will rank badly on sequence**
+  **[v3.6.0]** — the enhancer guide behind an approved sickle cell therapy
+  comes 958th of the 991 candidates in its own locus on the application's
+  on-target heuristic. The score ranks guides against each other on sequence
+  features and knows nothing about the transcription-factor seat the guide was
+  chosen to destroy. A score is a tie-breaker between guides that are already
+  in the right place.
+* **The editing window is where most editing happens, not a boundary**
+  **[v3.6.0]** — the published design for taking the sickle codon to Hb
+  G-Makassar has no substrate inside the catalogued window and two just
+  outside it, at protospacer positions 9 and 12, both of which the authors
+  tracked. A bystander list that stopped at the window's edge read as a
+  promise that nothing else changes, so designs now name the substrates four
+  positions either side as well.
+
 * **A farm animal is a population, not a cell line** **[v3.5.0]** —
   `Livestock::Breeds` records whose genome each farm assembly is: ARS-UCD2.0 is
   one Hereford cow, Sscrofa11.1 one Duroc sow, the ovine reference one

@@ -1,0 +1,89 @@
+{
+  "fetched_with": "tools/fetch_human_examples.rb",
+  "records": [
+    {
+      "file": "human_CEP290_IVS26.fa",
+      "bases": 1501,
+      "source": "derived in this run from human_CEP290_intron26.fa",
+      "request": "A at 817 (0-based) reads G, no other base changed",
+      "description": "Derived from human_CEP290_intron26.fa: the IVS26 allele: the fetched CEP290 extract with c.2991+1655A>G, the deep-intronic change that creates a splice donor and puts a cryptic exon into the transcript"
+    },
+    {
+      "file": "human_CEP290_intron26.fa",
+      "bases": 1501,
+      "source": "NCBI Nucleotide (eutils.ncbi.nlm.nih.gov), US Government public domain",
+      "request": "efetch nuccore NC_000012.12 88100500-88102000 strand 2",
+      "description": "Homo sapiens GRCh38.p14 (GCF_000001405.40) NC_000012.12 88100500-88102000: CEP290 intron 26 on chromosome 12 read in the direction the gene is transcribed, around the position where c.2991+1655A>G creates the cryptic splice donor of Leber congenital amaurosis 10"
+    },
+    {
+      "file": "human_CFTR_F508del.fa",
+      "bases": 498,
+      "source": "derived in this run from human_CFTR_exon11.fa",
+      "request": "CTT at 292 (0-based) reads nothing, no other base changed",
+      "description": "Derived from human_CFTR_exon11.fa: the F508del allele: the fetched CFTR extract with the three bases c.1521_1523del removed, so that isoleucine 507 is still coded and phenylalanine 508 is gone"
+    },
+    {
+      "file": "human_CFTR_exon11.fa",
+      "bases": 501,
+      "source": "NCBI Nucleotide (eutils.ncbi.nlm.nih.gov), US Government public domain",
+      "request": "efetch nuccore NC_000007.14 117559300-117559800 strand 1",
+      "description": "Homo sapiens GRCh38.p14 (GCF_000001405.40) NC_000007.14 117559300-117559800: CFTR exon 11 on chromosome 7 (exon 10 in the legacy numbering) with its flanks, holding the codons for isoleucine 507 and phenylalanine 508"
+    },
+    {
+      "file": "human_F9_Padua.fa",
+      "bases": 701,
+      "source": "derived in this run from human_F9_exon8.fa",
+      "request": "G at 336 (0-based) reads T, no other base changed",
+      "description": "Derived from human_F9_exon8.fa: the Padua allele: the fetched F9 extract with c.1151G>T, so that the codon for arginine 384 (338 in the numbering of the mature protein) reads leucine"
+    },
+    {
+      "file": "human_F9_exon8.fa",
+      "bases": 701,
+      "source": "NCBI Nucleotide (eutils.ncbi.nlm.nih.gov), US Government public domain",
+      "request": "efetch nuccore NC_000023.11 139561500-139562200 strand 1",
+      "description": "Homo sapiens GRCh38.p14 (GCF_000001405.40) NC_000023.11 139561500-139562200: F9 exon 8 on the X chromosome, the last and largest coding exon, around the codon where the Padua variant raises factor IX activity"
+    },
+    {
+      "file": "human_HBB_codon6.fa",
+      "bases": 1001,
+      "source": "NCBI Nucleotide (eutils.ncbi.nlm.nih.gov), US Government public domain",
+      "request": "efetch nuccore NC_000011.10 5226500-5227500 strand 2",
+      "description": "Homo sapiens GRCh38.p14 (GCF_000001405.40) NC_000011.10 5226500-5227500: HBB on chromosome 11 read in the direction the gene is transcribed, from the promoter through exon 1, holding codon 6 where the sickle allele sits (rs334)"
+    },
+    {
+      "file": "human_HBB_sickle.fa",
+      "bases": 1001,
+      "source": "derived in this run from human_HBB_codon6.fa",
+      "request": "GAG at 497 (0-based) reads GTG, no other base changed",
+      "description": "Derived from human_HBB_codon6.fa: the sickle allele: the fetched HBB extract with the second base of codon 6 changed (rs334, c.20A>T), so that GAG (glutamate) reads GTG (valine)"
+    },
+    {
+      "file": "human_HTT_promoter.fa",
+      "bases": 1101,
+      "source": "NCBI Nucleotide (eutils.ncbi.nlm.nih.gov), US Government public domain",
+      "request": "efetch nuccore NC_000004.12 3073400-3074500 strand 1",
+      "description": "Homo sapiens GRCh38.p14 (GCF_000001405.40) NC_000004.12 3073400-3074500: HTT on chromosome 4 around rs2857935, the variant whose alleles decide whether an SpCas9 protospacer adjacent motif is present, used to edit one huntingtin allele and not the other"
+    },
+    {
+      "file": "human_HTT_rs2857935_A.fa",
+      "bases": 1101,
+      "source": "derived in this run from human_HTT_promoter.fa",
+      "request": "G at 564 (0-based) reads A, no other base changed",
+      "description": "Derived from human_HTT_promoter.fa: the other allele of rs2857935: the fetched HTT extract with the A of that variant in place of the G, the pair of alleles that decides whether one SpCas9 protospacer adjacent motif is there"
+    },
+    {
+      "file": "human_IL2RG_cds.fa",
+      "bases": 1110,
+      "source": "taken in this run from human_IL2RG_mrna.fa",
+      "request": "1110 bases from offset 38 (0-based), no base changed",
+      "description": "Taken from human_IL2RG_mrna.fa: the common gamma chain coding sequence, 1110 bases from the first base of the open reading frame through the stop codon, which is what a corrective vector has to carry"
+    },
+    {
+      "file": "human_IL2RG_mrna.fa",
+      "bases": 1480,
+      "source": "NCBI Nucleotide (eutils.ncbi.nlm.nih.gov), US Government public domain",
+      "request": "efetch nuccore NM_000206.3 1-1500 strand 1",
+      "description": "Homo sapiens RefSeq transcript (no assembly) NM_000206.3 1-1500: IL2RG reference transcript, the common gamma chain coding sequence a corrective vector has to carry for X-linked severe combined immunodeficiency"
+    }
+  ]
+}

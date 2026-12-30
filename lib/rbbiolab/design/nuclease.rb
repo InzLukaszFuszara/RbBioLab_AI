@@ -115,6 +115,12 @@ module RbBioLab
           reference: "Kleinstiver et al. 2015",
           note: "Narrow NGCG PAM; useful for precise placement of an edit window."
         ),
+        "SpCas9-NRCH": new(
+          name: :"SpCas9-NRCH", pam: "NRCH", spacer_length: 20, cut_offset: -3,
+          reference: "Miller et al. 2020",
+          note: "Reaches NRCH sites, which is how a base editor is brought to the sickle " \
+                "codon of HBB; the relaxed PAM costs specificity, so score accordingly."
+        ),
         SpRY: new(
           name: :SpRY, pam: "NRN", spacer_length: 20, cut_offset: -3,
           reference: "Walton et al. 2020",

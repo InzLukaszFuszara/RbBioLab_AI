@@ -57,7 +57,9 @@ jobs:
         working-directory: site
         run: |
           test -f dist/index.html
-          for crop in rice wheat tomato cassava banana pig chicken cattle-blad cattle-cvm sheep; do
+          for crop in rice wheat tomato cassava banana pig chicken cattle-blad cattle-cvm sheep \
+                      scd-enhancer scd-makassar attr-liver lca10-splice dmd-frame hemb-padua \
+                      cf-pegrna hd-allele fh-silence scidx1-cassette; do
             test -d "dist/images/$crop" || { echo "no screenshots for $crop"; exit 1; }
           done
           grep -q "RbBioLab AI" dist/index.html

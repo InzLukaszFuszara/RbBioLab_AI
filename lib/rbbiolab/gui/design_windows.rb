@@ -270,11 +270,12 @@ module RbBioLab
         raise Error, "no base editor makes #{from}>#{values[:to]}; try prime editing instead" if plans.empty?
 
         rows = plans.map do |plan|
-          [plan.editor.name, plan.guide.spacer, plan.guide.strand, plan.window_position,
-           plan.bystanders.length, format("%.3f", plan.score)]
+          [plan.editor.name, plan.guide.spacer, plan.guide.pam, plan.guide.strand,
+           plan.window_position, plan.bystanders.length, plan.fringe.length,
+           format("%.3f", plan.score)]
         end
         Result.table("Base editors for #{from}>#{values[:to]} at #{values[:position]}",
-                     %w[EDITOR SPACER STRAND POS BYSTANDERS SCORE], rows,
+                     %w[EDITOR SPACER PAM STRAND POS BYSTANDERS OUTSIDE SCORE], rows,
                      notes: plans.first.notes + [MODEL])
       end
 

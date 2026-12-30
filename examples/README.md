@@ -38,4 +38,19 @@ changes the single base the paper reports, recording that change in
 `livestock/provenance.json`. The test suite reads the provenance back and
 checks that a derived allele differs from its reference in exactly one place.
 
+`human/` holds the loci the ten somatic-therapy tutorials work on: the
+*BCL11A* erythroid enhancers, *HBB* around codon 6, *TTR* exon 2, *CEP290*
+intron 26, *DMD* exon 51, *F9* exon 8, *CFTR* exon 11, the *HTT* promoter
+around rs2857935, the *PCSK9* promoter, and the *IL2RG* reference transcript.
+`tools/fetch_human_examples.rb` fetches them from NCBI through the
+application's own client. Six files there are not fetched directly: five
+**disease alleles are derived** from the extract the tool has just fetched, by
+the change the paper reports and nothing else — the sickle allele of *HBB*,
+*CFTR* F508del, factor IX Padua, the *CEP290* intronic allele and the other
+base of rs2857935 — and the *IL2RG* coding sequence is **taken out of** the
+fetched transcript, checked for being whole codons and for ending on a stop.
+Every derivation is in `human/provenance.json`. No patient's sequence is in
+this repository, and none is needed: a disease allele is the reference with
+one published change in it.
+
 Documentation licensed CC BY-SA 4.0.

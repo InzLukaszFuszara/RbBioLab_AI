@@ -14,8 +14,8 @@ const files = import.meta.glob("../../docs/tutorials/*.md", {
 const BASE = import.meta.env.BASE_URL;
 
 // What each tutorial is about, for its card and for the order of the lists.
-// "kind" separates the crop projects from the farm-animal ones, which the
-// index page shows as two groups.
+// "kind" separates the crop projects, the farm-animal ones and the human ones,
+// which the index page shows as three groups.
 const SUBJECTS = {
   "01": { kind: "crop", crop: "Rice", disease: "Bacterial blight", strategy: "Editing a promoter, not a gene" },
   "02": { kind: "crop", crop: "Wheat", disease: "Powdery mildew", strategy: "Specificity in a hexaploid" },
@@ -26,7 +26,17 @@ const SUBJECTS = {
   "07": { kind: "animal", crop: "Chicken", disease: "Avian leukosis J", strategy: "A donor that removes one amino acid" },
   "08": { kind: "animal", crop: "Cattle", disease: "BLAD", strategy: "Base editing, decided by the bystander" },
   "09": { kind: "animal", crop: "Sheep", disease: "Classical scrapie", strategy: "Designing against a population" },
-  "10": { kind: "animal", crop: "Cattle", disease: "Vertebral malformation", strategy: "When base editing does not apply" }
+  "10": { kind: "animal", crop: "Cattle", disease: "Vertebral malformation", strategy: "When base editing does not apply" },
+  "11": { kind: "human", crop: "Sickle cell disease", disease: "BCL11A enhancer", strategy: "Editing an enhancer, not a gene" },
+  "12": { kind: "human", crop: "Sickle cell disease", disease: "HBB codon 6", strategy: "The motif decides which editor" },
+  "13": { kind: "human", crop: "Transthyretin amyloidosis", disease: "TTR knockout", strategy: "A particle, and the refused dose" },
+  "14": { kind: "human", crop: "Leber congenital amaurosis 10", disease: "CEP290 intron 26", strategy: "An allele that changes no residue" },
+  "15": { kind: "human", crop: "Duchenne muscular dystrophy", disease: "Exon 51", strategy: "Arithmetic as the design decision" },
+  "16": { kind: "human", crop: "Haemophilia B", disease: "Factor IX Padua", strategy: "Installing a variant, not reverting one" },
+  "17": { kind: "human", crop: "Cystic fibrosis", disease: "CFTR F508del", strategy: "Prime editing, with no break" },
+  "18": { kind: "human", crop: "Huntington disease", disease: "A motif-making variant", strategy: "A variant used as a switch" },
+  "19": { kind: "human", crop: "Familial hypercholesterolaemia", disease: "PCSK9 promoter", strategy: "Silencing without cutting" },
+  "20": { kind: "human", crop: "X-linked SCID", disease: "IL2RG cassette", strategy: "Adding a gene instead of editing" }
 };
 
 // Markdown image and link paths are written to work on GitHub, where the file

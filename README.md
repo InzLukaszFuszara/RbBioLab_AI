@@ -551,6 +551,18 @@ allele one by one, with the breed, the country and the number of animals
 behind each, and works the user's own genotype counts out over their own
 denominator.
 
+What an edit does to splicing is the sixth kind of question **[v3.6.0]**.
+`splice` scans a locus for the 5' donor and 3' acceptor consensus on both
+strands and reports how much of the consensus each match keeps, calling none
+of them a splice site. `cryptic` puts an allele beside its reference and
+reports the sites one gained and the other lost, which is how a change deep
+inside an intron that alters no amino acid turns out to put a whole cryptic
+exon into the transcript. `skipping` does the arithmetic of leaving exons out:
+whether the reading frame reads through, which exons end up next to each
+other, and the difference between the exons a deletion has already removed and
+the ones a treatment would remove as well. None of the three gives a share of
+transcripts, because whether a site is used is read from RNA.
+
 Reference data is fetched into a local cache and everything works offline once
 it is there; `RBBIOLAB_OFFLINE=1` refuses a cache miss by name instead of going
 to the network.
@@ -558,12 +570,13 @@ to the network.
 ## Documentation
 
 * [KNOWLEDGE.md](KNOWLEDGE.md) — project rules and the description of every function in the roadmap and the visual-test system
-* [docs/tutorials/](docs/tutorials/README.md) — ten projects, five on crop
-  diseases and five on farm-animal diseases, worked through the windows from
+* [docs/tutorials/](docs/tutorials/README.md) — twenty projects, five on crop
+  diseases, five on farm-animal diseases and ten somatic projects on inherited
+  human diseases, worked through the windows from
   beginning to end, with screenshots taken from the running application and the
   published study each one is checked against; the same tutorials are served as
   a React and Bootstrap site from `site/`
-* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v3.5.0, built and documented, then
+* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v3.6.0, built and documented, then
   two plans: the complete GUI (every command of the command line mapped to the
   window that covers it) and the scope extension of modules 14 to 25
   (v2.1.0 → v3.0.0: chromatin, the epigenome, the proteome and the pipelines

@@ -87,6 +87,13 @@ module RbBioLab
           nuclease: :SpRY, purity: 0.9, reference: "Richter et al. 2020; Walton et al. 2020",
           note: "Relaxed PAM for when the window, not the PAM, fixes the guide; more off-targets."
         ),
+        "ABE8e-NRCH": Editor.new(
+          name: :"ABE8e-NRCH", kind: :adenine, from: "A", to: "G", window: 4..8,
+          nuclease: :"SpCas9-NRCH", purity: 0.9,
+          reference: "Miller et al. 2020; Newby et al. 2021",
+          note: "The adenine editor taken to an NRCH PAM, which is what puts the sickle " \
+                "codon of HBB in the window; bystanders have been reported past position 8."
+        ),
         SaBE4: Editor.new(
           name: :SaBE4, kind: :cytosine, from: "C", to: "T", window: 3..12,
           nuclease: :SaCas9, purity: 0.85, reference: "Kim et al. 2017",
@@ -94,11 +101,14 @@ module RbBioLab
         )
       }.freeze
 
+      # How far either side of the window a substrate is still named.
+      FRINGE = 4
+
       # Bases a deaminase acts on, by editor kind.
       SUBSTRATES = { adenine: "A", cytosine: "C", glycosylase: "C" }.freeze
 
       # One base-edit design: a guide, an editor, and what the pair would do.
-      Plan = Struct.new(:editor, :guide, :window_position, :bystanders, :on_target,
+      Plan = Struct.new(:editor, :guide, :window_position, :bystanders, :fringe, :on_target,
                         :score, :notes, keyword_init: true) do
         # True when nothing else in the window is a substrate of this editor.
         def clean? = bystanders.empty?
@@ -108,7 +118,8 @@ module RbBioLab
           {
             editor: editor.name, conversion: editor.conversion, guide: guide.label,
             strand: guide.strand, window_position: window_position,
-            bystanders: bystanders.map(&:to_h), on_target: on_target.round(4),
+            bystanders: bystanders.map(&:to_h), fringe: Array(fringe).map(&:to_h),
+            on_target: on_target.round(4),
             score: score.round(4), notes: notes, model_version: Scoring::MODEL_VERSION
           }
         end
@@ -200,9 +211,11 @@ module RbBioLab
         index = window.index(position) or return nil
 
         bystanders = bystanders_in(editor, guide, window, position, text)
+        fringe = fringe_of(editor, guide, position, text)
         on_target = Scoring.on_target(guide)
         Plan.new(editor: editor, guide: guide, window_position: index + editor.window.first,
-                 bystanders: bystanders, on_target: on_target, notes: notes_for(editor, bystanders),
+                 bystanders: bystanders, fringe: fringe, on_target: on_target,
+                 notes: notes_for(editor, bystanders, fringe),
                  score: score_for(editor, index, bystanders, on_target))
       end
 
@@ -232,6 +245,27 @@ module RbBioLab
         end
       end
 
+      # The substrates just outside the catalogued window, on either side. The
+      # window is where most of the editing happens, not a wall: edits past it
+      # have been reported for several editors, and a plan that listed only
+      # what falls inside would read as a promise that nothing else changes.
+      def fringe_of(editor, guide, position, text)
+        offsets = ((editor.window.first - FRINGE)...editor.window.first).to_a +
+                  ((editor.window.last + 1)..(editor.window.last + FRINGE)).to_a
+        substrate = SUBSTRATES.fetch(editor.kind)
+        offsets.select { |offset| offset.positive? && offset <= guide.spacer.length }
+               .filter_map do |offset|
+          genomic = guide.strand == :plus ? guide.start + offset - 1 : guide.stop - offset
+          next if genomic == position || genomic.negative? || genomic >= text.length
+
+          base = guide.strand == :plus ? text[genomic] : complement(text[genomic])
+          next unless base == substrate
+
+          Bystander.new(position: genomic, window_position: offset, base: base,
+                        becomes: editor.to)
+        end
+      end
+
       # The score: how central the target sits in the window, how many
       # bystanders ride along, and how good the guide is on its own.
       def score_for(editor, index, bystanders, on_target)
@@ -242,7 +276,7 @@ module RbBioLab
       end
 
       # What the designer has to know about this pairing.
-      def notes_for(editor, bystanders)
+      def notes_for(editor, bystanders, fringe = [])
         notes = []
         notes << if bystanders.empty?
                    "No other #{SUBSTRATES.fetch(editor.kind)} in the window: a clean single edit."
@@ -250,6 +284,15 @@ module RbBioLab
                    "#{bystanders.length} bystander #{SUBSTRATES.fetch(editor.kind)}(s) in the window " \
                      "at protospacer position(s) #{bystanders.map(&:window_position).join(", ")}; " \
                      "check whether each one changes the protein."
+                 end
+        notes << if fringe.empty?
+                   "Nor is there one in the four positions on either side of the window."
+                 else
+                   "Outside the window, at protospacer position(s) " \
+                     "#{fringe.map(&:window_position).join(", ")}, there " \
+                     "#{fringe.length == 1 ? "is one more" : "are #{fringe.length} more"} " \
+                     "#{SUBSTRATES.fetch(editor.kind)}. The window is where most of the editing " \
+                     "happens, not a boundary, and edits past it are reported; sequence them too."
                  end
         if editor.kind == :cytosine
           notes << "Cytosine editors also make C→G and small indels at a low rate; sequence the " \
