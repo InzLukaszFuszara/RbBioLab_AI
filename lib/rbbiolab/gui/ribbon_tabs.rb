@@ -98,6 +98,12 @@ module RbBioLab
                 { id: :variation, label: "Breed variants", action: "app.livestock-variation" },
                 { id: :founder, label: "Founder plan", action: "app.livestock-founder" },
                 { id: :carriers, label: "Carrier surveys", action: "app.livestock-carriers" }
+              ] },
+            { label: "Splicing",
+              commands: [
+                { id: :splice, label: "Splice sites", action: "app.splicing-splice" },
+                { id: :cryptic, label: "Sites an allele moves", action: "app.splicing-cryptic" },
+                { id: :skipping, label: "Reading frame", action: "app.splicing-skipping" }
               ] }
           ]
         },

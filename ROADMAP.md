@@ -949,8 +949,8 @@ take the project's own record and say what is missing from it.
 
 ### Window inventory
 
-One row per window, with the commands it covers. A hundred and thirty-seven commands,
-a hundred and thirty-six windows (the nine of v2.1.0, the twelve of v2.3.0 to v2.5.0, the six of v2.6.0, the six of v2.7.0, the five of v2.8.0, the four of v2.9.0, the five of v2.10.0, the five of v2.11.0, the five of v2.12.0, the six of v3.0.0, the four of v3.4.0 and the four of v3.5.0 included): the plan began by grouping commands behind shared windows, and the
+One row per window, with the commands it covers. A hundred and forty commands,
+a hundred and thirty-nine windows (the nine of v2.1.0, the twelve of v2.3.0 to v2.5.0, the six of v2.6.0, the six of v2.7.0, the five of v2.8.0, the four of v2.9.0, the five of v2.10.0, the five of v2.11.0, the five of v2.12.0, the six of v3.0.0, the four of v3.4.0, the four of v3.5.0 and the three of v3.6.0 included): the plan began by grouping commands behind shared windows, and the
 build mostly gave each its own, which is why `Gui::Windows::COVERS` rather than
 this table is what the parity spec reads. The two agree, and a spec checks
 that too.
@@ -992,6 +992,9 @@ that too.
 | Breed variants | v3.5.0 | `variation` |
 | Founder plan | v3.5.0 | `founder` |
 | Carrier surveys | v3.5.0 | `carriers` |
+| Splice sites | v3.6.0 | `splice` |
+| Sites an allele moves | v3.6.0 | `cryptic` |
+| Reading frame | v3.6.0 | `skipping` |
 | Simulation | v1.7.0 | `dynamics`, `kinetics` |
 | Notebook | v1.8.0 | `protocol`, `inventory`, `passages`, `register` |
 | Reproducibility | v1.8.0 | `pipeline`, `trail` |

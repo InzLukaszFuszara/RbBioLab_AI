@@ -9,6 +9,54 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-12-30
+
+Ten published somatic-therapy projects for inherited human diseases, run
+through the window from the first button to the last on loci fetched in that
+run, and module 28, which answers the splicing questions two of them turn on.
+
+Every project in this version is somatic. The germline refusal is untouched,
+no window gives a dose for a person, and no patient's sequence is in the
+repository: each disease allele is derived from the public reference assembly
+by the change its paper reports, recorded in `examples/human/provenance.json`.
+
+### Added
+
+- `RbBioLab::Splicing::Sites` — the 5' donor and 3' acceptor consensus scanned
+  over a locus on both strands, each match reported with how many consensus
+  positions it keeps and whether the invariant dinucleotide is there. A motif
+  scan, not a splice-site predictor, and every answer says so.
+- `RbBioLab::Splicing::Change` — an allele beside its reference, in splice
+  sites gained and lost, compared by what each match reads rather than by
+  position so that an allele of another length can be compared too.
+- `RbBioLab::Splicing::Skipping` — the arithmetic of leaving exons out: what
+  the reading frame does, which exons end up next to each other, and the
+  distinction between the exons a deletion has already removed and the ones a
+  treatment would remove as well.
+- Commands `splice`, `cryptic` and `skipping`, and three windows in a new
+  Splicing group of the Design tab.
+- `SpCas9-NRCH` in the nuclease catalogue (Miller et al. 2020) and
+  `ABE8e-NRCH` in the base-editor catalogue (Miller et al. 2020; Newby et al.
+  2021), which is what brings an adenine editor to the sickle codon of HBB.
+- Base-editor designs now name the substrates in the four protospacer
+  positions either side of the catalogued window, with the sentence that the
+  window is where most editing happens and not a boundary. The base-editor
+  table gained a PAM column and an OUTSIDE column.
+- `tools/fetch_human_examples.rb` and `examples/human/` — ten loci fetched
+  from NCBI, five disease alleles derived from them, one coding sequence taken
+  out of a fetched transcript, and a provenance record for each.
+- Ten tutorials, `docs/tutorials/11` to `20`, with 45 screenshots; ten visual
+  scenarios; `features/human_projects.feature`; and the tutorial site rebuilt
+  around twenty projects in three groups.
+
+### Fixed
+
+- `repress --start-site` and `activate --start-site` raised NoMethodError
+  instead of designing: the command line reached for a strand helper that only
+  the window had. Found by running the PCSK9 silencing project from the
+  command line; no suite had executed that path. Examples now drive it from
+  both front ends.
+
 ## [3.5.0] - 2026-12-30
 
 Five published farm-animal projects, run through the window from the first

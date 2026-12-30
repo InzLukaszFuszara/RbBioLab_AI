@@ -98,7 +98,8 @@ module RbBioLab
                 chain disagree allelic verify threshold
                 browse heatmap contacts residues linear ions
                 crop_genomes homoeologs excise binding_elements
-                herds variation founder carriers].freeze
+                herds variation founder carriers
+                splice cryptic skipping].freeze
 
       # Ids of the commands that ask the user for something first.
       def asks = ASKS
@@ -148,7 +149,8 @@ module RbBioLab
                    chain disagree allelic verify threshold
                    browse heatmap contacts residues linear ions
                    crop_genomes homoeologs excise binding_elements
-                   herds variation founder carriers].freeze
+                   herds variation founder carriers
+                   splice cryptic skipping].freeze
 
       WINDOWS.each { |id| define_method("do_#{id}") { |window| window.ask_command(id) } }
       module_function(*WINDOWS.map { |id| "do_#{id}" })

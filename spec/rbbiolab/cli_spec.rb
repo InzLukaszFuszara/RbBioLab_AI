@@ -345,6 +345,30 @@ RSpec.describe RbBioLab::CLI do
     end
   end
   # The packaged Windows build of 1.2.0 answered a failing cairo.so with
+  # Found by running the PCSK9 silencing project of v3.6.0 from the command
+  # line: a start site named with --start-site reached a helper that only the
+  # window had, so every run of repress or activate that named the site by
+  # position raised NoMethodError. No suite had executed that path.
+  describe "a start site named by position" do
+    let(:locus) { "examples/human/human_PCSK9_promoter.fa" }
+
+    it "designs a repressor against it" do
+      status, output = run("repress", "--fasta", locus, "--gene", "PCSK9",
+                           "--cell-type", "hepatocyte", "--start-site", "646")
+      expect(status).to eq(0)
+      expect(output).to include("PCSK9 start site")
+    end
+
+    it "reads reverse and minus as the same strand" do
+      %w[reverse minus].each do |spelling|
+        status, = run("activate", "--fasta", locus, "--gene", "PCSK9",
+                      "--cell-type", "hepatocyte", "--start-site", "646",
+                      "--orientation", spelling)
+        expect(status).to eq(0)
+      end
+    end
+  end
+
   # "install the gem group 'gui'", which sent the user to install something
   # they already had.
   describe "when the window will not start" do

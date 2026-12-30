@@ -147,12 +147,12 @@ end
 
 Then("only cytosine editors are offered, each with a guide on the minus strand") do
   expect(@result.rows).not_to be_empty
-  expect(@result.rows.map { |row| row[2].to_s }.uniq).to eq(["minus"])
+  expect(@result.rows.map { |row| row[3].to_s }.uniq).to eq(["minus"])
   expect(@result.rows.map { |row| row[0].to_s }).to all(match(/BE4|YE1|APOBEC/))
 end
 
 Then("one bystander is reported in the same window") do
-  expect(@result.rows.map { |row| row[4].to_s }.uniq).to eq(["1"])
+  expect(@result.rows.map { |row| row[5].to_s }.uniq).to eq(["1"])
 end
 
 Then("the answer says the bystander has to be checked against the protein") do

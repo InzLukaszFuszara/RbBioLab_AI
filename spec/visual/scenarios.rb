@@ -47,6 +47,10 @@ module Visual
       crop-cassava-consequence crop-banana-ebsv
       stock-pig-exon stock-chicken-donor stock-cattle-baseedit
       stock-sheep-haplotype stock-cattle-pegrna
+      human-bcl11a-enhancer human-hbb-makassar human-ttr-liver
+      human-cep290-splice human-dmd-frame human-f9-padua
+      human-cftr-pegrna human-htt-allele human-pcsk9-silence
+      human-il2rg-cassette
       variants-on-structure protein-ruler spectrum-ions
     ].freeze
 
@@ -65,6 +69,11 @@ module Visual
 
     # Directory holding the farm loci the five livestock scenarios work on.
     LIVESTOCK = File.expand_path("../../examples/livestock", __dir__)
+
+    # Directory holding the human loci the ten somatic-therapy scenarios work
+    # on. Every one of them is the public reference assembly or a disease
+    # allele derived from it, never anyone's own sequence.
+    HUMAN = File.expand_path("../../examples/human", __dir__)
 
     module_function
 
@@ -2424,10 +2433,10 @@ module Visual
       rows = Array(answer&.rows)
       harness.finding(rows.any? ? :INFO : :ERROR,
                       "#{rows.length} base-editor design(s) for restoring aspartate 128")
-      harness.finding(rows.map { |row| row[2].to_s }.uniq == ["minus"] ? :INFO : :ERROR,
+      harness.finding(rows.map { |row| row[3].to_s }.uniq == ["minus"] ? :INFO : :ERROR,
                       "every design puts the guide on the minus strand, because the editable " \
                       "base is the C of the other strand")
-      harness.finding(rows.map { |row| row[4].to_s }.uniq == ["1"] ? :INFO : :WARNING,
+      harness.finding(rows.map { |row| row[5].to_s }.uniq == ["1"] ? :INFO : :WARNING,
                       "one bystander sits in the window beside the intended base")
       harness.expect_text("Base editors", where: "the result title")
       harness.window.reveal_command(:bystanders)
@@ -2537,6 +2546,302 @@ module Visual
 
     # Switches to the Design tab and scrolls the Livestock group into view, as
     # two unit operations, for the same reason as the crop helper above.
+    # Opens one of the fetched human loci through the Home tab's own button.
+    def open_human(harness, file)
+      harness.window.file_chooser = ->(_kind, _mode) { File.join(HUMAN, file) }
+      opened = harness.window.click_command(:open_fasta)
+      harness.click("press Open FASTA (#{file})",
+                    expected: opened.text,
+                    widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:status]) do
+        # Captures the frame the press produced.
+      end
+      harness.finding(opened.text.to_s.match?(/\d+ bases|opened/i) ? :INFO : :WARNING,
+                      "the status line answers the press: #{opened.text.inspect}")
+    end
+
+    # Brings a command's button on screen: the tab switch and the scroll are
+    # two steps, because the page is laid out between them.
+    def reveal_human_command(harness, tab, id, label)
+      harness.click("select the ribbon's #{tab.to_s.capitalize} tab",
+                    expected: "the #{tab} tab shows its groups",
+                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(tab)
+      end
+      harness.click("scroll the #{label} button into view",
+                    expected: "the #{label} button is on screen",
+                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.reveal_command(id)
+      end
+    end
+
+    # Everything one result put on screen, as one string.
+    def human_answer(result)
+      ([result&.title] + Array(result&.rows).flatten + Array(result&.notes)).join(" ")
+    end
+
+    # Sickle cell disease: the guide that sits on a transcription factor's
+    # seat in the BCL11A enhancer, and the pair of cuts the published work
+    # made between the two enhancers.
+    def human_bcl11a_enhancer
+      harness = GuiHarness.new("human-bcl11a-enhancer")
+      open_human(harness, "human_BCL11A_enhancer.fa")
+      reveal_human_command(harness, :design, :find_guides, "Find guides")
+      run_window(harness, :find_guides, { top: "10" }, "Find guides in the enhancer")
+      best = human_answer(harness.window.result)
+      harness.finding(best.include?("CTAACAGTTGCTTTTATCAC") ? :WARNING : :INFO,
+                      "the published +58 guide is not among the ten the sequence score likes " \
+                      "best, because it was chosen for where it cuts and not for its sequence")
+      reveal_human_command(harness, :design, :scan_offtargets, "Off-targets")
+      run_window(harness, :scan_offtargets,
+                 { spacer: "CTAACAGTTGCTTTTATCAC", max_mismatches: "3" },
+                 "Scan the published enhancer guide")
+      scan = harness.window.result
+      harness.finding(scan&.title.to_s.empty? ? :ERROR : :INFO,
+                      "the window answers for the published guide: #{scan&.title}")
+      harness.expect_text("CTAACAGTTGCTTTTATCAC", where: "the off-target scan")
+      harness.window.reveal_command(:excise)
+      run_window(harness, :excise,
+                 { left_spacer: "CTAACAGTTGCTTTTATCAC",
+                   right_spacer: "GCCCTGCTGGTTATCACTGT" },
+                 "Paired deletion between the +58 and +55 enhancers")
+      answer = harness.window.result
+      text = human_answer(answer)
+      harness.finding(answer&.title.to_s.match?(/29\d\d bp|30\d\d bp/) ? :INFO : :ERROR,
+                      "the fragment between the two enhancer cuts is about three kilobases: " \
+                      "#{answer&.title}")
+      harness.finding(text.include?("opposite orientation") ? :INFO : :ERROR,
+                      "the inversion of the same fragment is named beside the deletion")
+      harness.finish
+    end
+
+    # Sickle cell disease: the sickle codon taken to a benign variant with an
+    # adenine editor rather than cut.
+    def human_hbb_makassar
+      harness = GuiHarness.new("human-hbb-makassar")
+      open_human(harness, "human_HBB_sickle.fa")
+      codon = harness.window.document.sequence.to_s.index("ATGGTGCAT") + 18
+      harness.finding(harness.window.document.sequence.to_s[codon, 3] == "GTG" ? :INFO : :ERROR,
+                      "codon 6 of the open allele reads GTG, the valine of the sickle allele")
+      reveal_human_command(harness, :design, :base_editor, "Base editor")
+      run_window(harness, :base_editor, { position: (codon + 1).to_s, from: "T", to: "C" },
+                 "Which base editor reaches the sickle codon")
+      answer = harness.window.result
+      text = human_answer(answer)
+      harness.finding(text.include?("ABE8e-NRCH") ? :INFO : :ERROR,
+                      "the adenine editor on an NRCH motif, the one the published work used, " \
+                      "is among the designs")
+      harness.finding(text.include?("CACC") ? :INFO : :ERROR,
+                      "the window reports the CACC protospacer adjacent motif of that design")
+      harness.finding(text.include?("not a boundary") ? :INFO : :ERROR,
+                      "the window names the substrates outside the editing window as well")
+      harness.expect_text("ABE8e-NRCH", where: "the base-editor table")
+      harness.finish
+    end
+
+    # Transthyretin amyloidosis: a knockout in the liver, a particle to carry
+    # it, and the refusal that stands between the two.
+    def human_ttr_liver
+      harness = GuiHarness.new("human-ttr-liver")
+      open_human(harness, "human_TTR_exon2.fa")
+      reveal_human_command(harness, :design, :find_guides, "Find guides")
+      run_window(harness, :find_guides, { top: "5" }, "Find guides in the exon")
+      harness.finding(Array(harness.window.result&.rows).length.positive? ? :INFO : :ERROR,
+                      "the window lists guides in the fetched exon of TTR")
+      reveal_human_command(harness, :delivery, :lnp, "LNP")
+      run_window(harness, :lnp, { tissue: "liver", lnp_payload: "mrna" },
+                 "A particle carrying the editor's messenger RNA")
+      text = human_answer(harness.window.result)
+      harness.finding(text.include?("Apolipoprotein E") ? :INFO : :ERROR,
+                      "the window says the particle reaches hepatocytes through apolipoprotein E")
+      harness.finding(text.match?(/ionisable/) ? :INFO : :ERROR,
+                      "the formulation is reported lipid by lipid")
+      harness.window.reveal_command(:animal_dose)
+      asked = harness.window.click_command(:animal_dose)
+      harness.click("press Animal dose", expected: asked.text,
+                                         widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:form]) do
+        # Captures the form the press produced.
+      end
+      harness.key("type human into species", expected: "the field holds human",
+                                             widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:form]) do
+        harness.window.enter(:species, "human")
+      end
+      refused = harness.window.submit_form
+      harness.click("press Run with a person named",
+                    expected: refused.text,
+                    widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:status]) do
+        # Captures the refusal the press produced.
+      end
+      answer = harness.window.result
+      harness.finding(answer&.refusal? ? :INFO : :ERROR,
+                      "the window refuses a dose for a person: #{answer&.title}")
+      harness.finish
+    end
+
+    # Leber congenital amaurosis 10: a deep-intronic change that makes a
+    # splice site, and the pair of cuts that takes it out.
+    def human_cep290_splice
+      harness = GuiHarness.new("human-cep290-splice")
+      open_human(harness, "human_CEP290_intron26.fa")
+      reveal_human_command(harness, :design, :splice, "Splice sites")
+      press_now(harness, :splice, "Splice sites")
+      sites = human_answer(harness.window.result)
+      harness.finding(sites.include?("not a splice site") ? :INFO : :ERROR,
+                      "the scan says a consensus match is a place to look, not a splice site")
+      harness.window.reveal_command(:cryptic)
+      run_window(harness, :cryptic,
+                 { allele_sequence: File.join(HUMAN, "human_CEP290_IVS26.fa") },
+                 "What the allele does to the splice sites")
+      answer = harness.window.result
+      text = human_answer(answer)
+      harness.finding(answer&.title.to_s.include?("1 gained, 0 lost") ? :INFO : :ERROR,
+                      "one splice donor is gained and none lost: #{answer&.title}")
+      harness.finding(text.include?("read from RNA") ? :INFO : :ERROR,
+                      "the window says a site gained is not an exon included")
+      harness.expect_text("gained", where: "the comparison table")
+      harness.finish
+    end
+
+    # Duchenne muscular dystrophy: the arithmetic that decides whether taking
+    # one more exon out brings the reading frame back.
+    def human_dmd_frame
+      harness = GuiHarness.new("human-dmd-frame")
+      open_human(harness, "human_DMD_exon51.fa")
+      reveal_human_command(harness, :design, :skipping, "Reading frame")
+      run_window(harness, :skipping,
+                 { exon_lengths: "176,148,150,186,102,109,233,118,212", first_exon: "45",
+                   missing_exons: "48,49,50" },
+                 "The frame a deletion of exons 48 to 50 leaves")
+      shifted = harness.window.result
+      harness.finding(shifted&.title.to_s.include?("shift the frame by 1") ? :INFO : :ERROR,
+                      "the deletion shifts the frame by one base: #{shifted&.title}")
+      run_window(harness, :skipping,
+                 { exon_lengths: "176,148,150,186,102,109,233,118,212", first_exon: "45",
+                   missing_exons: "48,49,50", skip_exons: "51" },
+                 "The frame once exon 51 goes as well")
+      answer = harness.window.result
+      text = human_answer(answer)
+      harness.finding(answer&.title.to_s.include?("whole number of codons") ? :INFO : :ERROR,
+                      "taking exon 51 out as well brings the frame back: #{answer&.title}")
+      harness.finding(text.include?("exon 47 joins exon 52") ? :INFO : :ERROR,
+                      "the junction the remaining exons form is named")
+      harness.finding(text.include?("not a working protein") ? :INFO : :ERROR,
+                      "the window says the frame reading through is not a working protein")
+      harness.finish
+    end
+
+    # Haemophilia B: one codon of the Padua variant written into the gene.
+    def human_f9_padua
+      harness = GuiHarness.new("human-f9-padua")
+      open_human(harness, "human_F9_exon8.fa")
+      reveal_human_command(harness, :design, :find_guides, "Find guides")
+      run_window(harness, :find_guides, { top: "40" }, "Find guides around the codon")
+      near = Array(harness.window.result&.rows)
+             .find { |row| row[3].to_i.between?(316, 356) }
+      harness.finding(near ? :INFO : :ERROR,
+                      "a guide cuts within twenty bases of the codon: #{near.inspect}")
+      reveal_human_command(harness, :construct, :donor, "Donor")
+      run_window(harness, :donor,
+                 { spacer: near.first.to_s, position: "336", to: "T" },
+                 "A donor that writes the Padua codon")
+      text = human_answer(harness.window.result)
+      harness.finding(text.include?("CTTCTATCTACAAAG") ? :INFO : :ERROR,
+                      "the donor carries the changed codon")
+      harness.finding(text.include?("ssODN") ? :INFO : :ERROR,
+                      "the donor is offered as a single-stranded oligo")
+      harness.expect_text("ssODN", where: "the donor format")
+      harness.finish
+    end
+
+    # Cystic fibrosis: the three bases of F508 put back by prime editing.
+    def human_cftr_pegrna
+      harness = GuiHarness.new("human-cftr-pegrna")
+      open_human(harness, "human_CFTR_F508del.fa")
+      at = harness.window.document.sequence.to_s.index("ATCATTGGTGTTTCC") + 5
+      harness.finding(at.positive? ? :INFO : :ERROR,
+                      "the open allele reads ATCATTGGT, the sequence F508del leaves")
+      reveal_human_command(harness, :design, :prime_editor, "Prime editing")
+      run_window(harness, :prime_editor, { position: at.to_s, to: "CTT", top: "3" },
+                 "A pegRNA that writes the three bases back")
+      answer = harness.window.result
+      rows = Array(answer&.rows)
+      harness.finding(rows.length.positive? ? :INFO : :ERROR,
+                      "the window offers pegRNA designs: #{rows.length}")
+      harness.finding(rows.any? { |row| row[1].to_s.length.between?(14, 15) } ? :INFO : :ERROR,
+                      "a design has a primer binding site of the published length: " \
+                      "#{rows.map { |row| row[1].to_s.length }.inspect}")
+      harness.expect_text("PBS", where: "the pegRNA table")
+      harness.finish
+    end
+
+    # Huntington disease: a protospacer adjacent motif that one allele has and
+    # the other has not.
+    def human_htt_allele
+      harness = GuiHarness.new("human-htt-allele")
+      open_human(harness, "human_HTT_promoter.fa")
+      reveal_human_command(harness, :design, :find_guides, "Find guides")
+      run_window(harness, :find_guides, { top: "400" }, "Guides on the allele that is open")
+      first = Array(harness.window.result&.rows).map { |row| [row[2], row[3]] }
+      open_human(harness, "human_HTT_rs2857935_A.fa")
+      run_window(harness, :find_guides, { top: "400" }, "Guides on the other allele")
+      second = Array(harness.window.result&.rows).map { |row| [row[2], row[3]] }
+      only = first - second
+      harness.finding(only.length == 1 ? :INFO : :ERROR,
+                      "exactly one guide is on the first allele only: #{only.inspect}")
+      harness.finding(only.first&.last.to_i.between?(539, 589) ? :INFO : :ERROR,
+                      "the guide that goes is the one whose motif the variant carries")
+      harness.finish
+    end
+
+    # Familial hypercholesterolaemia: the gene silenced at its promoter, with
+    # no double-strand break anywhere.
+    def human_pcsk9_silence
+      harness = GuiHarness.new("human-pcsk9-silence")
+      open_human(harness, "human_PCSK9_promoter.fa")
+      reveal_human_command(harness, :epigenome, :cpg_islands, "CpG islands")
+      run_window(harness, :cpg_islands, { chromosome: "chr1", start: "55038801" },
+                 "The CpG island at the promoter")
+      islands = Array(harness.window.result&.rows)
+      harness.finding(islands.length == 1 ? :INFO : :ERROR,
+                      "one CpG island covers the promoter: #{islands.inspect}")
+      harness.window.reveal_command(:repress)
+      run_window(harness, :repress,
+                 { gene: "PCSK9", cell_type: "hepatocyte", start_site: "646" },
+                 "A repressor at the transcription start site")
+      answer = harness.window.result
+      text = human_answer(answer)
+      harness.finding(Array(answer&.rows).length.positive? ? :INFO : :ERROR,
+                      "the window offers guides with their distance from the start site")
+      harness.finding(text.downcase.include?("double-strand break") ? :INFO : :ERROR,
+                      "the window says what no double-strand break does not mean")
+      harness.expect_text("PCSK9", where: "the repressor result")
+      harness.finish
+    end
+
+    # X-linked severe combined immunodeficiency: the gene added rather than
+    # edited, and what a vector does to the sequence it carries.
+    def human_il2rg_cassette
+      harness = GuiHarness.new("human-il2rg-cassette")
+      open_human(harness, "human_IL2RG_cds.fa")
+      length = harness.window.document.sequence.to_s.length
+      harness.finding(length == 1110 ? :INFO : :ERROR,
+                      "the open coding sequence is the whole 1110 bases of the gamma chain")
+      reveal_human_command(harness, :delivery, :aav, "AAV")
+      run_window(harness, :aav, { cargo: length.to_s, tissue: "liver" },
+                 "Whether the cassette fits one capsid")
+      text = human_answer(harness.window.result)
+      harness.finding(text.include?("single_vector") ? :INFO : :ERROR,
+                      "the cassette fits a single vector: #{harness.window.result&.title}")
+      reveal_human_command(harness, :epigenome, :coding, "Coding sequence")
+      run_window(harness, :coding, { coding: File.join(HUMAN, "human_IL2RG_cds.fa") },
+                 "What a vector would do to this coding sequence")
+      await_result(harness, "codon(s) changed")
+      review = human_answer(harness.window.result)
+      harness.finding(review.include?("place to look") ? :INFO : :ERROR,
+                      "the review says a motif match is a place to look, not a splice site")
+      harness.expect_text("splice-motif match", where: "the coding review")
+      harness.finish
+    end
+
     def reveal_stock_command(harness, id, label)
       harness.click("select the ribbon's Design tab", expected: "the Design tab shows its groups",
                                                       widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do

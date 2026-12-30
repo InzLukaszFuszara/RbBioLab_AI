@@ -28,7 +28,7 @@ function Nav({ current, onGo }) {
         <a className="navbar-brand fw-semibold" href="#/" onClick={() => onGo(null)}>
           RbBioLab AI
         </a>
-        <span className="navbar-text d-none d-md-inline">Ten projects, run through the window</span>
+        <span className="navbar-text d-none d-md-inline">Twenty projects, run through the window</span>
         <div className="ms-auto">
           <select
             className="form-select form-select-sm"
@@ -36,7 +36,7 @@ function Nav({ current, onGo }) {
             onChange={(event) => onGo(event.target.value || null)}
             aria-label="Choose a tutorial"
           >
-            <option value="">All ten</option>
+            <option value="">All twenty</option>
             {tutorials.map((tutorial) => (
               <option key={tutorial.id} value={tutorial.id}>
                 {tutorial.id}. {tutorial.crop} — {tutorial.disease}
@@ -60,7 +60,11 @@ function Card({ tutorial, onGo }) {
             </h2>
             <span
               className={`badge ${
-                tutorial.kind === "animal" ? "text-bg-primary" : "text-bg-success"
+                {
+                  crop: "text-bg-success",
+                  animal: "text-bg-primary",
+                  human: "text-bg-dark"
+                }[tutorial.kind]
               }`}
             >
               {tutorial.id}
@@ -81,18 +85,21 @@ function Index({ onGo }) {
     <>
       <header className="py-5 bg-body-tertiary border-bottom">
         <div className="container">
-          <h1 className="display-6">Ten published projects, run end to end</h1>
+          <h1 className="display-6">Twenty published projects, run end to end</h1>
           <p className="lead mb-0">
-            Each tutorial takes a published genome-editing project on a disease of a crop or a
-            farm animal, runs it through RbBioLab AI&rsquo;s window on the real locus, and shows
-            what the application answers where the authors already know what the answer was.
+            Each tutorial takes a published genome-editing project on a disease of a crop, a farm
+            animal or a person, runs it through RbBioLab AI&rsquo;s window on the real locus, and
+            shows what the application answers where the authors already know what the answer was.
+            The ten human projects are somatic; the application refuses germline editing, and
+            refuses a dose for a person at every window.
           </p>
         </div>
       </header>
       <main className="container py-4">
         {[
           { kind: "crop", heading: "Crops" },
-          { kind: "animal", heading: "Farm animals" }
+          { kind: "animal", heading: "Farm animals" },
+          { kind: "human", heading: "People (somatic only)" }
         ].map((group) => (
           <section key={group.kind} className="mb-5">
             <h2 className="h4 mb-3">{group.heading}</h2>
