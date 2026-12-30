@@ -90,7 +90,11 @@ module RbBioLab
                 writers mark boundary binding
                 proteome protein abundance partners
                 domains fusion split switches solubility coding
-                transcript truncation bystanders regulation silencing alleles].freeze
+                transcript truncation bystanders regulation silencing alleles
+                epitopes neoantigens deimmunise immunity ligandome
+                assays phasing peptides mosaic
+                tools database methylome spectra provenance
+                attributes impurities stability biomarkers durability].freeze
 
       # Ids of the commands that ask the user for something first.
       def asks = ASKS
@@ -132,7 +136,11 @@ module RbBioLab
                    writers mark boundary binding
                    proteome protein abundance partners
                    domains fusion split switches solubility coding
-                   transcript truncation bystanders regulation silencing alleles].freeze
+                   transcript truncation bystanders regulation silencing alleles
+                   epitopes neoantigens deimmunise immunity ligandome
+                   assays phasing peptides mosaic
+                   tools database methylome spectra provenance
+                   attributes impurities stability biomarkers durability].freeze
 
       WINDOWS.each { |id| define_method("do_#{id}") { |window| window.ask_command(id) } }
       module_function(*WINDOWS.map { |id| "do_#{id}" })

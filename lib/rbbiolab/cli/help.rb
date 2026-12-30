@@ -47,6 +47,25 @@ module RbBioLab
           regulation    what the edit disturbs besides the protein
           silencing     what a cassette's integration site and promoter risk
           alleles       repair products ranked by what they leave behind
+          epitopes      the peptides a protein could present, and the characterised ones
+          neoantigens   peptides the edit created that are in no reference proteome
+          deimmunise    substitutions inside an epitope, with what each costs the protein
+          immunity      what the population already carries, study by study
+          ligandome     the immunopeptidomics experiment that tests the prediction
+          assays        what each validation assay settles, and what it cannot
+          phasing       the long-read run that phases an edit with its methylation
+          peptides      whether a targeted assay can see the edited region at all
+          mosaic        what a bulk mean is consistent with, cell by cell
+          tools         the analysis programs, with the licence of each
+          database      the search database with the patient's alleles and edit products
+          methylome     one epigenetics workflow, written out and run by nobody here
+          spectra       the search and quantification route for an acquisition mode
+          provenance    what a run has to record to be repeatable
+          attributes    the quality attributes of a product, with no limit set here
+          impurities    what else is in the vial, with each assay's blind spot
+          stability     where the protein is liable to change on the shelf
+          biomarkers    what the patient's blood is asked, and what each answer is worth
+          durability    whether an epigenetic effect holds, over the interval measured
             insert        a large insertion through a serine integrase
             outcomes      predicted repair products at a cut site
             offtargets    scan a reference, or a whole genome, for one protospacer

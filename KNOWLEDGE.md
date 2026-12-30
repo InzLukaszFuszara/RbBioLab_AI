@@ -881,6 +881,85 @@ before it is implemented; the roadmap version in brackets says when it lands.
   and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
   `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
   against `CLI::COMMANDS`, so a command with no planned window fails the suite.
+* **Product characterisation and biomarkers** **[v2.11.0]** —
+  `Product::Attributes` (ten quality attributes of the RNP, the AAV and a cell
+  product), `Product::Impurities` (five, each with the blind spot of its own
+  assay), `Product::Stability` (a sequence scan for five liabilities, and what
+  a study records), `Product::Biomarkers` (seven markers across five panels,
+  with their sample handling and evidence levels) and `Product::Durability`
+  (the five questions that decide whether an epigenetic effect holds). The
+  rules: **no limit, no specification, no release** — every measurement is
+  shown with what it was compared against, which here is nothing, because a
+  limit is the sponsor's to propose and the regulator's to accept; **an
+  attribute nobody measured is missing, not passing**; **an impurity assay's
+  blind spot travels with its result**, since what an antiserum does not see is
+  not reported as absent; **a motif is not a rate** and no shelf life is
+  calculated; **a methylation clock is not a biological age**, a prognosis or a
+  health claim; and **durability is the interval it was measured over**, with
+  nothing called permanent and an effect with no interval carrying no claim
+  rather than a weak one.
+* **Analysis pipelines, and the search database** **[v2.10.0]** —
+  `Analysis::Tools` (twenty-two programs, each with its licence and whether a
+  workflow may name it), `Analysis::VariantFasta` (the search database holding
+  the user's own reference download, the patient's own alleles and every
+  predicted edit product), `Analysis::Epigenetics` (six workflows, each with
+  the decisions that change its answer), `Analysis::Proteomics` (the route for
+  DDA, DIA, PRM and TMT, with false discovery control at three levels) and
+  `Analysis::Provenance` (what a run records, with an image named by tag
+  rejected). The rules: **a peptide absent from the search database cannot be
+  identified**, which is why the database is treated as part of the method and
+  not as a setting — the peptides spanning an edit are exactly the ones a
+  reference database does not hold, and their absence reads as the protein not
+  being there; **no program needing somebody else's licence is on a default
+  path**, so MSFragger (academic use only), DIA-NN (paid since 1.9.2) and
+  modkit (Oxford Nanopore's own licence) are named only where the user says
+  they have them, with the open route beside them; **nothing is bundled,
+  installed or run**; **the variant database is the patient's own genetic
+  data** and stays in the local project store; and **an image named by tag is
+  not pinned**, so a record naming one is incomplete.
+* **Multi-omic validation** **[v2.9.0]** — `Validation::Catalogue` (twelve
+  assays, each with what it settles and what it cannot settle however well it
+  is done, and the material that usually decides the plan),
+  `Validation::LongRead` (the nanopore or PacBio run that puts sequence and methylation on
+  one molecule, with coverage counted per allele), `Validation::Proteotypic`
+  (an in-silico digest with one of four proteases, and whether any usable
+  peptide covers the edited region at all) and `Validation::Mosaic` (the
+  distributions a bulk mean is consistent with). The rules: **an assay's
+  silence is not an answer to a question it does not address**, which is why
+  every entry carries its "cannot" beside its "measures"; **short reads cannot
+  phase an edited allele with its epigenetic state**, and a short-read assay is
+  never offered as an alternative for that; **the protease decides what a
+  targeted assay can see**, so a digest covering none of the edited region is
+  reported as an assay that would report the edited and the unedited protein
+  identically, with the proteases that would see it; **a population mean is not
+  a statement about any cell**, and an edited population is a mosaic until it is
+  shown not to be. ChIP-seq against dCas9 is named as the direct map of where
+  the effector bound, which is the measurement v2.4.0's binding module says it
+  is not making. Nothing here runs an instrument or analyses raw data: the
+  analysis side is v2.10.0.
+* **Immunogenicity and immunopeptidomics** **[v2.8.0]** —
+  `Immunogenicity::PriorImmunity` (the published anti-Cas9 and anti-AAV figures,
+  each with its assay, cut-point and cohort), `Immunogenicity::Epitopes` (class
+  I and II peptide maps and the characterised epitopes of an IEDB export the
+  user downloaded), `Immunogenicity::Predictors` (the registry for a locally
+  installed binding predictor, and a new `epitope_prediction` plug-in point),
+  `Immunogenicity::Neoantigens` (the peptides of an edited product that occur in
+  no reference proteome), `Immunogenicity::Deimmunisation` (conservative
+  substitutions inside one epitope, each reported with what it does to the
+  protein's own properties) and `Immunogenicity::Peptidomics` (the HLA
+  immunoprecipitation experiment that tests all of it). The rules: **no binding
+  score of this application's own** — MHCflurry is Apache-2.0 and may be
+  installed, NetMHCpan is a DTU academic licence and is not redistributable, and
+  where neither is installed the answer is the peptide list and the
+  characterised epitopes rather than a filled gap; **no prevalence, only
+  studies**, because two careful studies of anti-SpCas9 antibodies differ
+  twentyfold and the assay decides the number; **no clinical immune response is
+  predicted from a binding score** and **no construct is called safe for a
+  patient**; **a titre is not an eligibility rule**, which belongs to the
+  protocol and the clinician; **the HLA type stays in the local project store**,
+  like every other genetic datum here; and **a peptide not found in a ligandome
+  run is not reported as absent** — only a heavy-labelled synthetic spike makes
+  a negative result an answer, and then only for that peptide.
 * **What an edit leaves behind** **[v2.7.0]** — `Consequence::Protein`
   (translation, reading frame, the new stop and nonsense-mediated decay by the
   50–55 nucleotide rule, with the last-exon, reinitiation and intronless

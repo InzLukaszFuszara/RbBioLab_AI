@@ -9,6 +9,180 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-12-29
+
+### Added
+
+* Product characterisation and biomarkers (module 23), extending modules 10
+  and 11.
+* `Product::Attributes`: ten quality attributes across the RNP, the AAV and a
+  cell product — identity and intact mass, purity, protein-to-guide ratio,
+  aggregation, VP1:VP2:VP3 stoichiometry, empty against full capsids, capsid
+  modifications, population purity, residual editor, and the product's own
+  epigenetic profile — each with how it is measured and what the measurement
+  does not establish.
+* `Product::Impurities`: host-cell proteins, residual process enzymes,
+  endotoxin, residual host DNA and packaged plasmid backbone, each with the
+  blind spot of its own assay.
+* `Product::Stability`: a sequence scan for deamidation, isomerisation,
+  oxidation, acid-catalysed fragmentation and free cysteine, and what a
+  stability study has to record.
+* `Product::Biomarkers`: seven markers across five panels — C3a, C5a, sC5b-9,
+  a cytokine panel, the plasma proteome platforms, antibody kinetics and the
+  methylation clocks — each with its sample handling and its evidence level.
+* `Product::Durability`: the five questions that decide whether an epigenetic
+  effect holds, with DNA methylation separated from the histone marks that are
+  diluted through division.
+* Five commands — `attributes`, `impurities`, `stability`, `biomarkers` and
+  `durability` — and five windows in a Product group on the Validation tab.
+* Visual scenarios `product-attributes` and `complement-biomarkers`.
+
+### Promises this version makes
+
+* **No limit is set, no specification is written and no batch is released.**
+  Every measurement is shown with what it was compared against, which here is
+  nothing: a limit is the sponsor's to propose and the regulator's to accept.
+* **An attribute or an impurity that was not measured is missing, not
+  passing**, and the unmeasured ones are named.
+* **An impurity assay's blind spot travels with its result.** What an
+  antiserum or a primer pair does not see is not reported as absent.
+* **A motif is not a rate**, and no shelf life is calculated.
+* **A methylation clock is not a biological age**, a prognosis or a health
+  claim.
+* **Durability is the interval it was measured over.** Nothing is permanent,
+  and an effect with no interval has no claim rather than a weak one.
+
+## [2.10.0] - 2026-12-29
+
+### Added
+
+* Analysis pipelines (module 22), extending module 12. The pipeline writer
+  writes workflows and runs nothing, which stays true here.
+* `Analysis::Tools`: twenty-two programs — Bismark, BWA-meth, modkit, MACS3,
+  DiffBind, csaw, methylKit, DSS, metilene, ChromHMM, chromVAR, TOBIAS,
+  cooltools, HiCExplorer, Comet, Sage, MSFragger, DIA-NN, MSstats, limma and
+  GSEA — each with its licence and whether a workflow may name it at all.
+* `Analysis::VariantFasta`: the search database holding the user's own
+  reference download, the patient's own alleles and every predicted edit
+  product, with each sequence's provenance in its header, a check that no
+  identifier repeats, and the SHA-256 the result has to be able to name again.
+* `Analysis::Epigenetics`: six workflows (methylation, long-read
+  modifications, peaks, chromatin states, single-cell accessibility,
+  contacts), each with the decisions that change its answer and what it still
+  needs.
+* `Analysis::Proteomics`: the route for DDA, DIA, PRM and TMT, with false
+  discovery control at the spectrum, peptide and protein levels.
+* `Analysis::Provenance`: what a run records to be repeatable, with an image
+  named by tag rejected as unpinned.
+* Five commands — `tools`, `database`, `methylome`, `spectra` and
+  `provenance` — and five windows in a Pipelines group on the Validation tab.
+* Visual scenarios `variant-fasta` and `epigenetics-pipeline`.
+
+### Promises this version makes
+
+* **A peptide absent from the search database cannot be identified**, however
+  good its spectrum is. The peptides spanning an edit are the ones a reference
+  database does not hold, so without this version's database the edited region
+  comes back as nothing found rather than as absent.
+* **No program needing somebody else's licence is on a default path.**
+  MSFragger is academic-use-only, DIA-NN has required a paid licence since
+  1.9.2, and modkit is under Oxford Nanopore's own licence; each is named only
+  where the user says they have it, and the open route is offered beside it.
+* **Nothing is bundled, installed or run.**
+* **The variant database is the patient's own genetic data** and stays in the
+  local project store.
+* **An image named by tag is not pinned**, and a record naming one is reported
+  as incomplete.
+
+## [2.9.0] - 2026-12-29
+
+### Added
+
+* Multi-omic validation (module 21), extending module 7: which experiment
+  settles which question, and which questions the chosen experiments leave
+  untouched.
+* `Validation::Catalogue`: twelve assays — ATAC-seq and scATAC, CUT&RUN and
+  CUT&Tag, ChIP-seq against dCas9, WGBS, EM-seq and targeted bisulfite
+  amplicons, Hi-C and HiChIP, Multiome and scNMT-seq — each with what it
+  measures, how much material it needs, what it settles and what it cannot
+  settle, and a plan builder that carries the left-over questions of every
+  assay in it.
+* `Validation::LongRead`: the nanopore or PacBio run that puts sequence and
+  methylation on the same molecule, with coverage counted per allele and
+  raised for the share of cells carrying the edit.
+* `Validation::Proteotypic`: an in-silico digest with trypsin, Lys-C, Glu-C or
+  chymotrypsin, the peptides that cover the edited region, whether any of them
+  is of a usable length, whether it is unique in a proteome the user supplied,
+  and which other protease would see the region where this one sees nothing.
+* `Validation::Mosaic`: the distributions a bulk mean is consistent with, and
+  the assays that tell them apart.
+* Four commands — `assays`, `phasing`, `peptides` and `mosaic` — and four
+  windows in a Multi-omic group on the Validation tab.
+* Visual scenarios `long-read-phasing` and `peptide-coverage-of-the-edit`.
+
+### Promises this version makes
+
+* **An assay's silence is not an answer to a question it does not address.**
+  Every assay is carried with what it cannot settle, in a column of its own.
+* **Short reads cannot phase an edited allele with its epigenetic state**, and
+  the phasing answer says so rather than listing a short-read assay as an
+  alternative.
+* **A peptide list is a property of the protease, not of the protein.** Where
+  no usable peptide covers the edited region, the answer is that the assay
+  would report the edited and the unedited protein identically.
+* **A population mean is not a statement about any cell.**
+* Nothing here runs an instrument, processes raw data or sends a sample
+  anywhere.
+
+## [2.8.0] - 2026-12-29
+
+### Added
+
+* Immunogenicity and immunopeptidomics (module 20), extending modules 6 and 7.
+* `Immunogenicity::PriorImmunity`: eleven published measurements of
+  pre-existing immunity to SpCas9, SaCas9 and six AAV serotypes, each carried
+  with the assay, the cut-point, the cohort and the study.
+* `Immunogenicity::Epitopes`: class I and class II peptide maps, and the
+  experimentally characterised epitopes of an IEDB export the user downloaded.
+* `Immunogenicity::Predictors`: the registry for a locally installed binding
+  predictor, with a new `epitope_prediction` extension point in `Plugins`.
+* `Immunogenicity::Neoantigens`: the peptides of an edited product that occur
+  nowhere in the reference proteome the user supplied, with the ones spanning
+  the junction marked.
+* `Immunogenicity::Deimmunisation`: conservative substitutions inside one
+  epitope, each reported with what it does to the protein's isoelectric point
+  and hydrophobic windows, using the same module as v2.6.0.
+* `Immunogenicity::Peptidomics`: the HLA immunoprecipitation and mass
+  spectrometry experiment written down, with what each control rules out.
+* Five commands — `epitopes`, `neoantigens`, `deimmunise`, `immunity` and
+  `ligandome` — and five windows in an Immunity group on the Epigenome tab.
+* Visual scenarios `epitope-map` and `pre-existing-immunity`.
+
+### Changed
+
+* `Plugins` gains a fifth extension point. The four that v1.0.0 froze are
+  unchanged and in the same order; the release spec now checks that, and that
+  any point added later declares which release froze it.
+
+### Promises this version makes
+
+* **No binding score of this application's own.** MHCflurry is Apache-2.0 and
+  may be installed as a dependency; NetMHCpan is under a DTU academic licence
+  and cannot be redistributed. Where neither is installed, the answer is the
+  peptide list and the characterised epitopes, and the window says so.
+* **No prevalence, only studies.** Two careful studies of pre-existing
+  anti-SpCas9 antibodies in healthy adults report 58 % and 2.5 %; both are
+  reported, with the assays that produced them.
+* **No clinical immune response is predicted from a binding score**, and no
+  construct is called safe for a patient.
+* **A titre is not an eligibility rule.** Whether it excludes a patient is a
+  decision for the protocol and the treating clinician.
+* **The HLA type stays in the local project store**, under the same rule as
+  every other genetic datum here. No window offers to send it anywhere.
+* **A peptide not found in a ligandome run is not an absence.** Only a
+  heavy-labelled synthetic spike turns a negative result into an answer, and
+  then only for the peptide spiked.
+
 ## [2.7.0] - 2026-12-29
 
 ### Added

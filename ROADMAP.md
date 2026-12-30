@@ -949,8 +949,8 @@ take the project's own record and say what is missing from it.
 
 ### Window inventory
 
-One row per window, with the commands it covers. Ninety-nine commands,
-ninety-eight windows (the nine of v2.1.0, the twelve of v2.3.0 to v2.5.0, the six of v2.6.0 and the six of v2.7.0 included): the plan began by grouping commands behind shared windows, and the
+One row per window, with the commands it covers. A hundred and eighteen commands,
+a hundred and seventeen windows (the nine of v2.1.0, the twelve of v2.3.0 to v2.5.0, the six of v2.6.0, the six of v2.7.0, the five of v2.8.0, the four of v2.9.0, the five of v2.10.0 and the five of v2.11.0 included): the plan began by grouping commands behind shared windows, and the
 build mostly gave each its own, which is why `Gui::Windows::COVERS` rather than
 this table is what the parity spec reads. The two agree, and a spec checks
 that too.
@@ -1024,6 +1024,25 @@ that too.
 | Regulation around the edit | v2.7.0 | `regulation` |
 | Silencing risk | v2.7.0 | `silencing` |
 | Alleles by consequence | v2.7.0 | `alleles` |
+| Epitope map | v2.8.0 | `epitopes` |
+| Neoantigens from the edit | v2.8.0 | `neoantigens` |
+| Remove an epitope | v2.8.0 | `deimmunise` |
+| Pre-existing immunity | v2.8.0 | `immunity` |
+| Immunopeptidomics | v2.8.0 | `ligandome` |
+| Validation assays | v2.9.0 | `assays` |
+| Phase the edit | v2.9.0 | `phasing` |
+| Peptide coverage | v2.9.0 | `peptides` |
+| What the mean hides | v2.9.0 | `mosaic` |
+| Analysis programs | v2.10.0 | `tools` |
+| Search database | v2.10.0 | `database` |
+| Epigenetics workflow | v2.10.0 | `methylome` |
+| Proteomics route | v2.10.0 | `spectra` |
+| What the run records | v2.10.0 | `provenance` |
+| Quality attributes | v2.11.0 | `attributes` |
+| What else is in the vial | v2.11.0 | `impurities` |
+| Sequence liabilities | v2.11.0 | `stability` |
+| Patient biomarkers | v2.11.0 | `biomarkers` |
+| Does the effect hold | v2.11.0 | `durability` |
 
 `gui` and `help` have no window of their own: the first is how the window
 starts and the second is the command line's own summary.
@@ -1268,7 +1287,7 @@ the efficiency number does not answer: what is left afterwards.
   by cutting efficiency — a different ranking, shown beside the old one
 * **[V]** `protein-consequence`, `imprinted-locus-warning`
 
-## v2.8.0 — Immunogenicity and immunopeptidomics
+## v2.8.0 — Immunogenicity and immunopeptidomics (released)
 
 Module 20, extending modules 6 and 7.
 
@@ -1293,7 +1312,7 @@ Module 20, extending modules 6 and 7.
 **What it will not do.** It will not say a construct is safe for a patient,
 and it will not predict a clinical immune response from a binding score.
 
-## v2.9.0 — Multi-omic validation
+## v2.9.0 — Multi-omic validation (released)
 
 Module 21, extending module 7: the assays, their inputs and what each one can
 and cannot settle.
@@ -1316,7 +1335,26 @@ and cannot settle.
   snmC-seq — because a population mean hides the mosaic an edit leaves behind
 * **[V]** `long-read-phasing`, `peptide-coverage-of-the-edit`
 
-## v2.10.0 — Analysis pipelines, and the FASTA nobody writes
+**What shipped.** `Validation::Catalogue` holds twelve assays, each with what
+it settles and — the column this version exists for — what it cannot settle
+however well it is done. `Validation::LongRead` plans the nanopore or PacBio
+run that puts sequence and methylation on one molecule, counts coverage per
+allele rather than per locus, and says on every phasing plan that short reads
+cannot do this. `Validation::Proteotypic` digests the protein with one of four
+proteases and reports whether any usable peptide covers the edited region at
+all, offering the proteases that would where none does. `Validation::Mosaic`
+writes out the distributions a bulk mean is consistent with. Commands `assays`,
+`phasing`, `peptides` and `mosaic`, with four windows in a Multi-omic group of
+the Validation tab.
+
+**What it does not do.** It runs no instrument, processes no raw data and
+sends no sample anywhere: these are plans for someone else to carry out, as
+the pipeline writer has been since v0.9. Discovery proteomics, TMT,
+pulse-SILAC, thermal proteome profiling, AP-MS and top-down are catalogued as
+experiments rather than implemented as analyses — the analysis side of them is
+v2.10.0, where the search engines live.
+
+## v2.10.0 — Analysis pipelines, and the FASTA nobody writes (released)
 
 Module 22, extending module 12. The pipeline writer writes workflows and runs
 nothing, which stays true here.
@@ -1340,7 +1378,28 @@ nothing, which stays true here.
   to the new tools
 * **[V]** `variant-fasta`, `epigenetics-pipeline`
 
-## v2.11.0 — Product characterisation and biomarkers
+**What shipped.** `Analysis::Tools` holds twenty-two programs with the licence
+of each and whether a workflow may name it at all. `Analysis::VariantFasta`
+builds the search database from the user's own reference download, the
+patient's own alleles and the predicted edit products, checks that no
+identifier repeats, and returns the SHA-256 the result has to be able to name
+again. `Analysis::Epigenetics` writes six workflows, each with the decisions
+that change its answer listed as decisions rather than defaults.
+`Analysis::Proteomics` gives the route for DDA, DIA, PRM and TMT, with Comet
+and Sage as the open search route and the licensed programs named only where
+the user says they have them. `Analysis::Provenance` checks a run's record for
+the six things it needs and rejects an image named by tag. Commands `tools`,
+`database`, `methylome`, `spectra` and `provenance`, with five windows in a
+Pipelines group of the Validation tab.
+
+**What it does not do.** It runs nothing — the files are a workflow and the
+record is a record, as they have been since v0.9. It installs no program and
+bundles none: MSFragger is academic-use-only and DIA-NN has required a paid
+licence since 1.9.2, so neither is on any default path. The variant database
+holds the patient's own sequences, so it stays in the local project store like
+everything else of theirs.
+
+## v2.11.0 — Product characterisation and biomarkers (released)
 
 Module 23, extending modules 10 and 11.
 
@@ -1359,6 +1418,17 @@ Module 23, extending modules 10 and 11.
 * **[R]** Durability of an epigenetic therapy as its own regulatory question:
   does the effect hold without redosing, and what happens in dividing cells
 * **[V]** `product-attributes`, `complement-biomarkers`
+
+**What shipped.** `Product::Attributes` holds ten quality attributes across the
+RNP, the AAV and a cell product, each with how it is measured and what the
+measurement does not establish. `Product::Impurities` holds five, each with the
+blind spot of its own assay. `Product::Stability` scans a protein sequence for
+five kinds of liability and says on every answer that a motif is not a rate.
+`Product::Biomarkers` holds seven markers across five panels, with the sample
+handling that decides whether a complement value means anything.
+`Product::Durability` turns the epigenetic question into the five things that
+decide it. Commands `attributes`, `impurities`, `stability`, `biomarkers` and
+`durability`, with five windows in a Product group of the Validation tab.
 
 **What it will not do.** It will not set a specification, release a batch or
 say that an attribute is within limits: limits are the sponsor's and the

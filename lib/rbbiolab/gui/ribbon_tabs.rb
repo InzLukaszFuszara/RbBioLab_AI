@@ -157,6 +157,18 @@ module RbBioLab
                 { id: :silencing, label: "Silencing risk", action: "app.consequence-silencing" },
                 { id: :alleles, label: "Alleles by consequence",
                   action: "app.consequence-alleles" }
+              ] },
+            { label: "Immunity",
+              commands: [
+                { id: :epitopes, label: "Epitope map", action: "app.immunity-epitopes" },
+                { id: :neoantigens, label: "Neoantigens from the edit",
+                  action: "app.immunity-neoantigens" },
+                { id: :deimmunise, label: "Remove an epitope",
+                  action: "app.immunity-deimmunise" },
+                { id: :immunity, label: "Pre-existing immunity",
+                  action: "app.immunity-prior" },
+                { id: :ligandome, label: "Immunopeptidomics",
+                  action: "app.immunity-ligandome" }
               ] }
           ]
         },
@@ -227,6 +239,37 @@ module RbBioLab
               commands: [
                 { id: :p53, label: "p53 response", action: "app.validation-p53" },
                 { id: :readout, label: "Functional readout", action: "app.validation-readout" }
+              ] },
+            { label: "Multi-omic",
+              commands: [
+                { id: :assays, label: "Validation assays", action: "app.multiomic-assays" },
+                { id: :phasing, label: "Phase the edit", action: "app.multiomic-phasing" },
+                { id: :peptides, label: "Peptide coverage",
+                  action: "app.multiomic-peptides" },
+                { id: :mosaic, label: "What the mean hides", action: "app.multiomic-mosaic" }
+              ] },
+            { label: "Pipelines",
+              commands: [
+                { id: :tools, label: "Analysis programs", action: "app.analysis-tools" },
+                { id: :database, label: "Search database", action: "app.analysis-database" },
+                { id: :methylome, label: "Epigenetics workflow",
+                  action: "app.analysis-methylome" },
+                { id: :spectra, label: "Proteomics route", action: "app.analysis-spectra" },
+                { id: :provenance, label: "What the run records",
+                  action: "app.analysis-provenance" }
+              ] },
+            { label: "Product",
+              commands: [
+                { id: :attributes, label: "Quality attributes",
+                  action: "app.product-attributes" },
+                { id: :impurities, label: "What else is in the vial",
+                  action: "app.product-impurities" },
+                { id: :stability, label: "Sequence liabilities",
+                  action: "app.product-stability" },
+                { id: :biomarkers, label: "Patient biomarkers",
+                  action: "app.product-biomarkers" },
+                { id: :durability, label: "Does the effect hold",
+                  action: "app.product-durability" }
               ] }
           ]
         },

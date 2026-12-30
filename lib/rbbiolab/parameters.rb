@@ -9,6 +9,10 @@ require_relative "parameters/laboratory"
 require_relative "parameters/epigenome"
 require_relative "parameters/engineering"
 require_relative "parameters/consequence"
+require_relative "parameters/immunity"
+require_relative "parameters/multiomic"
+require_relative "parameters/analysis"
+require_relative "parameters/product"
 
 module RbBioLab
   # Every input the application takes, declared once.
@@ -44,7 +48,12 @@ module RbBioLab
       proteome: Epigenome::PROTEOME, fusion: Engineering::FUSION,
       effector_split: Engineering::SPLIT, effector_sequences: Engineering::SEQUENCES,
       transcript: Consequence::TRANSCRIPT, bystanders: Consequence::BYSTANDERS,
-      cassette_position: Consequence::CASSETTE
+      cassette_position: Consequence::CASSETTE, epitopes: Immunity::EPITOPES,
+      novelty: Immunity::NOVELTY, validation_plan: Multiomic::PLAN,
+      phasing: Multiomic::PHASING, peptides: Multiomic::PEPTIDES,
+      tooling: Analysis::TOOLING, database: Analysis::DATABASE,
+      recording: Analysis::RECORDING, batch: Product::BATCH,
+      monitoring: Product::MONITORING
     }.freeze
 
     # Every parameter, in declaration order.

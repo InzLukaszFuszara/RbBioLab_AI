@@ -36,6 +36,10 @@ module Visual
       epigenome-methylation dcas9-binding-offtargets tad-neighbours
       proteome-sources effector-fusion intein-split
       protein-consequence imprinted-locus-warning
+      epitope-map pre-existing-immunity
+      long-read-phasing peptide-coverage-of-the-edit
+      variant-fasta epigenetics-pipeline
+      product-attributes complement-biomarkers
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -969,6 +973,236 @@ module Visual
                       "the window says nothing ships with the application")
       harness.expect_text("RESTRICTED", where: "the source table")
       harness.finish
+    end
+
+    # The epitope map through the window's own controls: the peptide list, the
+    # absence of any binding score of this application's own, and the licences
+    # that are the reason for it.
+    def epitope_map
+      harness = GuiHarness.new("epitope-map")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:epigenome)
+      run_window(harness, :epitopes, { residues: editor_protein }, "Epitope map")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      harness.finding(answer&.title.to_s.include?("no predictor installed") ? :INFO : :ERROR,
+                      "the window says no predictor is installed: #{answer&.title}")
+      licences = text.include?("Apache-2.0") && text.include?("cannot be redistributed")
+      harness.finding(licences ? :INFO : :ERROR,
+                      "the licences that are the reason for the gap are named on screen")
+      harness.finding(text.include?("A peptide is not an epitope") ? :INFO : :ERROR,
+                      "the window says a peptide is not an epitope")
+      harness.finding(text.match?(/\d+\s*%/) ? :WARNING : :INFO,
+                      "no percentage is shown where nothing was measured")
+      harness.expect_text("peptide", where: "the result title")
+      harness.finish
+    end
+
+    # Pre-existing immunity: every published figure with its assay, and the
+    # disagreement between the studies in the title rather than averaged away.
+    def pre_existing_immunity
+      harness = GuiHarness.new("pre-existing-immunity")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:epigenome)
+      run_window(harness, :immunity, { antigen: "SpCas9" }, "Pre-existing immunity")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      harness.finding(answer&.title.to_s.include?("range from") ? :INFO : :ERROR,
+                      "the spread between studies is in the title: #{answer&.title}")
+      harness.finding(Array(answer&.columns).include?("ASSAY") ? :INFO : :ERROR,
+                      "every figure is shown with the assay that produced it: " \
+                      "#{Array(answer&.columns).join(", ")}")
+      harness.finding(Array(answer&.rows).length >= 2 ? :INFO : :ERROR,
+                      "both studies are on screen, not one of them")
+      harness.finding(text.include?("not an eligibility rule") ? :INFO : :ERROR,
+                      "the window says this is not an eligibility rule")
+      harness.expect_text("58.0 %", where: "the measurement table")
+      harness.finish
+    end
+
+    # Phasing an edited allele with its own methylation, through the window's
+    # own controls: the one experiment short reads cannot stand in for, so the
+    # screen has to say that rather than offer them as an alternative.
+    def long_read_phasing
+      harness = GuiHarness.new("long-read-phasing")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :phasing, { locus: "HBB", platform: "nanopore", subclone: "0.05" },
+                 "Phase the edit with its methylation")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      harness.finding(text.include?("Short reads cannot phase") ? :INFO : :ERROR,
+                      "the window says short reads cannot phase an edit with its methylation")
+      harness.finding(answer&.title.to_s.include?("same molecule") ? :INFO : :ERROR,
+                      "the title says what the run is for: #{answer&.title}")
+      harness.finding(text.include?("per allele") ? :INFO : :ERROR,
+                      "coverage is counted per allele, not only at the locus")
+      harness.finding(text.include?("600x at the locus") ? :INFO : :WARNING,
+                      "the subclone's share has raised the coverage asked for")
+      harness.finding(Array(answer&.rows).length >= 4 ? :INFO : :ERROR,
+                      "the steps of the run are on screen rather than a single sentence")
+      harness.expect_text("molecule", where: "the result title")
+      harness.finish
+    end
+
+    # Whether a targeted mass-spectrometry assay can see the edited region at
+    # all: the quiet failure is an assay that works perfectly and watches only
+    # peptides the edit never touched.
+    def peptide_coverage_of_the_edit
+      harness = GuiHarness.new("peptide-coverage-of-the-edit")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :peptides,
+                 { residues: edited_protein, region: "40-55", protease: "trypsin" },
+                 "Peptide coverage of the edit")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      blind = answer&.title.to_s.include?("would report the edited and the unedited protein")
+      harness.finding(blind ? :INFO : :ERROR,
+                      "the title says the assay would not tell the two apart: #{answer&.title}")
+      harness.finding(text.include?("chymotrypsin would give") ? :INFO : :ERROR,
+                      "a protease that would see the region is offered on screen")
+      harness.finding(text.include?("protease decides") ? :INFO : :ERROR,
+                      "the window says the protease decides what the assay can see")
+      harness.finding(Array(answer&.columns).include?("UNIQUE") ? :INFO : :ERROR,
+                      "uniqueness has a column of its own: " \
+                      "#{Array(answer&.columns).join(", ")}")
+      harness.expect_text("usable", where: "the result title")
+      harness.finish
+    end
+
+    # The search database, through the window's own controls: the sequences a
+    # reference database does not hold, and the sentence that says what their
+    # absence would have cost.
+    def variant_fasta
+      harness = GuiHarness.new("variant-fasta")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :database,
+                 { proteome: reference_proteome, alleles: predicted_alleles },
+                 "Search database")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      harness.finding(answer&.title.to_s.include?("nothing found") ? :INFO : :ERROR,
+                      "the title says what the edited peptides would do without this " \
+                      "database: #{answer&.title}")
+      harness.finding(text.include?("cannot be identified") ? :INFO : :ERROR,
+                      "the window says a peptide absent from the database is not identified")
+      harness.finding(Array(answer&.columns).include?("PROVENANCE") ? :INFO : :ERROR,
+                      "every variant is shown with where it came from")
+      harness.finding(text.match?(/sha256 [0-9a-f]{64}/) ? :INFO : :ERROR,
+                      "the checksum the record has to name is on screen")
+      harness.finding(text.match?(/upload|send it to/i) ? :ERROR : :INFO,
+                      "nothing on screen offers to send the database anywhere")
+      harness.expect_text("sequence", where: "the result title")
+      harness.finish
+    end
+
+    # An epigenetics workflow, through the window's own controls: the choices
+    # that change the answer shown as choices, and the files named as a
+    # workflow rather than a run.
+    def epigenetics_pipeline
+      harness = GuiHarness.new("epigenetics-pipeline")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :methylome, { workflow: "peaks" }, "Epigenetics workflow")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      decisions = Array(answer&.rows).select { |row| row.first == "decision" }
+      harness.finding(decisions.length >= 3 ? :INFO : :ERROR,
+                      "#{decisions.length} decision(s) that change the answer are on screen")
+      harness.finding(text.include?("not a run") ? :INFO : :ERROR,
+                      "the window says these files are a workflow and not a run")
+      harness.finding(text.include?("ships with this application") ? :INFO : :ERROR,
+                      "the window says no program here is bundled")
+      harness.finding(text.match?(/we ran|results show/i) ? :ERROR : :INFO,
+                      "nothing on screen claims an analysis was carried out")
+      harness.expect_text("Peaks", where: "the result title")
+      harness.finish
+    end
+
+    # The quality attributes of a vector preparation, through the window's own
+    # controls: a measurement compared against nothing, because no limit is set
+    # here, and the unmeasured attributes shown as unmeasured.
+    def product_attributes
+      harness = GuiHarness.new("product-attributes")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :attributes, { product: "aav" }, "Quality attributes")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      harness.finding(answer&.title.to_s.include?("none judged") ? :INFO : :ERROR,
+                      "the title says nothing is judged: #{answer&.title}")
+      harness.finding(Array(answer&.columns).include?("DOES_NOT_TELL_YOU") ? :INFO : :ERROR,
+                      "every attribute has a column for what its measurement does not establish")
+      harness.finding(text.include?("No limit is set here") ? :INFO : :ERROR,
+                      "the window says no limit is set here")
+      harness.finding(text.include?("missing, not passing") ? :INFO : :ERROR,
+                      "an unmeasured attribute is called missing rather than passing")
+      harness.finding(text.match?(/within limits|fit for release/i) ? :ERROR : :INFO,
+                      "nothing on screen reads as a release decision")
+      harness.expect_text("attribute", where: "the result title")
+      harness.finish
+    end
+
+    # The complement panel after a systemic dose, through the window's own
+    # controls: the handling that decides whether the number means anything, and
+    # the baseline the comparison needs.
+    def complement_biomarkers
+      harness = GuiHarness.new("complement-biomarkers")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :biomarkers, { panels: "complement", delivery: "systemic" },
+                 "Patient biomarkers")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      rows = Array(answer&.rows)
+      harness.finding(rows.length >= 3 ? :INFO : :ERROR,
+                      "C3a, C5a and sC5b-9 are all on screen (#{rows.length} row(s))")
+      harness.finding(rows.map { |row| row[3].to_s }.join(" ").include?("EDTA") ? :INFO : :ERROR,
+                      "the sample handling is beside each marker, not in a footnote")
+      harness.finding(text.include?("activates in the tube") ? :INFO : :ERROR,
+                      "the window says complement activates in the tube")
+      harness.finding(text.include?("baseline before the infusion") ? :INFO : :ERROR,
+                      "the window asks for the baseline before the infusion")
+      harness.finding(Array(answer&.columns).include?("EVIDENCE") ? :INFO : :ERROR,
+                      "every marker carries its evidence level on screen")
+      harness.expect_text("complement", where: "the marker table")
+      harness.finish
+    end
+
+    # A reference proteome, as the user's own download: nothing of anyone's
+    # proteome ships with this application.
+    def reference_proteome
+      @reference_proteome ||= write_track(
+        "reference.fasta",
+        ">sp|P68871|HBB_HUMAN haemoglobin beta\nMVHLTPEEKSAVTALWGKVNVDEVGGEALGR\n"
+      )
+    end
+
+    # The predicted edit products, as coding sequences.
+    def predicted_alleles
+      @predicted_alleles ||= write_track(
+        "alleles.fasta",
+        ">HBB_allele_1\nATGGTGCATCTGACTCCTGAGGAGAAGTAA\n" \
+        ">HBB_allele_2\nATGGTGCATCTGACTCCTGAGTAA\n"
+      )
+    end
+
+    # A protein whose edited region carries no lysine or arginine, so trypsin
+    # cuts nowhere near it. Written as the user's own file, because no protein
+    # sequence ships with this application.
+    def edited_protein
+      @edited_protein ||= write_track(
+        "edited-protein.fa",
+        ">edited\nMKRTADGSEKFESPKKRKVIIILLLVVVFFFQQQNNNWWWYYYSSSTTTGGGAAADDDEEEIIILLLVVV\n"
+      )
+    end
+
+    # The editor's protein sequence, as the user's own file.
+    def editor_protein
+      @editor_protein ||= write_track("editor.fa",
+                                      ">editor\nMKRTADGSEFCPGIIILLLVVVFFFKKRRHH\n")
     end
 
     # What an edit leaves behind, through the window's own controls: a

@@ -110,6 +110,89 @@ allele that escapes nonsense-mediated decay and keeps its binding domain is a
 dominant-negative rather than a knockout. At an imprinting control region the
 answer leads with the warning and names which parental allele carries the mark.
 
+Ask what the patient's immune system will make of it:
+
+```sh
+bin/rbbiolab immunity    --antigen SpCas9
+bin/rbbiolab epitopes    --residues editor.fa --iedb iedb_export.csv
+bin/rbbiolab neoantigens --residues edited.fa --proteome UP000005640.fasta --junction 142
+bin/rbbiolab deimmunise  --residues editor.fa --epitope FCPGIIILL
+bin/rbbiolab ligandome   --antigen SpCas9 --intended KRTADGSEF
+```
+
+There is no binding score of this application's own, and none is invented where
+no predictor is installed: MHCflurry is Apache-2.0 and can be installed as a
+dependency, NetMHCpan is under a DTU academic licence and cannot be
+redistributed, so both are registered plug-ins and neither is reimplemented.
+Pre-existing immunity is reported study by study rather than as a prevalence —
+the two careful studies of anti-SpCas9 antibodies in healthy adults report
+58 % and 2.5 %, and that disagreement is the result.
+
+Plan the experiment that would settle it:
+
+```sh
+bin/rbbiolab assays   --family methylation
+bin/rbbiolab assays   --assays atac,dcas9_chip --aim "did the effector bind where it should?"
+bin/rbbiolab phasing  --locus HBB --platform nanopore --subclone 0.05
+bin/rbbiolab peptides --residues edited.fa --region 140-160 --proteome UP000005640.fasta
+bin/rbbiolab mosaic   --mean 0.5 --readout methylation
+```
+
+Every assay is listed with what it cannot settle, because a plan built from the
+assays that were easiest to get working answers the questions those assays
+happen to ask. Long reads are a category of their own: sequence and methylation
+come off the same molecule, which is the only way to phase an edited allele with
+its epigenetic state, and the plan says short reads cannot do this rather than
+listing them as equivalent. `peptides` digests the protein and reports whether
+any usable peptide covers the edited region at all — an assay whose peptides all
+come from elsewhere reports the edited and the unedited protein identically, and
+it will look like it is working. `mosaic` writes out the distributions a bulk
+mean is consistent with, because a mean of half is equally consistent with every
+cell at half and with half the cells.
+
+Write the workflows, and the database the search cannot do without:
+
+```sh
+bin/rbbiolab tools      --stage spectrum_search
+bin/rbbiolab database   --proteome UP000005640.fasta --alleles predicted.fasta \
+  --database search/variants.fasta --label HBB-trial
+bin/rbbiolab methylome  --workflow peaks
+bin/rbbiolab spectra    --acquisition dda --database search/variants.fasta
+bin/rbbiolab provenance --images comet=quay.io/comet@sha256:... --parameters params.yaml
+```
+
+A proteomics search identifies a spectrum by matching it against sequences in a
+database, and the peptides spanning an edit are exactly the ones a reference
+database does not hold. Without them the edited region comes back as nothing
+found — which reads as the protein not being there, and means the sequence was
+never searched for. `database` builds that file from your own reference
+download, the patient's own alleles and the predicted edit products, and gives
+you the checksum to record with the result. Nothing in `tools` ships with this
+application: MSFragger is academic-use-only, DIA-NN has required a paid licence
+since 1.9.2 and modkit is under Oxford Nanopore's own licence, so none of them
+is on a default path and each is named only where you say you have it.
+
+Characterise what is in the vial, and read the blood afterwards:
+
+```sh
+bin/rbbiolab attributes --product aav --attributes empty_capsids=0.22
+bin/rbbiolab impurities --impurities endotoxin=0.05,host_cell_proteins=40
+bin/rbbiolab stability  --residues editor.fa
+bin/rbbiolab biomarkers --panels complement,inflammation --delivery systemic
+bin/rbbiolab durability --mark 5mC --interval 90 --dividing
+```
+
+No limit is printed anywhere here and no value is called acceptable: each
+measurement is shown with what it was compared against, which is nothing,
+because a specification is the sponsor's to propose and the regulator's to
+accept. An attribute nobody measured is shown as missing rather than passing,
+and each impurity assay carries the blind spot of its own method — what an
+antiserum does not bind is not reported as absent. `stability` finds the places
+in a sequence where a modification can happen and says plainly that a motif is
+not a rate. `durability` turns the epigenetic question into the five things
+that decide it, and the interval you measured over is the claim: nothing here is
+permanent.
+
 Search a whole genome for off-targets, including the sites that only pair by
 looping a base out:
 
@@ -404,7 +487,7 @@ to the network.
 ## Documentation
 
 * [KNOWLEDGE.md](KNOWLEDGE.md) — project rules and the description of every function in the roadmap and the visual-test system
-* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v2.7.0, built and documented, then
+* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v2.11.0, built and documented, then
   two plans: the complete GUI (every command of the command line mapped to the
   window that covers it) and the scope extension of modules 14 to 25
   (v2.1.0 → v3.0.0: chromatin, the epigenome, the proteome and the pipelines
