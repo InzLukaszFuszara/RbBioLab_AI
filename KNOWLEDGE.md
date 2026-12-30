@@ -881,6 +881,20 @@ before it is implemented; the roadmap version in brackets says when it lands.
   and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
   `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
   against `CLI::COMMANDS`, so a command with no planned window fails the suite.
+* **The ensemble of RNA structures** **[v3.2.0]** — `Model::Ensemble`
+  implements McCaskill's partition function with the outside pass for base-pair
+  probabilities, using the same energy functions as the Zuker recursion in
+  `Model::Folding`, so the ensemble and the best single structure can be
+  compared. It answers with the ensemble free energy, every pair's probability,
+  the probability each base is unpaired, the centroid structure, and how much
+  of the ensemble takes the best structure at all — a guide scaffold whose best
+  fold looks settled turns out to take it less than a third of the time.
+  `Ensemble.opening` gives the probability and the free energy of holding a
+  window unpaired, which is the accessibility a target site offers an incoming
+  strand and is never reported as a binding affinity. It is written here
+  because ViennaRNA's licence forbids redistribution for a fee, including by
+  derived works, so a GPL-3 application cannot carry it; the recursion is
+  checked against every structure of short RNAs, enumerated one by one.
 * **What an untouched dropdown sends** **[v3.1.0]** — a list always shows
   something, so an optional one with no declared default answers for the user.
   Every optional choice field now declares the value it will send, that value

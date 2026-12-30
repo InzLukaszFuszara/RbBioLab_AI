@@ -982,6 +982,7 @@ that too.
 | Structure | v1.7.0 | `structure`, `complex` |
 | Viewer | v1.7.0 | `view` |
 | Energetics | v1.7.0 | `duplex`, `folding`, `mfe`, `secondary` |
+| RNA ensemble | v3.2.0 | `ensemble`, `opening` |
 | Simulation | v1.7.0 | `dynamics`, `kinetics` |
 | Notebook | v1.8.0 | `protocol`, `inventory`, `passages`, `register` |
 | Reproducibility | v1.8.0 | `pipeline`, `trail` |
@@ -1521,6 +1522,85 @@ and sends it as though it had been chosen.
   for a pipeline's runner, `--lnp-payload` for what a particle carries
 * **[V]** `untouched-dropdown`: a window run with nothing typed into it
 * **[T]** A spec over every window, so the next one cannot reintroduce it
+
+## v3.2.0 — The ensemble of RNA structures, written here (released)
+
+The first of the licence-driven replacements below. `Model::Folding` answers
+with one structure; the questions a guide designer actually asks — how settled
+that structure is, and what it costs to open a site — are ensemble questions,
+and they are what ViennaRNA's `RNAfold -p` and `RNAplfold` are used for.
+
+* **[R]** `Model::Ensemble` implements McCaskill's partition function
+  (Biopolymers 29:1105-1119, 1990) with the outside pass for base-pair
+  probabilities, scored by the same energy functions as the Zuker recursion,
+  so a fold and an ensemble can be compared with each other
+* **[R]** The answer carries the ensemble free energy, the probability of every
+  pair, the probability each base is unpaired, the centroid structure, and the
+  share of the ensemble that takes the best structure at all
+* **[R]** `Ensemble.opening` gives the probability and the free energy of
+  holding a window unpaired, computed from the ensemble in which that window
+  makes no pair — the accessibility a target site offers an incoming strand
+* **[C]** `rbbiolab ensemble` and `rbbiolab opening`
+* **[G]** Two windows in the Model tab's Energetics group
+* **[T]** The recursion is checked against every structure of short RNAs,
+  enumerated and weighted one by one: the partition function and each pair's
+  probability agree to machine precision
+* **[V]** `rna-ensemble`: both windows driven by their own buttons
+
+## v3.3.0 — Modified bases from the reads themselves (planned)
+
+The second replacement. modkit reads the `MM`/`ML` tags a basecaller writes and
+is under the Oxford Nanopore Technologies Public License, which restricts use to
+non-commercial research and forbids combining the software with a GPL, LGPL or
+AGPL work — so this project may not use it at all, not merely not ship it. The
+tag format itself is part of the open SAMtags specification, so the reader is
+ours to write.
+
+* **[R]** A reader for the `MM` and `ML` tags of an aligned read: the skip
+  counts walked along the read's own bases, the modification codes, the
+  probabilities, and the strand they were called on
+* **[R]** Per-read, per-position calls projected onto the reference through the
+  CIGAR, which is what makes them comparable with a bisulfite call
+* **[R]** An uncalled position stays uncalled: a base below the probability
+  threshold is reported as no call, never as unmethylated
+* **[C]** A command that reads a SAM file and answers with the calls per read,
+  feeding v3.0.0's `heatmap` with measured data instead of typed-in reads
+* **[G]** A window for it in the Validation tab's Multi-omic group
+* **[T]** Round-trip tests against tags written by hand from the specification,
+  and the refusals: a tag naming a base the read does not have, a probability
+  list of the wrong length, a hard-clipped read
+* **[V]** A scenario that loads a SAM file and reads the heat map back
+
+### What this stage does not attempt
+
+Reading BAM directly means BGZF, an index and a binary record layout; the open
+route from BAM to SAM is `samtools view`, which is MIT-licensed and installed
+locally like any other tool behind the pipeline API. Whether BAM is worth
+reading in-process is a question for a later version, not a licence question.
+
+## Gaps caused by third-party licences, and which of them this project can fill
+
+Written 2026-12-30 from each project's own licence page. The question is not
+whether a tool is good but whether a GPL-3 application may use it, and where it
+may not, whether the method behind it is published well enough to implement.
+
+| Blocked tool | Licence term that blocks it | What the application was missing | Own replacement feasible? | Verdict |
+|---|---|---|---|---|
+| ViennaRNA `RNAfold -p`, `RNAplfold` | No redistribution for a fee, including derived works; inclusion in a commercial product needs the authors' agreement | Base-pair probabilities, ensemble free energy, accessibility of a window | Yes — McCaskill 1990 is published in full and the energy model is already here | **Built, v3.2.0** |
+| modkit | ONT Public License 1.0: research purposes only, and section 3.3 forbids combining the covered software with a GPL, LGPL or AGPL work | Reading the `MM`/`ML` modified-base tags a basecaller writes | Yes — the tag format is in the open SAMtags specification | **Planned, v3.3.0** |
+| inDelphi | Research use by non-profit and government institutions only; unmodified code may not be redistributed | A repair-outcome distribution | Yes — done before this review: `Design::RepairOutcome` implements the Bae et al. 2014 microhomology method | **Built, v0.4** |
+| DSSP 4, Azimuth, FORECasT | None — BSD-2, BSD-3, MIT | Secondary structure; two trained scorers | Not a licence question. Secondary structure is `Model::SecondaryStructure` (Kabsch-Sander); the two scorers install behind the plug-in API | No licence gap |
+| NetMHCpan | DTU Health Tech academic licence: academic use, no redistribution, commercial use needs a separate licence | Peptide-MHC binding prediction | **No.** A predictor of this kind is a model trained on binding and ligandome measurements; writing one here would mean inventing weights and presenting a guess as a prediction | **Not built.** MHCflurry is Apache-2.0 and installs behind the `epitope_prediction` plug-in point; without it, `Assay::Response` reports measured pre-existing immunity instead |
+| MSFragger | Academic use only | A database search engine | Not needed: Comet and Sage are open and install behind the pipeline API | **Not built** |
+| DIA-NN | Paid licence since 1.9.2 | Analysis of data-independent acquisition runs | **No.** DIA deconvolution is a whole analyser, and a half-written one would answer with peptides that are not there | **Not built**, and the pipeline says DIA has no open analyser on its list rather than offering a weaker one |
+| PhosphoSitePlus, dbPTM | Research use only / academic only, no redistribution | Curated PTM sites per protein | **No** — these are curated literature, not an algorithm; there is nothing to implement | **Not built.** `Proteome::Features` reads the modification sites UniProt itself records (CC BY 4.0), and the catalogue names the restricted sources with their terms rather than fetching them |
+| OMIM, BLUEPRINT, IHEC | Licence required for bulk use | Bulk reference records | **No** — the data is the product | **Not built**, link-outs only |
+
+Two rules hold across the replacements. A replacement says which of its
+parameters are measured and which are the project's own, so that an absolute
+number from it is never read as a measurement. And where no honest replacement
+exists, the application says what is missing and why, which is the one thing a
+half-written predictor cannot do.
 
 ## Safety, ethics and law: what modules 14 to 25 add
 

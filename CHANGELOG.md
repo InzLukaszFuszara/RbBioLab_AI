@@ -9,6 +9,50 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-30
+
+The structure of an RNA is an ensemble, and this version answers with it.
+`Model::Folding` gives one structure; this adds the partition function behind
+it, the probability of every base pair, and the free energy of holding a window
+open. It is the first of the replacements written because a licence blocks the
+usual tool: ViennaRNA may not be redistributed for a fee and needs its authors'
+agreement for inclusion in a commercial product, so it cannot sit inside a
+GPL-3 application.
+
+### Added
+
+* `Model::Ensemble` — McCaskill's partition function with the outside pass for
+  base-pair probabilities, scored by the same energy functions as the Zuker
+  recursion in `Model::Folding`, so a fold and an ensemble can be compared.
+  The answer carries the ensemble free energy, every pair's probability, the
+  probability each base is unpaired, the centroid structure, and the share of
+  the ensemble that takes the best structure at all.
+* `Ensemble.opening` — the probability and the free energy of holding a window
+  of the molecule unpaired, from the ensemble in which that window makes no
+  pair. This is the accessibility a target site offers an incoming strand, and
+  the answer says it is not a binding affinity.
+* Commands `ensemble` and `opening`, with `--open-from` and `--open-length`,
+  and two windows in the Model tab's Energetics group.
+* A section in ROADMAP.md naming every gap a third-party licence causes, which
+  own replacements are feasible, and which are deliberately not attempted.
+  Sources cited there: each project's own licence page.
+
+### Fixed
+
+* **The RNA fold could not read an open sequence.** `rbbiolab mfe --fasta`,
+  `rbbiolab folding --fasta` and the RNA fold window with its field left empty
+  all called `bases` on a `Sequence`, which has `data`, so each raised
+  NoMethodError instead of folding. It has been there since v1.7.0: no suite
+  ran that path until the new window specs did.
+
+### Tests
+
+* The recursion is checked against brute force: every structure of a short RNA
+  enumerated and weighted one by one, giving the same partition function and
+  the same pair probabilities to machine precision.
+* 25 unit examples for the ensemble, 14 for the two windows, 4 Gherkin
+  scenarios, and the visual scenario `rna-ensemble`.
+
 ## [3.1.0] - 2026-12-30
 
 Every optional dropdown now shows what it will send. A list always shows

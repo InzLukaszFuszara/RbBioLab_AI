@@ -38,3 +38,25 @@ Feature: What RbBioLab AI writes itself when it may not ship someone else's code
   Scenario: My own parameter table is used when I have one
     When I fold "GGGGAAAACCCC" with a parameter table of my own
     Then it says the energies come from the table I supplied
+
+  Scenario: The ensemble of structures, without ViennaRNA
+    When I ask for the ensemble of "GGGAAACCCUUUGGGAAACCC"
+    Then the centroid is the structure the best fold also finds
+    And the ensemble free energy is at or below the best fold's
+    And it says how much of the ensemble takes the best structure
+
+  Scenario: A guide scaffold the single best structure does not describe
+    When I ask for the ensemble of the guide scaffold
+    Then it says the ensemble spreads over many structures
+    And every base is paired in at most all of the ensemble
+
+  Scenario: Accessibility is the work of holding a window open
+    When I ask what it costs to open bases 1 to 3 of "GGGAAACCCUUUGGGAAACCC"
+    Then the cost is above zero
+    And it says a strand binding there pays for opening it first
+    And it says an opening energy is not a binding affinity
+
+  Scenario: A window nothing can pair with is already open
+    When I ask what it costs to open bases 3 to 6 of "AAAAAAAAAAAAAAA"
+    Then the cost is zero
+    And it says the window is open by construction rather than by preference

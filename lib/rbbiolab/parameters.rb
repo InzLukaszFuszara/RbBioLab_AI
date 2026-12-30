@@ -16,6 +16,7 @@ require_relative "parameters/analysis"
 require_relative "parameters/product"
 require_relative "parameters/integration"
 require_relative "parameters/browser"
+require_relative "parameters/ensemble"
 
 module RbBioLab
   # Every input the application takes, declared once.
@@ -59,7 +60,7 @@ module RbBioLab
       monitoring: Product::MONITORING, chain: Integration::CHAIN,
       alleles: Integration::ALLELES, response: Integration::RESPONSE,
       view_tracks: Browser::TRACKS, view_contacts: Browser::CONTACTS,
-      view_features: Browser::FEATURES
+      view_features: Browser::FEATURES, opening: Ensemble::OPENING
     }.freeze
 
     # Every parameter, in declaration order.

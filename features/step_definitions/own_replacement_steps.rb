@@ -80,3 +80,64 @@ end
 Then("it says the energies come from the table I supplied") do
   expect(@fold.notes.join(" ")).to include("the parameter table you supplied")
 end
+
+SCAFFOLD = "GUUUUAGAGCUAGAAAUAGCAAGUUAAAAUAAGGCUAGUCCGUUAUCAACUUGAAAAAGUGGCACCGAGUCGGUGC"
+
+When("I ask for the ensemble of {string}") do |sequence|
+  @pairing = RbBioLab::Model::Ensemble.pairing(sequence)
+  @fold = RbBioLab::Model::Folding.mfe(sequence)
+end
+
+When("I ask for the ensemble of the guide scaffold") do
+  @pairing = RbBioLab::Model::Ensemble.pairing(SCAFFOLD)
+end
+
+When("I ask what it costs to open bases {int} to {int} of {string}") do |from, to, sequence|
+  @opening = RbBioLab::Model::Ensemble.opening(sequence, from: from - 1, length: to - from + 1)
+end
+
+Then("the centroid is the structure the best fold also finds") do
+  expect(@pairing.centroid).to eq(@fold.pairs.sort)
+end
+
+Then("the ensemble free energy is at or below the best fold's") do
+  expect(@pairing.ensemble_energy).to be <= @pairing.mfe_energy
+end
+
+Then("it says how much of the ensemble takes the best structure") do
+  expect(@pairing.notes.join(" ")).to match(/structure is taken in \d+\.\d% of the ensemble/)
+end
+
+Then("it says the ensemble spreads over many structures") do
+  expect(@pairing).to be_diverse
+  expect(@pairing.notes.join(" ")).to include("spreads over many structures")
+end
+
+Then("every base is paired in at most all of the ensemble") do
+  totals = Hash.new(0.0)
+  @pairing.probabilities.each do |(left, right), probability|
+    totals[left] += probability
+    totals[right] += probability
+  end
+  expect(totals.values.max).to be <= 1.0 + 1e-6
+end
+
+Then("the cost is above zero") do
+  expect(@opening.energy).to be > 0.0
+end
+
+Then("the cost is zero") do
+  expect(@opening.energy).to eq(0.0)
+end
+
+Then("it says a strand binding there pays for opening it first") do
+  expect(@opening.notes.join(" ")).to include("pays for opening it first")
+end
+
+Then("it says an opening energy is not a binding affinity") do
+  expect(@opening.limits.join(" ")).to include("not a binding affinity")
+end
+
+Then("it says the window is open by construction rather than by preference") do
+  expect(@opening.notes.join(" ")).to include("open by construction rather than by preference")
+end
