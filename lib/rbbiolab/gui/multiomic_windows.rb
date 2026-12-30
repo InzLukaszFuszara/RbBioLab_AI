@@ -39,7 +39,8 @@ module RbBioLab
         phasing: { keys: %i[locus platform span subclone], required: %i[locus] },
         peptides: { keys: %i[residues region protease missed proteome],
                     required: %i[residues region] },
-        mosaic: { keys: %i[mean readout maximum], required: %i[mean] }
+        mosaic: { keys: %i[mean readout maximum], required: %i[mean] },
+        modified: { keys: %i[alignment call_threshold], required: %i[alignment] }
       }.freeze
 
       # Where leaving a field empty would otherwise answer for the user.
@@ -56,7 +57,8 @@ module RbBioLab
       def label(id)
         { assays: "Validation assays", phasing: "Phase the edit with its methylation",
           peptides: "Peptide coverage of the edit",
-          mosaic: "What the mean hides" }.fetch(id.to_sym, id.to_s.capitalize)
+          mosaic: "What the mean hides",
+          modified: "Modified bases from the reads" }.fetch(id.to_sym, id.to_s.capitalize)
       end
 
       # Digesting a protein and reading a proteome is the work here worth
@@ -121,6 +123,38 @@ module RbBioLab
         Result.table(phasing_title(plan), %w[STEP WHAT_TO_DO], rows,
                      notes: [coverage_line(plan)] + plan.warnings +
                             plan.claims.map { |claim| claim[:statement] })
+      end
+
+      # +modified+: the modified bases a basecaller wrote into the reads,
+      # read back as calls on the reference.
+      def run_modified(_document, values)
+        report = Validation::ModifiedBases.read(
+          values[:alignment].to_s,
+          threshold: (values[:call_threshold] || Validation::ModifiedBases::THRESHOLD).to_f
+        )
+        rows = report.calls.map do |call|
+          [call.read, "#{call.reference}:#{call.position}", call.strand.to_s,
+           call.probability, call.call.to_s, call.modification]
+        end
+        Result.table(modified_title(report),
+                     %w[READ POSITION STRAND PROBABILITY CALL MODIFICATION], rows,
+                     notes: modified_lines(report) + report.notes + report.limits)
+      end
+
+      # The title counts the calls that came out either way, because a no call
+      # is the result this window exists to keep visible.
+      def modified_title(report)
+        "#{report.counted(:modified)} modified, #{report.counted(:unmodified)} unmodified, " \
+          "#{report.counted(:no_call)} no call, from #{report.reads} read(s)"
+      end
+
+      # The reads as the methylation map would draw them.
+      def modified_lines(report)
+        pattern = Validation::ModifiedBases.pattern(report)
+        return ["No read carried a call at any position."] if pattern[:positions].empty?
+
+        ["Positions  #{pattern[:positions].join(", ")}"] +
+          pattern[:reads].map { |read| "Read       #{read}" }
       end
 
       # The title states the one thing this run is for.

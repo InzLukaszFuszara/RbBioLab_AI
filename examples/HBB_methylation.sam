@@ -1,0 +1,8 @@
+@HD	VN:1.6	SO:coordinate
+@SQ	SN:chr11	LN:135086622
+@PG	ID:example	PN:hand-written	VN:1.0	DS:Written from the SAMtags specification for RbBioLab AI's own reader; no basecaller output is redistributed here.
+read01	0	chr11	5226900	60	12M	*	0	0	AGCGATCGCTAC	IIIIIIIIIIII	MM:Z:C+m,0,0,0;	ML:B:C,245,240,12
+read02	0	chr11	5226900	60	12M	*	0	0	AGCGATCGCTAC	IIIIIIIIIIII	MM:Z:C+m,0,0,0;	ML:B:C,250,8,10
+read03	16	chr11	5226900	60	12M	*	0	0	AGCGATCGCTAC	IIIIIIIIIIII	MM:Z:C+m,0,1;	ML:B:C,235,200
+read04	0	chr11	5226900	60	6M2D6M	*	0	0	AGCGATCGCTAC	IIIIIIIIIIII	MM:Z:C+m?,1;	ML:B:C,252
+read05	4	chr11	0	0	*	*	0	0	AGCGATCGCTAC	IIIIIIIIIIII	MM:Z:C+m,0;	ML:B:C,200

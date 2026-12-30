@@ -983,6 +983,7 @@ that too.
 | Viewer | v1.7.0 | `view` |
 | Energetics | v1.7.0 | `duplex`, `folding`, `mfe`, `secondary` |
 | RNA ensemble | v3.2.0 | `ensemble`, `opening` |
+| Modified bases | v3.3.0 | `modified` |
 | Simulation | v1.7.0 | `dynamics`, `kinetics` |
 | Notebook | v1.8.0 | `protocol`, `inventory`, `passages`, `register` |
 | Reproducibility | v1.8.0 | `pipeline`, `trail` |
@@ -1547,34 +1548,39 @@ and they are what ViennaRNA's `RNAfold -p` and `RNAplfold` are used for.
   probability agree to machine precision
 * **[V]** `rna-ensemble`: both windows driven by their own buttons
 
-## v3.3.0 — Modified bases from the reads themselves (planned)
+## v3.3.0 — Modified bases from the reads themselves (released)
 
 The second replacement. modkit reads the `MM`/`ML` tags a basecaller writes and
 is under the Oxford Nanopore Technologies Public License, which restricts use to
-non-commercial research and forbids combining the software with a GPL, LGPL or
-AGPL work — so this project may not use it at all, not merely not ship it. The
-tag format itself is part of the open SAMtags specification, so the reader is
-ours to write.
+non-commercial research and, in section 3.3, forbids combining the covered
+software with a GPL, LGPL or AGPL work — so this project may not use it at all,
+not merely not ship it. The tag format itself is part of the open SAMtags
+specification, so the reader is ours to write.
 
-* **[R]** A reader for the `MM` and `ML` tags of an aligned read: the skip
-  counts walked along the read's own bases, the modification codes, the
-  probabilities, and the strand they were called on
-* **[R]** Per-read, per-position calls projected onto the reference through the
-  CIGAR, which is what makes them comparable with a bisulfite call
-* **[R]** An uncalled position stays uncalled: a base below the probability
-  threshold is reported as no call, never as unmethylated
-* **[C]** A command that reads a SAM file and answers with the calls per read,
-  feeding v3.0.0's `heatmap` with measured data instead of typed-in reads
-* **[G]** A window for it in the Validation tab's Multi-omic group
-* **[T]** Round-trip tests against tags written by hand from the specification,
-  and the refusals: a tag naming a base the read does not have, a probability
-  list of the wrong length, a hard-clipped read
-* **[V]** A scenario that loads a SAM file and reads the heat map back
+* **[R]** `IO::Sam` reads the alignment records a SAM file holds: the flags,
+  where the read aligned, its CIGAR, its bases and its tags
+* **[R]** `Validation::ModifiedBases` walks the `MM` skip counts along the
+  read's own bases, takes each entry's share of the `ML` probabilities, and
+  projects the calls onto the reference through the CIGAR
+* **[R]** A base between the thresholds is **no call**, not unmodified, and a
+  base the tag never mentions is unmodified only where the tag says so: under
+  the specification's `?` flag the caller gave no opinion
+* **[R]** A hard-clipped read is refused, because the skip counts are over
+  bases the file no longer carries; an unmapped or secondary alignment is left
+  out and counted
+* **[R]** `ModifiedBases.pattern` hands the calls to v3.0.0's `heatmap` as one
+  string per read, so the methylation map can be drawn from measured data
+  instead of typed-in reads
+* **[C]** `rbbiolab modified`, with `--alignment` and `--call-threshold`
+* **[G]** A window in the Validation tab's Multi-omic group
+* **[T]** Tags written by hand from the specification, forward and reverse
+  alignments, and the refusals
+* **[V]** A scenario that reads an alignment in the window and shows the calls
 
 ### What this stage does not attempt
 
 Reading BAM directly means BGZF, an index and a binary record layout; the open
-route from BAM to SAM is `samtools view`, which is MIT-licensed and installed
+route from BAM to SAM is `samtools view`, which is MIT-licensed and installs
 locally like any other tool behind the pipeline API. Whether BAM is worth
 reading in-process is a question for a later version, not a licence question.
 
@@ -1587,7 +1593,7 @@ may not, whether the method behind it is published well enough to implement.
 | Blocked tool | Licence term that blocks it | What the application was missing | Own replacement feasible? | Verdict |
 |---|---|---|---|---|
 | ViennaRNA `RNAfold -p`, `RNAplfold` | No redistribution for a fee, including derived works; inclusion in a commercial product needs the authors' agreement | Base-pair probabilities, ensemble free energy, accessibility of a window | Yes — McCaskill 1990 is published in full and the energy model is already here | **Built, v3.2.0** |
-| modkit | ONT Public License 1.0: research purposes only, and section 3.3 forbids combining the covered software with a GPL, LGPL or AGPL work | Reading the `MM`/`ML` modified-base tags a basecaller writes | Yes — the tag format is in the open SAMtags specification | **Planned, v3.3.0** |
+| modkit | ONT Public License 1.0: research purposes only, and section 3.3 forbids combining the covered software with a GPL, LGPL or AGPL work | Reading the `MM`/`ML` modified-base tags a basecaller writes | Yes — the tag format is in the open SAMtags specification | **Built, v3.3.0** |
 | inDelphi | Research use by non-profit and government institutions only; unmodified code may not be redistributed | A repair-outcome distribution | Yes — done before this review: `Design::RepairOutcome` implements the Bae et al. 2014 microhomology method | **Built, v0.4** |
 | DSSP 4, Azimuth, FORECasT | None — BSD-2, BSD-3, MIT | Secondary structure; two trained scorers | Not a licence question. Secondary structure is `Model::SecondaryStructure` (Kabsch-Sander); the two scorers install behind the plug-in API | No licence gap |
 | NetMHCpan | DTU Health Tech academic licence: academic use, no redistribution, commercial use needs a separate licence | Peptide-MHC binding prediction | **No.** A predictor of this kind is a model trained on binding and ligandome measurements; writing one here would mean inventing weights and presenting a guess as a prediction | **Not built.** MHCflurry is Apache-2.0 and installs behind the `epitope_prediction` plug-in point; without it, `Assay::Response` reports measured pre-existing immunity instead |

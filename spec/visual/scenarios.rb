@@ -41,7 +41,7 @@ module Visual
       variant-fasta epigenetics-pipeline
       product-attributes complement-biomarkers
       causal-chain disagreement-report
-      untouched-dropdown rna-ensemble
+      untouched-dropdown rna-ensemble modified-bases
       browser-tracks methylation-heatmap contact-matrix
       variants-on-structure protein-ruler spectrum-ions
     ].freeze
@@ -1179,6 +1179,30 @@ module Visual
       harness.finding(opening&.notes.to_a.join(" ").include?("not a binding affinity") ? :INFO : :ERROR,
                       "the answer says an opening energy is not a binding affinity")
       harness.expect_text("to open window", where: "the result title")
+      harness.finish
+    end
+
+    # The modified-base window, driven by its own button: an alignment whose
+    # MM and ML tags were written from the specification, read back as calls on
+    # the reference with the uncertain base left as no call.
+    def modified_bases
+      harness = GuiHarness.new("modified-bases")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :modified,
+                 { alignment: File.join(EXAMPLES, "HBB_methylation.sam") }, "Modified bases")
+      answer = harness.window.result
+      title = answer&.title.to_s
+      harness.finding(title.match?(/no call, from 4 read\(s\)/) ? :INFO : :ERROR,
+                      "the window counted the calls and the no calls: #{title}")
+      patterns = answer&.notes.to_a.grep(/\ARead       [.01]+\z/)
+      harness.finding(patterns.length == 4 ? :INFO : :WARNING,
+                      "each read is drawn as a pattern the methylation map can take: " \
+                      "#{patterns.join(" ")}")
+      uncalled = answer&.rows.to_a.any? { |row| row.include?("no_call") }
+      harness.finding(uncalled ? :INFO : :ERROR,
+                      "an uncertain base is shown as no call rather than unmodified")
+      harness.expect_text("no call", where: "the result title")
       harness.finish
     end
 

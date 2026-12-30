@@ -63,7 +63,7 @@ module RbBioLab
         fetch_structure: %w[structure], complex: %w[complex], hybridisation: %w[duplex],
         folding: %w[folding], mfe: %w[mfe], ensemble: %w[ensemble],
         opening: %w[opening], secondary: %w[secondary], dynamics: %w[dynamics],
-        kinetics: %w[kinetics], viewer: %w[view],
+        kinetics: %w[kinetics], viewer: %w[view], modified: %w[modified],
         protocol: %w[protocol], inventory: %w[inventory], passages: %w[passages],
         register: %w[register], pipeline: %w[pipeline], trail: %w[trail],
         export_report: %w[report],

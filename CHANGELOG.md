@@ -9,6 +9,45 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-30
+
+The modified bases a basecaller wrote into the reads, read straight from the
+alignment. The second replacement written because a licence blocks the usual
+tool: modkit is under the Oxford Nanopore Technologies Public License, which
+allows research use only and, in section 3.3, forbids combining the covered
+software with a GPL, LGPL or AGPL work — so this project may not use it at all,
+not merely not ship it. The `MM` and `ML` tags themselves are part of the open
+SAMtags specification.
+
+### Added
+
+* `IO::Sam` — a reader for the alignment records of a SAM file: the flags,
+  where the read aligned, its CIGAR, its bases and its tags. BAM is the same
+  records in a binary container, and `samtools view` (MIT) is the open route
+  from one to the other.
+* `Validation::ModifiedBases` — the `MM` skip counts walked along the read's
+  own bases, each entry taking its share of the `ML` probabilities, and the
+  calls projected onto the reference through the CIGAR. A base between the
+  thresholds is no call, not unmodified. A base the tag never mentions is
+  unmodified only where the tag says so, because the specification's `?` flag
+  means the caller gave no opinion. A hard-clipped read is refused, since the
+  counts are over bases the file no longer carries, and an unmapped or
+  secondary alignment is left out and counted.
+* `ModifiedBases.pattern` hands the calls to v3.0.0's methylation map as one
+  string per read, so the map can be drawn from measured calls instead of
+  typed-in reads.
+* `rbbiolab modified`, with `--alignment` and `--call-threshold`, and a window
+  in the Validation tab's Multi-omic group.
+* `examples/HBB_methylation.sam` — five records written by hand from the
+  specification: a forward read, one with an uncertain base, a reverse-strand
+  read, one with a deletion, and an unmapped read. No basecaller output is
+  redistributed.
+
+### Tests
+
+* 25 unit examples for the reader, 8 for the window, 4 Gherkin scenarios and
+  the visual scenario `modified-bases`.
+
 ## [3.2.0] - 2026-12-30
 
 The structure of an RNA is an ensemble, and this version answers with it.
