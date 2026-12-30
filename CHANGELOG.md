@@ -9,6 +9,52 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-29
+
+The genome browser stops being one view among many and becomes the instrument
+the rest of the application is read through. That is a change in the shape of
+the application, which is why it is a major version.
+
+### Added
+
+* `Render::Figure`, a drawing surface for the views that are not tracks over a
+  coordinate range: a grid of cells, bars, arcs and rules, with one shared
+  two-colour scale so a heat map and a contact matrix can be read the same way.
+* `Browser::Tracks`: accessibility, histone marks, per-CpG methylation,
+  ChromHMM states and cCREs over one locus, with guide candidates and predicted
+  dCas9 binding sites drawn over them.
+* `Browser::MethylationMap`: amplicon methylation at single-read resolution,
+  one row per read, sorted so a mixture separates into blocks.
+* `Browser::Contacts`: a contact matrix with its domain boundaries, the loops
+  as an arc diagram, and the genes within reach of the selected target.
+* `Browser::StructureView`: a structure with the patient's variants on it,
+  including the ones the model cannot show.
+* `Browser::ProteinView`: domains, PTM sites, epitopes and peptide coverage on
+  one ruler, with the edited region marked through all four.
+* `Browser::Spectrum`: b and y ions calculated from the monoisotopic residue
+  masses and matched to the peaks within a stated tolerance.
+* Six commands — `browse`, `heatmap`, `contacts`, `residues`, `linear` and
+  `ions` — and six windows in a Browser group on the Validation tab.
+* Visual scenarios `browser-tracks`, `methylation-heatmap`, `contact-matrix`,
+  `variants-on-structure`, `protein-ruler` and `spectrum-ions`.
+
+### Promises this version makes
+
+* **The table is the answer and the frame is a way of reading it.** Every view
+  shows what it draws, row by row, so nothing on screen means one thing in the
+  picture and another in a report.
+* **One biosample per frame.** Tracks from two biosamples are refused rather
+  than averaged, because the average is a picture of neither.
+* **An uncovered position is not a zero.** A CpG no read covered and a residue
+  no peptide covered are drawn as background and named as unmeasured.
+* **A position is not an effect.** A variant on a structure, a guide over a
+  track and an annotated ion are positions; whether anything happened there is
+  a measurement these views do not hold.
+* **An annotation is a mass match, not an identification**, and the search
+  engine's database decided what could be assigned at all.
+* **No frame claims a GPU drew it.** Every frame comes from the deterministic
+  CPU rasteriser, and the window says so beside the file it wrote.
+
 ## [2.12.0] - 2026-12-29
 
 ### Added

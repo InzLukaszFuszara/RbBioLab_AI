@@ -64,7 +64,9 @@ module RbBioLab
         assays: "⍚", phasing: "⍜", peptides: "⌺", mosaic: "⊠",
         tools: "❖", database: "◩", methylome: "⌹", spectra: "⍡", provenance: "◪",
         attributes: "✦", impurities: "⌵", stability: "⌷", biomarkers: "⌽", durability: "⌘",
-        chain: "⛓", disagree: "⚡", allelic: "◖", verify: "◗", threshold: "⌼"
+        chain: "⛓", disagree: "⚡", allelic: "◖", verify: "◗", threshold: "⌼",
+        browse: "▭", heatmap: "⬚", contacts: "⬛", residues: "⬤", linear: "▬",
+        ions: "⟓"
       }.freeze
 
       module_function

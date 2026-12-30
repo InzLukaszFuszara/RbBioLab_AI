@@ -16,6 +16,7 @@ require_relative "cli/multiomic"
 require_relative "cli/analysis"
 require_relative "cli/product"
 require_relative "cli/integration"
+require_relative "cli/browser"
 require_relative "cli/help"
 require_relative "cli/editors"
 require_relative "cli/cloning"
@@ -62,6 +63,7 @@ module RbBioLab
     include Analysis
     include Product
     include Integration
+    include Browser
     include Help
 
     # Commands the CLI understands. A backslash inside %w[] escapes the newline
@@ -85,6 +87,7 @@ module RbBioLab
                   tools database methylome spectra provenance
                   attributes impurities stability biomarkers durability
                   chain disagree allelic verify threshold
+                  browse heatmap contacts residues linear ions
                   cache capabilities gui version help].freeze
 
     # :call-seq:
