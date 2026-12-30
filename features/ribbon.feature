@@ -38,4 +38,4 @@ Feature: The ribbon is the application's menu
     When I press the command "Cache"
     Then it lists every reference source with its licence
     When I press the command "Biodistribution"
-    Then it asks which serotype, route and species, and answers only for an animal
+    Then it asks which serotype, administration route and species, and answers only for an animal

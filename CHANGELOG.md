@@ -9,6 +9,46 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-30
+
+Every optional dropdown now shows what it will send. A list always shows
+something, and until this version an optional one with no declared default
+quietly sent its first entry, so the application answered a question the user
+had never been asked. This was listed in PR 42 and is the last thing owed from
+the planned scope.
+
+### Fixed
+
+* **Three fields were offering the wrong list.** The biodistribution window
+  asked for `--route`, which means the assembly route, so it offered
+  restriction, golden_gate and gibson as ways of giving a vector to an animal
+  while its code read "intravenous"; it now asks `--administration`. The
+  pipeline window offered the molecular-dynamics engines while its code wrote
+  Nextflow files; it now asks `--workflow-engine`. The LNP window offered
+  rnp, mrna and plasmid while the formulation takes mrna, sgrna or both; it
+  now asks `--lnp-payload`.
+* Twenty-two optional dropdowns across eleven fields declare a default, and
+  each default is the value the window's own code already used when the field
+  was left empty, so what is on screen and what runs are the same thing.
+
+### Added
+
+* `Parameters::NOT_STATED`, the entry a dropdown carries where no value is a
+  safe answer: the zygosity, the donor and the kind of study. The field shows
+  "not stated", `Parameters.convert` turns it back into nothing, and the
+  command decides what a missing value means, as it always did.
+* A spec over every window that fails if any optional choice field has no
+  declared default, or declares one it does not offer, so the next window
+  cannot reintroduce this.
+* Visual scenario `untouched-dropdown`: a window run with nothing typed into
+  it, to see what its fields really send.
+
+### Promises this version makes
+
+* **A default is a decision, and it is written down.** Where the window
+  chooses, the choice is in the parameter table with the reason beside it;
+  where no choice is safe, the window says nothing was chosen.
+
 ## [3.0.0] - 2026-12-29
 
 The genome browser stops being one view among many and becomes the instrument

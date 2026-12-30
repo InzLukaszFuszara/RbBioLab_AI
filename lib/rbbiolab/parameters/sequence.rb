@@ -44,8 +44,13 @@ module RbBioLab
           help: "variant consequence, e.g. missense" },
         { key: :inheritance, flag: "--inheritance", arg: "NAME", kind: :text,
           help: "inheritance pattern, e.g. recessive" },
+        # The zygosity changes the strategy, so no value of it is a safe
+        # default: the field answers "not stated" until the user says, and the
+        # strategy is built without it.
         { key: :zygosity, flag: "--zygosity", arg: "NAME", kind: :choice,
-          choices: %w[heterozygous homozygous compound_heterozygous],
+          choices: [Parameters::NOT_STATED, "heterozygous", "homozygous",
+                    "compound_heterozygous"].freeze,
+          default: Parameters::NOT_STATED,
           help: "heterozygous, homozygous or compound_heterozygous" },
         { key: :cell_type, flag: "--cell-type", arg: "NAME", kind: :text,
           help: "target cell type for the strategy" },

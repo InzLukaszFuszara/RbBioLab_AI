@@ -881,6 +881,15 @@ before it is implemented; the roadmap version in brackets says when it lands.
   and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
   `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
   against `CLI::COMMANDS`, so a command with no planned window fails the suite.
+* **What an untouched dropdown sends** **[v3.1.0]** — a list always shows
+  something, so an optional one with no declared default answers for the user.
+  Every optional choice field now declares the value it will send, that value
+  is the one the window's own code already used for an empty field, and where
+  no value is a safe answer the field offers `Parameters::NOT_STATED` and the
+  command is given nothing. Three fields had been offering the wrong list
+  entirely: biodistribution asked for the assembly route, the pipeline window
+  for a molecular-dynamics engine, and the LNP window for payloads the
+  formulation does not take.
 * **The genome browser** **[v3.0.0]** — six views on one ruler:
   `Browser::Tracks` (accessibility, marks, per-CpG methylation, ChromHMM states
   and cCREs with guides and predicted dCas9 sites over them),

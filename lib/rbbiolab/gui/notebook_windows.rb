@@ -34,7 +34,7 @@ module RbBioLab
                      required: [] },
         passages: { keys: %i[name cell_type passage passages], required: [] },
         register: { keys: %i[project], required: [] },
-        pipeline: { keys: %i[kind engine containers output], required: %i[kind] },
+        pipeline: { keys: %i[kind workflow_engine containers output], required: %i[kind] },
         trail: { keys: %i[audit seal project], required: [] },
         export_report: { keys: %i[project experiment protocol format output], required: [] }
       }.freeze
@@ -229,7 +229,7 @@ module RbBioLab
       # every container image is pinned by digest.
       def run_pipeline(_document, values)
         plan = RbBioLab::Lab::Pipeline.plan(values[:kind],
-                                            engine: (values[:engine] || :nextflow).to_sym,
+                                            engine: (values[:workflow_engine] || :nextflow).to_sym,
                                             containers: values[:containers] || {})
         paths = RbBioLab::Lab::Pipeline.write(plan, values[:output] || "pipeline")
         lines = plan.steps.map { |step| "#{step.name} — #{step.tool}" }

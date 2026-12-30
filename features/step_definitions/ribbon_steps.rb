@@ -151,10 +151,11 @@ Then("it lists every reference source with its licence") do
   end
 end
 
-Then("it asks which serotype, route and species, and answers only for an animal") do
-  expect(@window.forms.last.fields.map { |field| field[:key] }).to include(:serotype, :route, :species)
+Then("it asks which serotype, administration route and species, and answers only for an animal") do
+  expect(@window.forms.last.fields.map { |field| field[:key] })
+    .to include(:serotype, :administration, :species)
   result = RbBioLab::Gui::DeliveryWindows.run(:biodistribution, @window.document,
-                                              serotype: "aav9", route: "intravenous",
+                                              serotype: "aav9", administration: "intravenous",
                                               species: "mouse")
   rendered = (result.lines + result.notes + Array(result.rows).flatten).join(" ")
   expect(rendered).not_to be_empty

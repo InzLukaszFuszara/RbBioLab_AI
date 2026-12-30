@@ -36,7 +36,7 @@ module RbBioLab
         { key: :control_values, flag: "--control-values", arg: "LIST", kind: :float_list,
           help: "control group values" },
         { key: :readout, flag: "--readout", arg: "NAME", kind: :choice,
-          choices: %w[expression protein phenotype single_cell],
+          choices: %w[expression protein phenotype single_cell], default: "expression",
           help: "expression, protein, phenotype or single_cell" }
       ].freeze
 
@@ -47,11 +47,12 @@ module RbBioLab
         { key: :uniprot, flag: "--uniprot", arg: "ID", kind: :text,
           help: "fetch this AlphaFold model" },
         { key: :engine, flag: "--engine", arg: "NAME", kind: :choice, choices: %w[gromacs openmm],
-          help: "gromacs or openmm" },
+          default: "gromacs", help: "gromacs or openmm" },
         { key: :length, flag: "--length", arg: "NS", kind: :integer,
           help: "simulation length in ns" },
         { key: :mode, flag: "--mode", arg: "NAME", kind: :choice,
-          choices: %w[chains element confidence], help: "chains, element or confidence" }
+          choices: %w[chains element confidence], default: "chains",
+          help: "chains, element or confidence" }
       ].freeze
 
       # The notebook: protocols, consent records, pipelines and trails.
@@ -67,8 +68,13 @@ module RbBioLab
           help: "an inventory file, as JSON" },
         { key: :consent, flag: "--consent", arg: "PATH", kind: :file,
           help: "a consent record, as JSON" },
+        # Which kind of study this is decides which committee reviews it, so
+        # the window will not choose: left alone it says nothing and the kind
+        # is worked out from the design.
         { key: :study, flag: "--study", arg: "NAME", kind: :choice,
-          choices: %w[laboratory human_material clinical_trial],
+          choices: [Parameters::NOT_STATED, "laboratory", "human_material",
+                    "clinical_trial"].freeze,
+          default: Parameters::NOT_STATED,
           help: "laboratory, human_material or clinical_trial" },
         { key: :documents, flag: "--documents", arg: "LIST", kind: :list,
           help: "documents already written" },
@@ -86,6 +92,11 @@ module RbBioLab
         { key: :item, flag: "--item", arg: "NAME", kind: :text, help: "an inventory item" },
         { key: :kind, flag: "--kind", arg: "NAME", kind: :text,
           help: "the item's kind, or a pipeline's name" },
+        # The workflow runner a pipeline is written for. +--engine+ is the
+        # molecular-dynamics engine and offers neither of these.
+        { key: :workflow_engine, flag: "--workflow-engine", arg: "NAME", kind: :choice,
+          choices: %w[nextflow snakemake], default: "nextflow",
+          help: "nextflow or snakemake, the runner the files are written for" },
         { key: :amount, flag: "--amount", arg: "N", kind: :float,
           help: "an amount to add or consume" },
         { key: :unit, flag: "--unit", arg: "NAME", kind: :text, help: "the amount's unit" },

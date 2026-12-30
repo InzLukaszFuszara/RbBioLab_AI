@@ -78,9 +78,9 @@ RSpec.describe RbBioLab::CLI do
 
     it "plans a version for each of the twelve modules" do
       versions = extension.scan(/^## (v\d+\.\d+\.\d+) —/).flatten
-      expect(versions.length).to eq(13)
+      expect(versions.length).to eq(14)
       expect(versions.uniq).to eq(versions)
-      expect(versions.last).to eq("v3.0.0")
+      expect(versions.last).to eq("v3.1.0")
     end
 
     it "keeps the cell type out of the settings" do

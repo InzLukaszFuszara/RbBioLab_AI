@@ -241,7 +241,7 @@ RSpec.describe RbBioLab::CLI do
     end
 
     it "writes a pipeline and says nothing was executed" do
-      _, output = run("pipeline", "--kind", "sanger", "--engine", "snakemake",
+      _, output = run("pipeline", "--kind", "sanger", "--workflow-engine", "snakemake",
                       "--output", File.join(@dir, "pipe"))
       expect(output).to match(/WROTE.*Snakefile/)
       expect(output).to match(/Nothing has been executed/)

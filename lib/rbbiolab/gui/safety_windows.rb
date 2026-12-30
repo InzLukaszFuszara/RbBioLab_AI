@@ -59,6 +59,12 @@ module RbBioLab
       GMO_SCOPE = "This is the GMO question alone. Where the work reaches a person, the " \
                   "clinical-trial regime applies in addition, whichever way this answers."
 
+      # Where this window's own answer differs from what the field declares.
+      # The development programme is laid out against the EU instruments,
+      # which the Polish ones implement, so that window starts at +eu+ while
+      # the packet, the dossier and the regulatory path start at +pl+.
+      DEFAULTS = { programme: { jurisdiction: "eu" } }.freeze
+
       module_function
 
       # Whether this module runs a command.
@@ -75,7 +81,7 @@ module RbBioLab
         asks = ASKS.fetch(id.to_sym)
         form = Form.new(id.to_sym, asks[:keys], required: asks[:required])
         asks[:keys].each do |key|
-          value = document[key]
+          value = document[key] || DEFAULTS.dig(id.to_sym, key)
           form.set(key, value) unless value.nil?
         end
         form

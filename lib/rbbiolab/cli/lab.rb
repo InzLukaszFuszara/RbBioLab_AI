@@ -73,7 +73,7 @@ module RbBioLab
       def command_pipeline(options)
         name = options[:kind] or raise Error, "give --kind amplicon, off_target or sanger"
         plan = RbBioLab::Lab::Pipeline.plan(
-          name, engine: (options[:engine] || :nextflow).to_sym,
+          name, engine: (options[:workflow_engine] || :nextflow).to_sym,
                 containers: options[:containers] || {}
         )
         paths = RbBioLab::Lab::Pipeline.write(plan, options[:output] || "pipeline")
