@@ -96,7 +96,8 @@ module RbBioLab
                 tools database methylome spectra provenance
                 attributes impurities stability biomarkers durability
                 chain disagree allelic verify threshold
-                browse heatmap contacts residues linear ions].freeze
+                browse heatmap contacts residues linear ions
+                crop_genomes homoeologs excise binding_elements].freeze
 
       # Ids of the commands that ask the user for something first.
       def asks = ASKS
@@ -144,7 +145,8 @@ module RbBioLab
                    tools database methylome spectra provenance
                    attributes impurities stability biomarkers durability
                    chain disagree allelic verify threshold
-                   browse heatmap contacts residues linear ions].freeze
+                   browse heatmap contacts residues linear ions
+                   crop_genomes homoeologs excise binding_elements].freeze
 
       WINDOWS.each { |id| define_method("do_#{id}") { |window| window.ask_command(id) } }
       module_function(*WINDOWS.map { |id| "do_#{id}" })

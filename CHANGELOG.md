@@ -9,6 +9,71 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-30
+
+Five published crop-disease projects, run through the window from the first
+button to the last, and the module the runs turned out to need. A crop locus
+asks three questions a human locus does not — how many copies of the gene are
+there, what does a pair of cuts leave, and is my cut inside the element I meant
+— and until now the application had no window for any of them.
+
+The loci are real and were fetched in the run that added them:
+`tools/fetch_crop_examples.rb` writes `examples/crops/` from Ensembl Plants and
+NCBI and records the request behind every file in `provenance.json`. The
+published binding elements of the rice work and the three published guides of
+the banana work are found in those files at the positions their papers give,
+which is what the tutorials are checked against.
+
+### Added
+
+* `Crop::Genomes` — the five crop reference genomes with their ploidy, their
+  subgenomes, and what cannot be fetched for them. The plantain entry says the
+  B genome of *Musa balbisiana* is in no Ensembl Plants assembly, rather than
+  letting a scan of the A genome stand in for it.
+* `Crop::Homoeologs` — one spacer against every copy of a gene, copy by copy:
+  exact, mismatched, present but with a PAM the nuclease does not read, or not
+  found. A copy that was not handed in is reported as not examined, never as
+  absent.
+* `Crop::Excision` — the deletion a pair of cuts would leave, its junction, and
+  the three other things the same pair does, the inversion first: an amplicon
+  of the right length does not tell a deletion from an inversion of the same
+  fragment. `Excision.pairs` offers pairs of a wanted size, optionally confined
+  to a region, because the closest pair in a whole locus is usually in an
+  intron.
+* `Crop::Elements` — named elements supplied by the user, found on both
+  strands, reported as offsets from a start site, and the guides whose cut site
+  falls inside one. No element sequence ships with the application.
+* Commands `genomes`, `homoeologs`, `excise` and `ebe`, and a Crops group on
+  the Design tab with a window for each.
+* `Data::Ensembl#sequence_id`, which fetches a feature with 5' and 3' flanks —
+  the only way to ask for a promoter without working the coordinates out by
+  hand — and `#assembly_info`. `Data::NCBI#efetch` now passes extra parameters
+  through, so a region of a chromosome can be asked for.
+* Five tutorials in `docs/tutorials`, each with screenshots captured from the
+  real window by a visual scenario of its own, and a React and Bootstrap site
+  in `site/` that renders the same Markdown, published by the new Pages
+  workflow.
+
+### Fixed
+
+* **The sequence pane and the candidate table never refreshed.** Both were
+  filled when the window was built and nothing refilled them, so a file opened
+  through Open FASTA was counted in the dashboard while the pane beside it went
+  on saying "Open a FASTA or GenBank file to see the target sequence", and
+  candidates ranked by Find guides never reached the table. No test had caught
+  it because the visual scenarios handed the window its sequence at
+  construction time.
+* **An unexpected error inside a window took the process down.** A Ruby
+  exception leaving a GTK signal handler ends in a segmentation fault rather
+  than a message; an unknown primer purpose typed into a window was enough.
+  The window now names what went wrong and says nothing was changed.
+* `Cloning::Primer` refuses an unknown purpose with the application's own
+  `UnknownComponentError`, naming the purposes it knows, as the rest of the
+  project does.
+* `MainWindow#reveal_command` scrolls a ribbon group into view. The Design
+  tab's fourth group was off the right-hand edge at 1280 px with nothing to
+  say so.
+
 ## [3.3.0] - 2026-12-30
 
 The modified bases a basecaller wrote into the reads, read straight from the

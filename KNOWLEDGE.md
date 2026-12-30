@@ -881,6 +881,33 @@ before it is implemented; the roadmap version in brackets says when it lands.
   and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
   `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
   against `CLI::COMMANDS`, so a command with no planned window fails the suite.
+* **A crop locus asks three questions a human locus does not** **[v3.4.0]** —
+  `Crop::Genomes` holds the five crop assemblies the tutorials use with the
+  ploidy of each and, as a field of its own, what the assembly does not contain:
+  the banana entry says that no karyotype is published for it and that the B
+  genome carrying the integrated badnavirus is not in it, because an assembly's
+  gaps decide what a design can be checked against. `Crop::Homoeologs` compares
+  one spacer against every copy a polyploid carries and answers per copy —
+  cuts, mismatched, no PAM, absent — with the position always reported on the
+  forward strand of that copy, however the match was found; a copy the user did
+  not hand in is reported as not handed in, never as absent, and a mismatch is a
+  reason to check the copy, not a prediction that it survives.
+  `Crop::Excision` prices a pair of cuts as geometry alone: the bases between
+  them, whether the remainder stays in frame, the junction the two ends would
+  make, and the outcomes a pair produces with **inversion named first**, since
+  the fragment turning round is as likely as its loss. No rate is attached to
+  any of them and the window says to sequence the junction. `Crop::Elements`
+  locates the promoter elements the user names in a promoter they loaded,
+  reports positions relative to the start site the way the papers do (negative,
+  upstream), and separates a guide whose protospacer merely overlaps an element
+  from one whose cut site falls inside it. A broken element is not a knocked-out
+  gene, nothing about expression is predicted, breaking one element leaves the
+  others, and **no element sequence ships with the application** — the user's
+  own file supplies them, as for every other sequence in the project.
+  The five tutorials in `docs/tutorials/` drive these four windows end to end on
+  loci fetched through the reference-data layer, each one checked against a
+  published study, and the Cucumber feature `features/crop_projects.feature`
+  and five visual scenarios run the same projects.
 * **Modified bases from the reads themselves** **[v3.3.0]** — a long-read
   basecaller records what it thought of each base in the `MM` and `ML` tags of
   the alignment, and those tags are in the open SAMtags specification, so

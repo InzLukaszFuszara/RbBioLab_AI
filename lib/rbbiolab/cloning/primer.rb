@@ -132,7 +132,10 @@ module RbBioLab
       # The primer that anneals from +start+ on +strand+, its length chosen so
       # that its melting temperature lands in the purpose's window.
       def design(template, start:, strand: :plus, purpose: :pcr, tail: "")
-        spec = PURPOSES.fetch(purpose) { raise ArgumentError, "unknown purpose #{purpose.inspect}" }
+        spec = PURPOSES.fetch(purpose.to_s.to_sym) do
+          raise UnknownComponentError,
+                "unknown purpose #{purpose.inspect}; known: #{PURPOSES.keys.join(", ")}"
+        end
         text = template.to_s.upcase
         best = best_length(text, start, strand, spec)
         oligo_for(text, start, strand, spec, [best, tail])
@@ -211,7 +214,10 @@ module RbBioLab
       # bases within SEARCH_WINDOW of its ideal start, because moving a primer
       # a few bases is what turns a poor one into a good one.
       def pair(template, around:, purpose: :pcr, tails: ["", ""])
-        spec = PURPOSES.fetch(purpose) { raise ArgumentError, "unknown purpose #{purpose.inspect}" }
+        spec = PURPOSES.fetch(purpose.to_s.to_sym) do
+          raise UnknownComponentError,
+                "unknown purpose #{purpose.inspect}; known: #{PURPOSES.keys.join(", ")}"
+        end
         text = template.to_s.upcase
         half = (spec.product.first + spec.product.last) / 4
         forward = search(text, [around - half, 0].max, :plus, purpose, tails[0])

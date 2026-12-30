@@ -13,3 +13,6 @@ native/rbbiolab_native/target/
 *.AppImage
 *.exe
 .rbbiolab-cache/
+site/node_modules/
+site/dist/
+site/public/images/

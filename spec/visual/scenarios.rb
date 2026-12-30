@@ -43,6 +43,8 @@ module Visual
       causal-chain disagreement-report
       untouched-dropdown rna-ensemble modified-bases
       browser-tracks methylation-heatmap contact-matrix
+      crop-rice-promoter crop-wheat-homoeologs crop-tomato-deletion
+      crop-cassava-consequence crop-banana-ebsv
       variants-on-structure protein-ruler spectrum-ions
     ].freeze
 
@@ -55,6 +57,9 @@ module Visual
 
     # Directory holding the example data the scenarios load.
     EXAMPLES = File.expand_path("../../examples", __dir__)
+
+    # Directory holding the crop loci the five crop scenarios work on.
+    CROPS = File.expand_path("../../examples/crops", __dir__)
 
     module_function
 
@@ -2112,6 +2117,230 @@ module Visual
                       "cancelling the dialog is answered as a cancellation, not an error: " \
                       "#{opened.text.inspect}")
       harness.finish
+    end
+
+    # ---- the five crop projects (v3.4.0) --------------------------------
+    #
+    # Each of these walks one published project through the window from the
+    # first button to the last, on the real locus the authors worked on. They
+    # are the visual half of the five tutorials in docs/tutorials, and the
+    # frames they capture are the screenshots those tutorials show.
+
+    # Rice, bacterial blight: the promoter edit. The published work broke the
+    # TAL-effector binding elements of three SWEET promoters and left the genes
+    # alone, so this scenario asks where the elements are and which guides cut
+    # inside one.
+    def crop_rice_promoter
+      harness = GuiHarness.new("crop-rice-promoter")
+      open_crop(harness, "rice_SWEET14_promoter.fa")
+      reveal_crop_command(harness, :binding_elements, "Promoter elements")
+      press_now(harness, :crop_genomes, "Crop genomes")
+      rice = Array(harness.window.result&.rows).find { |row| row.first == "rice" }
+      harness.finding(rice ? :INFO : :ERROR, "the genome table lists rice: #{rice.inspect}")
+      run_window(harness, :binding_elements,
+                 { elements: "TalC EBE=CATGCATGTCAGCAGCTGGTCAT," \
+                             "AvrXa7 EBE=ATAAACCCCCTCCAACCAGGTGCTAA",
+                   start_site: "1501" },
+                 "Promoter elements")
+      answer = harness.window.result
+      harness.finding(answer&.title.to_s.start_with?("2 of 2 elements found") ? :INFO : :ERROR,
+                      "both published elements were found in the fetched promoter: " \
+                      "#{answer&.title}")
+      offsets = Array(answer&.notes).grep(/from the start site/)
+      harness.finding(offsets.any? { |line| line.include?("-30") } ? :INFO : :ERROR,
+                      "each element is placed relative to the start site: #{offsets.first}")
+      harness.finding(Array(answer&.rows).any? ? :INFO : :ERROR,
+                      "#{Array(answer&.rows).length} guide(s) cut inside a binding element")
+      harness.expect_text("elements found", where: "the result title")
+      intact = Array(answer&.notes).join(" ").include?("not a gene knocked out")
+      harness.finding(intact ? :INFO : :ERROR,
+                      "the window says a broken element is not a knocked-out gene")
+      run_window(harness, :regulation,
+                 { fasta: File.join(CROPS, "rice_SWEET14_promoter.fa") },
+                 "Regulatory consequence")
+      harness.finish
+    end
+
+    # Wheat, powdery mildew: specificity in a hexaploid. One spacer, three
+    # homoeologs, and the copies a single-genome design would miss.
+    def crop_wheat_homoeologs
+      harness = GuiHarness.new("crop-wheat-homoeologs")
+      open_crop(harness, "wheat_TaMLO_A1.fa")
+      reveal_crop_command(harness, :homoeologs, "Homoeologs")
+      press_now(harness, :crop_genomes, "Crop genomes")
+      wheat = Array(harness.window.result&.rows).find { |row| row.first == "bread wheat" }
+      harness.finding(wheat&.fetch(3) == "3" ? :INFO : :ERROR,
+                      "the genome table says a wheat gene is three copies: #{wheat.inspect}")
+      run_window(harness, :homoeologs,
+                 { spacer: "CAAGCGGCACAAGAACGCGC",
+                   gene_copies: "5A=#{File.join(CROPS, "wheat_TaMLO_A1.fa")}," \
+                                "4B=#{File.join(CROPS, "wheat_TaMLO_B1.fa")}," \
+                                "4D=#{File.join(CROPS, "wheat_TaMLO_D1.fa")}" },
+                 "Homoeologs")
+      answer = harness.window.result
+      rows = Array(answer&.rows)
+      harness.finding(rows.length == 3 ? :INFO : :ERROR,
+                      "one row per copy of the gene: #{rows.map(&:first).join(", ")}")
+      harness.finding(rows.all? { |row| row[1] == "cuts" } ? :INFO : :ERROR,
+                      "the spacer is exact in all three subgenomes")
+      harness.expect_text("cuts 3 of 3", where: "the result title")
+      given = Array(answer&.notes).join(" ").include?("not a copy that does not exist")
+      harness.finding(given ? :INFO : :ERROR,
+                      "the window says it answers only for the copies it was given")
+      # The same window, asked about a spacer taken from the A copy alone: the
+      # point of the scenario is that the window says which copies it misses.
+      run_window(harness, :homoeologs,
+                 { spacer: harness.window.document.sequence.to_s[1700, 20],
+                   gene_copies: "5A=#{File.join(CROPS, "wheat_TaMLO_A1.fa")}," \
+                                "4B=#{File.join(CROPS, "wheat_TaMLO_B1.fa")}," \
+                                "4D=#{File.join(CROPS, "wheat_TaMLO_D1.fa")}" },
+                 "Homoeologs, one-genome spacer")
+      second = harness.window.result
+      harness.finding(second&.title.to_s.include?("misses") ? :INFO : :WARNING,
+                      "a spacer taken from one subgenome is reported with the copies it " \
+                      "misses: #{second&.title}")
+      harness.finish
+    end
+
+    # Tomato, powdery mildew: a defined deletion made by two guides, and the
+    # junction that has to be sequenced afterwards.
+    def crop_tomato_deletion
+      harness = GuiHarness.new("crop-tomato-deletion")
+      open_crop(harness, "tomato_SlMlo1.fa")
+      reveal_crop_command(harness, :excise, "Paired deletion")
+      run_window(harness, :excise,
+                 { deletion: "40-60", start: "480", stop: "620", top: "8" },
+                 "Paired deletion in the first exon")
+      pairs = Array(harness.window.result&.rows)
+      harness.finding(pairs.any? ? :INFO : :ERROR,
+                      "#{pairs.length} pair(s) of guides offered 40 to 60 bases apart inside " \
+                      "the first exon, which is where the published deletion was made")
+      chosen = pairs.first
+      run_window(harness, :excise,
+                 { left_spacer: chosen[1], right_spacer: chosen[3] }, "The chosen pair")
+      answer = harness.window.result
+      lines = Array(answer&.rows).flatten.join(" ")
+      harness.finding(answer&.title.to_s.match?(/\A\d+ bp removed between cuts/) ? :INFO : :ERROR,
+                      "the window answers with the size the geometry gives: #{answer&.title}")
+      harness.finding(lines.include?("Junction") ? :INFO : :ERROR,
+                      "the junction a clean join would leave is shown")
+      harness.finding(lines.include?("opposite orientation") ? :INFO : :ERROR,
+                      "the inversion is listed beside the deletion, because an amplicon of " \
+                      "the right length does not tell them apart")
+      harness.finding(Array(answer&.notes).join(" ").include?("No rate is given") ? :INFO : :ERROR,
+                      "no rate is given for the deletion allele")
+      harness.expect_text("bp removed", where: "the result title")
+      harness.window.select_ribbon_tab(:construct)
+      run_window(harness, :primers, { position: "600", purpose: "sanger" },
+                 "Primers across the junction")
+      primers = harness.window.result
+      harness.finding(Array(primers&.rows).any? ? :INFO : :ERROR,
+                      "primers are offered for the genotyping PCR that reads the deletion out")
+      harness.finish
+    end
+
+    # Cassava, brown streak disease: the same cut has several consequences, and
+    # the transcript, truncation and allele windows are what tell them apart.
+    def crop_cassava_consequence
+      harness = GuiHarness.new("crop-cassava-consequence")
+      open_crop(harness, "cassava_nCBP1.fa")
+      reveal_crop_command(harness, :binding_elements, "Promoter elements")
+      run_window(harness, :find_guides, { top: "5" }, "Find guides")
+      ranked = Array(harness.window.result&.rows)
+      harness.finding(ranked.length == 5 ? :INFO : :ERROR,
+                      "#{ranked.length} candidate(s) ranked on the cassava locus")
+      harness.click("open the tab the consequence windows are on",
+                    expected: "the Alleles by consequence button is on screen",
+                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.reveal_command(:alleles)
+      end
+      run_window(harness, :alleles,
+                 { fasta: File.join(CROPS, "cassava_nCBP1.fa"), cut_site: "300", top: "5" },
+                 "The alleles a cut leaves")
+      answer = harness.window.result
+      harness.finding(Array(answer&.rows).any? ? :INFO : :ERROR,
+                      "#{Array(answer&.rows).length} allele(s) with their consequences")
+      # The edited coding sequence goes in as a file, which is what the window
+      # asks for: exon 1 of the locus with one base inserted, the frameshift
+      # the published insertions made.
+      allele = File.join(harness.reporter.directory, "ncbp1_frameshift.fa")
+      exon = harness.window.document.sequence.to_s[136, 126]
+      File.write(allele, ">ncbp1_frameshift\n#{exon[0, 60]}A#{exon[60..]}\n")
+      run_window(harness, :transcript, { allele: allele, junctions: "128" },
+                 "What the transcript does")
+      transcript = harness.window.result
+      text = ([transcript&.title] + Array(transcript&.rows).flatten +
+              Array(transcript&.notes)).join(" ")
+      harness.finding(text.match?(/decay|NMD|escape/i) ? :INFO : :ERROR,
+                      "the window answers the decay question by the rule rather than guessing: " \
+                      "#{transcript&.title}")
+      harness.finding(text.include?("could not run") ? :ERROR : :INFO,
+                      "the window ran the command it was given")
+      harness.finish
+    end
+
+    # Banana, streak disease: the target is an integrated virus, and the
+    # reference the application can reach does not contain it.
+    def crop_banana_ebsv
+      harness = GuiHarness.new("crop-banana-ebsv")
+      open_crop(harness, "banana_BSOLV_genome.fa")
+      reveal_crop_command(harness, :binding_elements, "Promoter elements")
+      press_now(harness, :crop_genomes, "Crop genomes")
+      answer = harness.window.result
+      banana = Array(answer&.rows).find { |row| row.first.to_s.include?("banana") }
+      harness.finding(banana&.last.to_s.start_with?("missing:") ? :INFO : :ERROR,
+                      "the genome table says what is missing for banana: #{banana.inspect}")
+      missing = Array(answer&.notes).join(" ")
+      harness.finding(missing.include?("B genome") || missing.include?("A genome") ? :INFO : :ERROR,
+                      "the window names the B genome the plantain carries and the reference " \
+                      "does not")
+      run_window(harness, :binding_elements,
+                 { elements: "ORF1 guide=TTGAGCAAAGAAGACGTTG," \
+                             "ORF2 guide=GCTGGAACAACTGGTGACT," \
+                             "ORF3 guide=ATGGAGTTCATATGATCAT" },
+                 "The published guides in the reference")
+      located = harness.window.result
+      harness.finding(located&.title.to_s.start_with?("3 of 3") ? :INFO : :ERROR,
+                      "all three published guides are at sites of the reference genome: " \
+                      "#{located&.title}")
+      run_window(harness, :scan_offtargets,
+                 { spacer: "TTGAGCAAAGAAGACGTTG", max_mismatches: "3" }, "Off-targets")
+      scan = harness.window.result
+      harness.finding(Array(scan&.columns).include?("BULGE") ? :INFO : :ERROR,
+                      "the scan reports bulges as well as mismatches")
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :assays, { aim: "confirm the edit" }, "Which assay settles what")
+      assays = harness.window.result
+      limits = Array(assays&.rows).flatten.join(" ") + Array(assays&.notes).join(" ")
+      harness.finding(limits.length.positive? ? :INFO : :ERROR,
+                      "the assay catalogue says what each assay cannot settle")
+      harness.finish
+    end
+
+    # Switches to the Design tab and scrolls a command's group into view, as
+    # two unit operations: GTK lays the page out between the two, and a
+    # measurement taken before that lands on a page with no size yet.
+    def reveal_crop_command(harness, id, label)
+      harness.click("select the ribbon's Design tab", expected: "the Design tab shows its groups",
+                                                      widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:design)
+      end
+      harness.click("scroll the Crops group into view", expected: "the #{label} button is on screen",
+                                                        widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.reveal_command(id)
+      end
+    end
+
+    # Opens one of the crop example files through the Home tab's own button.
+    def open_crop(harness, file)
+      harness.window.file_chooser = ->(_kind, _mode) { File.join(CROPS, file) }
+      opened = harness.window.click_command(:open_fasta)
+      harness.click("press Open FASTA (#{file})", expected: opened.text,
+                                                  widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:status]) do
+        # Captures the frame the press produced.
+      end
+      harness.finding(opened.text.to_s.match?(/\d+ bases|opened/i) ? :INFO : :WARNING,
+                      "the status line answers the press: #{opened.text.inspect}")
     end
 
     # Opens the example sequence through the Home tab's own button.

@@ -49,6 +49,38 @@ module RbBioLab
         @dashboard
       end
 
+      # Redraws the panes that show what the document holds.
+      #
+      # Until v3.4.0 only the dashboard was redrawn, so a sequence opened
+      # through the Open FASTA button was counted in the dashboard's summary
+      # and the pane beside it went on saying "Open a FASTA or GenBank file to
+      # see the target sequence", and candidates ranked by Find guides never
+      # reached the table under it. Both panes were filled once, when the
+      # window was built, and the visual scenarios had been handing the window
+      # its sequence at construction — so no test ever opened a file and then
+      # looked at the pane.
+      def refresh_work_area
+        refresh_sequence_view
+        refresh_guide_table
+      end
+
+      # Puts the open sequence into the sequence pane.
+      def refresh_sequence_view
+        return unless @sequence_text
+
+        @sequence_text.buffer.text = sequence_listing
+        @sequence_text
+      end
+
+      # Puts the candidates the document holds into the table.
+      def refresh_guide_table
+        return unless @guide_store
+
+        @guide_store.clear
+        fill_guide_store
+        @guide_store
+      end
+
       # The design pane: sequence above, candidates and off-targets below.
       def build_design_pane
         box = Gtk::Box.new(:vertical, 6)

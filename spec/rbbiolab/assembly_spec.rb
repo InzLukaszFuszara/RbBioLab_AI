@@ -100,9 +100,13 @@ RSpec.describe RbBioLab::Cloning::Primer do
     expect(oligo.length).to eq(oligo.sequence.length + 6)
   end
 
-  it "refuses a purpose it does not know" do
+  # The refusal is an RbBioLab::Error rather than an ArgumentError since
+  # v3.4.0: a window catches the application's own errors and shows the
+  # sentence, and an ArgumentError raised inside a GTK signal handler took the
+  # whole process down with it.
+  it "refuses a purpose it does not know, and names the ones it knows" do
     expect { primer.design(template, start: 1, purpose: :pyrosequencing) }
-      .to raise_error(ArgumentError, /unknown purpose/)
+      .to raise_error(RbBioLab::UnknownComponentError, /unknown purpose .*known: pcr/)
   end
 
   it "designs a pair that amplifies the position asked for" do
