@@ -949,8 +949,8 @@ take the project's own record and say what is missing from it.
 
 ### Window inventory
 
-One row per window, with the commands it covers. A hundred and thirteen commands,
-a hundred and twelve windows (the nine of v2.1.0, the twelve of v2.3.0 to v2.5.0, the six of v2.6.0, the six of v2.7.0, the five of v2.8.0, the four of v2.9.0 and the five of v2.10.0 included): the plan began by grouping commands behind shared windows, and the
+One row per window, with the commands it covers. A hundred and eighteen commands,
+a hundred and seventeen windows (the nine of v2.1.0, the twelve of v2.3.0 to v2.5.0, the six of v2.6.0, the six of v2.7.0, the five of v2.8.0, the four of v2.9.0, the five of v2.10.0 and the five of v2.11.0 included): the plan began by grouping commands behind shared windows, and the
 build mostly gave each its own, which is why `Gui::Windows::COVERS` rather than
 this table is what the parity spec reads. The two agree, and a spec checks
 that too.
@@ -1038,6 +1038,11 @@ that too.
 | Epigenetics workflow | v2.10.0 | `methylome` |
 | Proteomics route | v2.10.0 | `spectra` |
 | What the run records | v2.10.0 | `provenance` |
+| Quality attributes | v2.11.0 | `attributes` |
+| What else is in the vial | v2.11.0 | `impurities` |
+| Sequence liabilities | v2.11.0 | `stability` |
+| Patient biomarkers | v2.11.0 | `biomarkers` |
+| Does the effect hold | v2.11.0 | `durability` |
 
 `gui` and `help` have no window of their own: the first is how the window
 starts and the second is the command line's own summary.
@@ -1394,7 +1399,7 @@ licence since 1.9.2, so neither is on any default path. The variant database
 holds the patient's own sequences, so it stays in the local project store like
 everything else of theirs.
 
-## v2.11.0 — Product characterisation and biomarkers
+## v2.11.0 — Product characterisation and biomarkers (released)
 
 Module 23, extending modules 10 and 11.
 
@@ -1413,6 +1418,17 @@ Module 23, extending modules 10 and 11.
 * **[R]** Durability of an epigenetic therapy as its own regulatory question:
   does the effect hold without redosing, and what happens in dividing cells
 * **[V]** `product-attributes`, `complement-biomarkers`
+
+**What shipped.** `Product::Attributes` holds ten quality attributes across the
+RNP, the AAV and a cell product, each with how it is measured and what the
+measurement does not establish. `Product::Impurities` holds five, each with the
+blind spot of its own assay. `Product::Stability` scans a protein sequence for
+five kinds of liability and says on every answer that a motif is not a rate.
+`Product::Biomarkers` holds seven markers across five panels, with the sample
+handling that decides whether a complement value means anything.
+`Product::Durability` turns the epigenetic question into the five things that
+decide it. Commands `attributes`, `impurities`, `stability`, `biomarkers` and
+`durability`, with five windows in a Product group of the Validation tab.
 
 **What it will not do.** It will not set a specification, release a batch or
 say that an attribute is within limits: limits are the sponsor's and the

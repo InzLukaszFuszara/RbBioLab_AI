@@ -257,6 +257,19 @@ module RbBioLab
                 { id: :spectra, label: "Proteomics route", action: "app.analysis-spectra" },
                 { id: :provenance, label: "What the run records",
                   action: "app.analysis-provenance" }
+              ] },
+            { label: "Product",
+              commands: [
+                { id: :attributes, label: "Quality attributes",
+                  action: "app.product-attributes" },
+                { id: :impurities, label: "What else is in the vial",
+                  action: "app.product-impurities" },
+                { id: :stability, label: "Sequence liabilities",
+                  action: "app.product-stability" },
+                { id: :biomarkers, label: "Patient biomarkers",
+                  action: "app.product-biomarkers" },
+                { id: :durability, label: "Does the effect hold",
+                  action: "app.product-durability" }
               ] }
           ]
         },
