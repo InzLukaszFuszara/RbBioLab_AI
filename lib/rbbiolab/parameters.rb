@@ -13,6 +13,8 @@ require_relative "parameters/immunity"
 require_relative "parameters/multiomic"
 require_relative "parameters/analysis"
 require_relative "parameters/product"
+require_relative "parameters/integration"
+require_relative "parameters/browser"
 
 module RbBioLab
   # Every input the application takes, declared once.
@@ -53,7 +55,10 @@ module RbBioLab
       phasing: Multiomic::PHASING, peptides: Multiomic::PEPTIDES,
       tooling: Analysis::TOOLING, database: Analysis::DATABASE,
       recording: Analysis::RECORDING, batch: Product::BATCH,
-      monitoring: Product::MONITORING
+      monitoring: Product::MONITORING, chain: Integration::CHAIN,
+      alleles: Integration::ALLELES, response: Integration::RESPONSE,
+      view_tracks: Browser::TRACKS, view_contacts: Browser::CONTACTS,
+      view_features: Browser::FEATURES
     }.freeze
 
     # Every parameter, in declaration order.

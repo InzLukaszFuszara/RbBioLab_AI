@@ -270,6 +270,34 @@ module RbBioLab
                   action: "app.product-biomarkers" },
                 { id: :durability, label: "Does the effect hold",
                   action: "app.product-durability" }
+              ] },
+            { label: "Integration",
+              commands: [
+                { id: :chain, label: "The causal chain",
+                  action: "app.integration-chain" },
+                { id: :disagree, label: "Where the levels disagree",
+                  action: "app.integration-disagree" },
+                { id: :allelic, label: "The two alleles apart",
+                  action: "app.integration-allelic" },
+                { id: :verify, label: "Does it hold, at three levels",
+                  action: "app.integration-verify" },
+                { id: :threshold, label: "How much protein was needed",
+                  action: "app.integration-threshold" }
+              ] },
+            { label: "Browser",
+              commands: [
+                { id: :browse, label: "The tracks over this locus",
+                  action: "app.browser-browse" },
+                { id: :heatmap, label: "Methylation read by read",
+                  action: "app.browser-heatmap" },
+                { id: :contacts, label: "Contacts and what is in reach",
+                  action: "app.browser-contacts" },
+                { id: :residues, label: "The variants on the structure",
+                  action: "app.browser-residues" },
+                { id: :linear, label: "The protein on one ruler",
+                  action: "app.browser-linear" },
+                { id: :ions, label: "The spectrum, annotated",
+                  action: "app.browser-ions" }
               ] }
           ]
         },

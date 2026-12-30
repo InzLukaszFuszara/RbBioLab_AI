@@ -94,7 +94,9 @@ module RbBioLab
                 epitopes neoantigens deimmunise immunity ligandome
                 assays phasing peptides mosaic
                 tools database methylome spectra provenance
-                attributes impurities stability biomarkers durability].freeze
+                attributes impurities stability biomarkers durability
+                chain disagree allelic verify threshold
+                browse heatmap contacts residues linear ions].freeze
 
       # Ids of the commands that ask the user for something first.
       def asks = ASKS
@@ -140,7 +142,9 @@ module RbBioLab
                    epitopes neoantigens deimmunise immunity ligandome
                    assays phasing peptides mosaic
                    tools database methylome spectra provenance
-                   attributes impurities stability biomarkers durability].freeze
+                   attributes impurities stability biomarkers durability
+                   chain disagree allelic verify threshold
+                   browse heatmap contacts residues linear ions].freeze
 
       WINDOWS.each { |id| define_method("do_#{id}") { |window| window.ask_command(id) } }
       module_function(*WINDOWS.map { |id| "do_#{id}" })

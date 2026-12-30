@@ -9,6 +9,92 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-29
+
+The genome browser stops being one view among many and becomes the instrument
+the rest of the application is read through. That is a change in the shape of
+the application, which is why it is a major version.
+
+### Added
+
+* `Render::Figure`, a drawing surface for the views that are not tracks over a
+  coordinate range: a grid of cells, bars, arcs and rules, with one shared
+  two-colour scale so a heat map and a contact matrix can be read the same way.
+* `Browser::Tracks`: accessibility, histone marks, per-CpG methylation,
+  ChromHMM states and cCREs over one locus, with guide candidates and predicted
+  dCas9 binding sites drawn over them.
+* `Browser::MethylationMap`: amplicon methylation at single-read resolution,
+  one row per read, sorted so a mixture separates into blocks.
+* `Browser::Contacts`: a contact matrix with its domain boundaries, the loops
+  as an arc diagram, and the genes within reach of the selected target.
+* `Browser::StructureView`: a structure with the patient's variants on it,
+  including the ones the model cannot show.
+* `Browser::ProteinView`: domains, PTM sites, epitopes and peptide coverage on
+  one ruler, with the edited region marked through all four.
+* `Browser::Spectrum`: b and y ions calculated from the monoisotopic residue
+  masses and matched to the peaks within a stated tolerance.
+* Six commands — `browse`, `heatmap`, `contacts`, `residues`, `linear` and
+  `ions` — and six windows in a Browser group on the Validation tab.
+* Visual scenarios `browser-tracks`, `methylation-heatmap`, `contact-matrix`,
+  `variants-on-structure`, `protein-ruler` and `spectrum-ions`.
+
+### Promises this version makes
+
+* **The table is the answer and the frame is a way of reading it.** Every view
+  shows what it draws, row by row, so nothing on screen means one thing in the
+  picture and another in a report.
+* **One biosample per frame.** Tracks from two biosamples are refused rather
+  than averaged, because the average is a picture of neither.
+* **An uncovered position is not a zero.** A CpG no read covered and a residue
+  no peptide covered are drawn as background and named as unmeasured.
+* **A position is not an effect.** A variant on a structure, a guide over a
+  track and an annotated ion are positions; whether anything happened there is
+  a measurement these views do not hold.
+* **An annotation is a mass match, not an identification**, and the search
+  engine's database decided what could be assigned at all.
+* **No frame claims a GPU drew it.** Every frame comes from the deterministic
+  CPU rasteriser, and the window says so beside the file it wrote.
+
+## [2.12.0] - 2026-12-29
+
+### Added
+
+* Multi-omic integration and modelling (module 24), extending module 8: one
+  causal chain through the whole application — effector binding or DNA edit →
+  chromatin state → methylation → transcript → protein → phenotype.
+* `Integration::Chain`: the six levels with the user's own measurements on
+  them, each level naming the assay that measures it, and the levels nobody
+  measured named as not measured.
+* `Integration::Disagreement`: seven rules, each writing one sentence with what
+  the disagreement points at and what would settle it — an edit with no protein
+  change sends the user to the peptide coverage first, a fallen transcript with
+  a steady protein to the half-life, a fallen protein with a steady phenotype
+  to a dose-response.
+* `Integration::Allelic`: expression or methylation per allele, with the
+  phasing question first and reference-mapping bias named as the pattern that
+  looks the same.
+* `Integration::Verification`: durability measured at three levels in parallel,
+  planned or read back from a finished series.
+* `Integration::Threshold`: the protein level a readout turned at, fitted in
+  the system measured.
+* Five commands — `chain`, `disagree`, `allelic`, `verify` and `threshold` —
+  and five windows in an Integration group on the Validation tab.
+* Visual scenarios `causal-chain` and `disagreement-report`.
+
+### Promises this version makes
+
+* **A gap is shown as a gap.** No level is inferred from the one above it.
+* **A disagreement is a finding, not a mistake**, and nothing here decides
+  which of two disagreeing measurements is wrong.
+* **An arrow is not a mechanism.** Two levels moving together is consistent
+  with the chain and with a third thing moving both, and the answer says so
+  even when everything agrees.
+* **A per-allele reading is a phasing result first**, and without phasing there
+  is no allele to attribute anything to.
+* **No threshold, dose or exposure is fitted for a person.** `Threshold.fit`
+  refuses a human system however it is spelled: a model whose subject is a
+  patient is the no-human-dose refusal under another name.
+
 ## [2.11.0] - 2026-12-29
 
 ### Added

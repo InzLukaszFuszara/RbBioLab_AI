@@ -40,6 +40,9 @@ module Visual
       long-read-phasing peptide-coverage-of-the-edit
       variant-fasta epigenetics-pipeline
       product-attributes complement-biomarkers
+      causal-chain disagreement-report
+      browser-tracks methylation-heatmap contact-matrix
+      variants-on-structure protein-ruler spectrum-ions
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -1118,6 +1121,217 @@ module Visual
       harness.finding(text.match?(/we ran|results show/i) ? :ERROR : :INFO,
                       "nothing on screen claims an analysis was carried out")
       harness.expect_text("Peaks", where: "the result title")
+      harness.finish
+    end
+
+    # The multi-track browser: the tracks over one locus in one biosample, each
+    # named with the biosample it belongs to, drawn through the window.
+    def browser_tracks
+      harness = GuiHarness.new("browser-tracks")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :browse,
+                 { cell_type: "HSPC", locus: "5225000-5230000",
+                   layers: "accessibility=5226000-5226400:0.8," \
+                           "methylation=5226100-5226101:0.9,guides=5226110-5226133",
+                   output: File.join(harness.reporter.directory, "locus.png") },
+                 "The tracks over this locus")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      rows = Array(answer&.rows)
+      harness.finding(rows.length == 3 ? :INFO : :ERROR,
+                      "#{rows.length} track(s) listed beside the frame")
+      harness.finding(rows.all? { |row| row[1].to_s == "HSPC" } ? :INFO : :ERROR,
+                      "every track names the biosample it belongs to")
+      harness.finding(text.include?("not of cells or of time") ? :INFO : :ERROR,
+                      "the window says the tracks were measured separately")
+      harness.finding(File.size?(File.join(harness.reporter.directory, "locus.png")) ? :INFO : :ERROR,
+                      "the frame was written where the window said it was")
+      harness.finding(text.match?(/GPU drew|ray.traced/i) ? :ERROR : :INFO,
+                      "nothing on screen claims a GPU drew the frame")
+      harness.expect_text("HSPC", where: "the result title")
+      harness.finish
+    end
+
+    # Amplicon methylation at single-read resolution: the patterns, not a mean.
+    def methylation_heatmap
+      harness = GuiHarness.new("methylation-heatmap")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :heatmap,
+                 { reads: "11111,11111,11111,00000,00000,1.1.1", positions: "1,2,3,4,5",
+                   output: File.join(harness.reporter.directory, "amplicon.png") },
+                 "Methylation read by read")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      rows = Array(answer&.rows)
+      harness.finding(answer&.title.to_s.include?("distinct pattern") ? :INFO : :ERROR,
+                      "the title counts the patterns: #{answer&.title}")
+      honest = !text.match?(/mean|average/i) || text.include?("describes no molecule")
+      harness.finding(honest ? :INFO : :ERROR,
+                      "a mean is mentioned only to say it describes no molecule in the mixture")
+      harness.finding(rows.any? { |row| row[3].to_s == "mixed" } ? :INFO : :WARNING,
+                      "a partly methylated read is called mixed rather than rounded")
+      harness.finding(text.include?("one molecule") ? :INFO : :ERROR,
+                      "the window says a row is one molecule and not a cell")
+      harness.expect_text("pattern", where: "the result title")
+      harness.finish
+    end
+
+    # The contact matrix with its boundaries, its loops and the reach panel.
+    def contact_matrix
+      harness = GuiHarness.new("contact-matrix")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :contacts,
+                 { matrix: "1|0.7|0.1,0.7|1|0.2,0.1|0.2|1",
+                   bins: "5220000,5240000,5260000", bin_size: "20000",
+                   boundaries: "5240000", arcs: "5225000-5262000",
+                   reach_genes: "HBB=5225464-5229395", position: "5226000",
+                   output: File.join(harness.reporter.directory, "contacts.png") },
+                 "Contacts and what is in reach")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      rows = Array(answer&.rows)
+      harness.finding(rows.any? { |row| row.first == "HBB" } ? :INFO : :ERROR,
+                      "the gene in the target's domain is listed in the reach panel")
+      harness.finding(text.include?("average over millions of cells") ? :INFO : :ERROR,
+                      "the window says a matrix is a population average")
+      harness.finding(text.include?("moves when the bin size moves") ? :INFO : :ERROR,
+                      "the window says a boundary is a call at a resolution")
+      harness.finding(File.size?(File.join(harness.reporter.directory, "contacts.png")) ? :INFO : :ERROR,
+                      "the matrix, its boundary and its arc were drawn to a file")
+      harness.expect_text("within reach", where: "the result title")
+      harness.finish
+    end
+
+    # A structure with the patient's variants on it, including the one the
+    # model cannot show.
+    def variants_on_structure
+      harness = GuiHarness.new("variants-on-structure")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :residues,
+                 { structure_file: File.join(EXAMPLES, "1A8O.pdb"),
+                   variant_residues: "A:160:p.Leu160Pro,A:9000",
+                   output: File.join(harness.reporter.directory, "variants.png") },
+                 "The variants on the structure")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      rows = Array(answer&.rows)
+      harness.finding(rows.length == 2 ? :INFO : :ERROR,
+                      "both variants are listed, the drawn one and the undrawable one")
+      harness.finding(rows.any? { |row| row.last.to_s.start_with?("no") } ? :INFO : :ERROR,
+                      "a residue the model does not contain says so rather than disappearing")
+      harness.finding(text.include?("not an effect") ? :INFO : :ERROR,
+                      "the window says a coloured residue is a position, not an effect")
+      harness.finding(text.match?(/stability prediction is made/) ? :INFO : :ERROR,
+                      "the window says no stability prediction is made here")
+      harness.expect_text("variant", where: "the result title")
+      harness.finish
+    end
+
+    # The linear protein: domains, PTMs, epitopes and peptide coverage on one
+    # ruler, answering whether the run could see the edit at all.
+    def protein_ruler
+      harness = GuiHarness.new("protein-ruler")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :linear,
+                 { residue_count: "480", ruler_domains: "kinase=40-300", ptms: "221",
+                   epitopes: "101-115", coverage: "40-120,300-480", edit_region: "121-180",
+                   output: File.join(harness.reporter.directory, "protein.png") },
+                 "The protein on one ruler")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      rows = Array(answer&.rows)
+      harness.finding(answer&.title.to_s.include?("not covered") ? :INFO : :ERROR,
+                      "the title says whether the edited region was covered: #{answer&.title}")
+      harness.finding(rows.map(&:first) == %w[domains ptms epitopes coverage] ? :INFO : :ERROR,
+                      "the four tracks are on screen in one order")
+      harness.finding(text.include?("unmeasured, not unchanged") ? :INFO : :ERROR,
+                      "the window says an uncovered region is unmeasured")
+      harness.finding(text.include?("Changing the protease") ? :INFO : :ERROR,
+                      "the window names the protease as what changes the answer")
+      harness.expect_text("covered", where: "the result title")
+      harness.finish
+    end
+
+    # The spectrum with its b and y ions annotated, and the gaps left visible.
+    def spectrum_ions
+      harness = GuiHarness.new("spectrum-ions")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :ions,
+                 { peaks: "147.1128|2400,262.1397|900,375.2237|400", peptide: "PEPTIDEK",
+                   charge: "1", mass_tolerance: "0.02",
+                   output: File.join(harness.reporter.directory, "spectrum.png") },
+                 "The spectrum, annotated")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      rows = Array(answer&.rows)
+      harness.finding(rows.any? { |row| row.last.to_s.start_with?("yes") } ? :INFO : :ERROR,
+                      "at least one ion matched and says by how much")
+      harness.finding(rows.any? { |row| row.last.to_s == "no" } ? :INFO : :ERROR,
+                      "the ions that did not match are on screen too")
+      harness.finding(text.include?("not an identification") ? :INFO : :ERROR,
+                      "the window says an annotation is a mass match, not an identification")
+      harness.finding(text.include?("absent from the search database") ? :INFO : :ERROR,
+                      "the window says the database decided what could match")
+      harness.expect_text("matched", where: "the result title")
+      harness.finish
+    end
+
+    # The causal chain, through the window's own controls: the levels that were
+    # measured beside the ones that were not, with the gaps shown as gaps.
+    def causal_chain
+      harness = GuiHarness.new("causal-chain")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :chain,
+                 { measurements: "intervention=0.8,transcript=0.3,protein=0.95",
+                   cell_type: "HEK293" }, "The causal chain")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      rows = Array(answer&.rows)
+      harness.finding(rows.length == 6 ? :INFO : :ERROR,
+                      "all six levels are on screen, measured or not (#{rows.length} row(s))")
+      harness.finding(rows.any? { |row| row[1].to_s == "\u2014" } ? :INFO : :ERROR,
+                      "an unmeasured level is drawn as a dash rather than as a number")
+      harness.finding(text.include?("not filled in from the level above") ? :INFO : :ERROR,
+                      "the window says no level is inferred from the one above it")
+      harness.finding(text.include?("not a demonstrated mechanism") ? :INFO : :ERROR,
+                      "the window says an arrow is not a mechanism")
+      harness.finding(text.match?(/\d+(\.\d+)?-fold/) ? :ERROR : :INFO,
+                      "no fold-change is printed anywhere on screen")
+      harness.expect_text("HEK293", where: "the result title")
+      harness.finish
+    end
+
+    # The disagreement report: the sentence two levels read separately never
+    # produce, with what it points at and what would settle it.
+    def disagreement_report
+      harness = GuiHarness.new("disagreement-report")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :disagree,
+                 { measurements: "intervention=0.8,protein=1.0", cell_type: "HEK293" },
+                 "Where the levels disagree")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      rows = Array(answer&.rows)
+      harness.finding(rows.any? ? :INFO : :ERROR,
+                      "#{rows.length} disagreement(s) written out on screen")
+      harness.finding(Array(answer&.columns).include?("SETTLED_BY") ? :INFO : :ERROR,
+                      "each finding says what would settle it: " \
+                      "#{Array(answer&.columns).join(", ")}")
+      harness.finding(rows.flatten.join(" ").include?("peptides do not cover") ? :INFO : :ERROR,
+                      "the peptide-coverage explanation is on screen, not only in the code")
+      harness.finding(text.include?("not a mistake") ? :INFO : :ERROR,
+                      "the window says a disagreement is a finding rather than a mistake")
+      harness.finding(text.include?("decides which measurement to believe") ? :INFO : :ERROR,
+                      "the window does not decide which measurement is wrong")
+      harness.expect_text("disagreement", where: "the result title")
       harness.finish
     end
 

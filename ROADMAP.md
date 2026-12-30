@@ -949,8 +949,8 @@ take the project's own record and say what is missing from it.
 
 ### Window inventory
 
-One row per window, with the commands it covers. A hundred and eighteen commands,
-a hundred and seventeen windows (the nine of v2.1.0, the twelve of v2.3.0 to v2.5.0, the six of v2.6.0, the six of v2.7.0, the five of v2.8.0, the four of v2.9.0, the five of v2.10.0 and the five of v2.11.0 included): the plan began by grouping commands behind shared windows, and the
+One row per window, with the commands it covers. A hundred and twenty-nine commands,
+a hundred and twenty-eight windows (the nine of v2.1.0, the twelve of v2.3.0 to v2.5.0, the six of v2.6.0, the six of v2.7.0, the five of v2.8.0, the four of v2.9.0, the five of v2.10.0, the five of v2.11.0, the five of v2.12.0 and the six of v3.0.0 included): the plan began by grouping commands behind shared windows, and the
 build mostly gave each its own, which is why `Gui::Windows::COVERS` rather than
 this table is what the parity spec reads. The two agree, and a spec checks
 that too.
@@ -1043,6 +1043,17 @@ that too.
 | Sequence liabilities | v2.11.0 | `stability` |
 | Patient biomarkers | v2.11.0 | `biomarkers` |
 | Does the effect hold | v2.11.0 | `durability` |
+| The causal chain | v2.12.0 | `chain` |
+| Where the levels disagree | v2.12.0 | `disagree` |
+| The two alleles apart | v2.12.0 | `allelic` |
+| Does it hold, at three levels | v2.12.0 | `verify` |
+| How much protein was needed | v2.12.0 | `threshold` |
+| The tracks over this locus | v3.0.0 | `browse` |
+| Methylation read by read | v3.0.0 | `heatmap` |
+| Contacts and what is in reach | v3.0.0 | `contacts` |
+| The variants on the structure | v3.0.0 | `residues` |
+| The protein on one ruler | v3.0.0 | `linear` |
+| The spectrum, annotated | v3.0.0 | `ions` |
 
 `gui` and `help` have no window of their own: the first is how the window
 starts and the second is the command line's own summary.
@@ -1435,7 +1446,7 @@ say that an attribute is within limits: limits are the sponsor's and the
 regulator's, and the application reports the measurement and what it was
 compared against.
 
-## v2.12.0 — Multi-omic integration and modelling
+## v2.12.0 — Multi-omic integration and modelling (released)
 
 Module 24, extending module 8. One causal chain through the whole application:
 
@@ -1456,7 +1467,24 @@ Module 24, extending module 8. One causal chain through the whole application:
   v0.8 and stays out
 * **[V]** `causal-chain`, `disagreement-report`
 
-## v3.0.0 — The interface the data needs
+**What shipped.** `Integration::Chain` places the user's own measurements on
+the six levels and names the gaps as gaps. `Integration::Disagreement` applies
+seven rules and writes one sentence per finding, with what it points at and
+what would settle it. `Integration::Allelic` reads expression or methylation
+per allele and leads with the phasing question. `Integration::Verification`
+plans durability at three levels in parallel and reads a finished series back.
+`Integration::Threshold` fits the protein level a readout turned at and
+**refuses a human system by name**. Commands `chain`, `disagree`, `allelic`,
+`verify` and `threshold`, with five windows in an Integration group of the
+Validation tab.
+
+**What it does not do.** It does not decide which of two disagreeing
+measurements is wrong, it does not infer a level nobody measured, and it fits
+no threshold, dose or exposure for a person: a QSP model whose subject is a
+patient is the no-human-dose refusal under another name, and `Threshold.fit`
+raises a refusal for a human system however it is spelled.
+
+## v3.0.0 — The interface the data needs (released)
 
 Module 25, extending module 13. The genome browser stops being an extra and
 becomes the main instrument, which is a large enough change to the shape of
