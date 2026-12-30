@@ -41,6 +41,7 @@ module Visual
       variant-fasta epigenetics-pipeline
       product-attributes complement-biomarkers
       causal-chain disagreement-report
+      untouched-dropdown
       browser-tracks methylation-heatmap contact-matrix
       variants-on-structure protein-ruler spectrum-ions
     ].freeze
@@ -1121,6 +1122,33 @@ module Visual
       harness.finding(text.match?(/we ran|results show/i) ? :ERROR : :INFO,
                       "nothing on screen claims an analysis was carried out")
       harness.expect_text("Peaks", where: "the result title")
+      harness.finish
+    end
+
+    # A window run with its dropdowns untouched. Until v3.1.0 an optional list
+    # answered for the user: the biodistribution window sent "restriction",
+    # the first entry of the assembly routes, as the route a vector was given
+    # by. This scenario presses Run with nothing typed and reads what came
+    # back, which is the only way to see what a field really sends.
+    def untouched_dropdown
+      harness = GuiHarness.new("untouched-dropdown")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:delivery)
+      run_window(harness, :biodistribution, {}, "Biodistribution")
+      answer = harness.window.result
+      title = answer&.title.to_s
+      harness.finding(title.include?("intravenous") ? :INFO : :ERROR,
+                      "the untouched window reported the route it shows: #{title}")
+      harness.finding(title.match?(/restriction|golden_gate|gibson/) ? :ERROR : :INFO,
+                      "no assembly route reached a question about giving a vector")
+      form = RbBioLab::Gui::DeliveryWindows.form(:biodistribution, RbBioLab::Gui::Document.new)
+      harness.finding(form.value(:administration) == "intravenous" ? :INFO : :ERROR,
+                      "the field shows the value it sends before anything is pressed")
+      strategy = RbBioLab::Gui::DesignWindows.form(:strategy, RbBioLab::Gui::Document.new)
+      not_stated = strategy.value(:zygosity) == RbBioLab::Parameters::NOT_STATED
+      harness.finding(not_stated ? :INFO : :ERROR,
+                      "a field with no safe answer shows \"not stated\" rather than a guess")
+      harness.expect_text("intravenous", where: "the result title")
       harness.finish
     end
 

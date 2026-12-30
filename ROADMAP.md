@@ -1505,6 +1505,23 @@ the application to be a major version.
   are what the instanced Vulkan pipeline was for, and the visual suite grows a
   scenario per view
 
+## v3.1.0 — What an untouched dropdown sends (released)
+
+The last item owed from the planned scope, listed in PR 42 and carried since
+v1.2.0: an optional dropdown with no declared default selects its first entry
+and sends it as though it had been chosen.
+
+* **[G]** Every optional choice field declares the value it will send, and the
+  value is the one the window's own code already used for an empty field
+* **[G]** Where no value is a safe answer — the zygosity, the donor, the kind
+  of study — the field offers `Parameters::NOT_STATED` and the command is
+  given nothing, as it was before anyone touched the window
+* **[G]** Three fields that were offering the wrong list are corrected:
+  `--administration` for the route a vector was given by, `--workflow-engine`
+  for a pipeline's runner, `--lnp-payload` for what a particle carries
+* **[V]** `untouched-dropdown`: a window run with nothing typed into it
+* **[T]** A spec over every window, so the next one cannot reintroduce it
+
 ## Safety, ethics and law: what modules 14 to 25 add
 
 Extends module 10, and these are conditions of release for the versions above,

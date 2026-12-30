@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 require_relative "errors"
+require_relative "parameters/not_stated"
 require_relative "parameters/sequence"
 require_relative "parameters/construct"
 require_relative "parameters/laboratory"
@@ -111,15 +112,27 @@ module RbBioLab
       case parameter[:kind]
       when :integer then integer(parameter, text)
       when :float then float(parameter, text)
-      when :list then list(text)
-      when :integer_list then list(text).map { |value| integer(parameter, value) }
-      when :float_list then list(text).map { |value| float(parameter, value) }
       when :pairs then pairs(text)
       when :float_pairs then pairs(text).transform_values { |value| float(parameter, value) }
       when :flag then !text.nil? && text != false
+      when :choice then choice(text)
+      else convert_list(parameter, text)
+      end
+    end
+
+    # The list kinds, and anything else, which is the text as it was typed.
+    def convert_list(parameter, text)
+      case parameter[:kind]
+      when :list then list(text)
+      when :integer_list then list(text).map { |value| integer(parameter, value) }
+      when :float_list then list(text).map { |value| float(parameter, value) }
       else text
       end
     end
+
+    # What a dropdown sends: the value chosen, or nothing where the field says
+    # the user has not answered. See Parameters::NOT_STATED.
+    def choice(text) = text.to_s == NOT_STATED ? nil : text
 
     # A whole number, or a refusal naming the flag it came from.
     def integer(parameter, text)

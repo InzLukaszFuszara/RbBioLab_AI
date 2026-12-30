@@ -48,11 +48,14 @@ module RbBioLab
         { key: :insert_sequence, flag: "--insert-sequence", arg: "BASES", kind: :bases,
           help: "bases to insert" },
         { key: :enzymes, flag: "--enzymes", arg: "LIST", kind: :list, help: "restriction enzymes" },
+        # Restriction cloning is what the window assembles with when the
+        # field is left alone, so that is what the field shows.
         { key: :route, flag: "--route", arg: "NAME", kind: :choice,
-          choices: %w[restriction golden_gate gibson],
+          choices: %w[restriction golden_gate gibson], default: "restriction",
           help: "restriction, golden_gate or gibson" },
         { key: :purpose, flag: "--purpose", arg: "NAME", kind: :choice,
-          choices: %w[pcr qpcr sanger ngs], help: "pcr, qpcr, sanger or ngs" },
+          choices: %w[pcr qpcr sanger ngs], default: "pcr",
+          help: "pcr, qpcr, sanger or ngs" },
         { key: :keep, flag: "--keep", arg: "LIST", kind: :list,
           help: "codon indices to leave alone" },
         { key: :min_codons, flag: "--min-codons", arg: "N", kind: :integer,
@@ -81,9 +84,17 @@ module RbBioLab
       # Payloads, vectors, ex-vivo reactions and the animal a dose is for.
       DELIVERY = [
         { key: :payload, flag: "--payload", arg: "NAME", kind: :choice,
-          choices: %w[rnp mrna plasmid], help: "rnp, mrna or plasmid" },
+          choices: %w[rnp mrna plasmid], default: "rnp", help: "rnp, mrna or plasmid" },
+        # An LNP carries RNA, and the three cargoes it can carry are not the
+        # three a payload plan compares, so the field is its own.
+        { key: :lnp_payload, flag: "--lnp-payload", arg: "NAME", kind: :choice,
+          choices: %w[mrna_sgrna mrna sgrna], default: "mrna_sgrna",
+          help: "what the particle carries: mrna, sgrna or both" },
+        # A donor is a fact about the experiment, not a setting: where a window
+        # only reports what it was given, the field says nothing until told.
         { key: :donor, flag: "--donor", arg: "NAME", kind: :choice,
-          choices: %w[ssodn none], help: "donor carried on a gold particle" },
+          choices: [Parameters::NOT_STATED, "ssodn", "none"].freeze,
+          default: Parameters::NOT_STATED, help: "donor carried on a gold particle" },
         { key: :tissue, flag: "--tissue", arg: "NAME", kind: :text,
           help: "tissue the vector must reach" },
         { key: :serotype, flag: "--serotype", arg: "NAME", kind: :text,
@@ -99,9 +110,15 @@ module RbBioLab
           help: "TISSUE=VALUE pairs you measured" },
         { key: :weight, flag: "--weight", arg: "KG", kind: :float, help: "one animal's weight" },
         { key: :level, flag: "--level", arg: "NAME", kind: :choice, choices: %w[low mid high],
-          help: "low, mid or high in the published range" },
+          default: "mid", help: "low, mid or high in the published range" },
+        # The route a vector was given by, which decides which published study
+        # the biodistribution comes from. The assembly route is +--route+ and
+        # means something else entirely.
+        { key: :administration, flag: "--administration", arg: "NAME", kind: :choice,
+          choices: %w[intravenous intramuscular subretinal intracerebral local],
+          default: "intravenous", help: "how the vector was given to the animal" },
         { key: :jurisdiction, flag: "--jurisdiction", arg: "CODE", kind: :choice,
-          choices: %w[pl eu], help: "pl or eu, for the regulatory path" }
+          choices: %w[pl eu], default: "pl", help: "pl or eu, for the regulatory path" }
       ].freeze
 
       # Every parameter declared here.

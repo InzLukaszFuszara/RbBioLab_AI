@@ -31,14 +31,19 @@ module RbBioLab
       ASKS = {
         payload: { keys: %i[payload nuclease cargo], required: [] },
         aav: { keys: %i[cargo tissue serotype], required: %i[tissue] },
-        lnp: { keys: %i[tissue payload], required: [] },
+        lnp: { keys: %i[tissue lnp_payload], required: [] },
         gold: { keys: %i[tissue donor species weight], required: [] },
         integrating: { keys: %i[vector cell_type copies], required: %i[vector cell_type] },
         electroporation: { keys: %i[cell_type cell_count intent], required: %i[cell_type] },
         animal_dose: { keys: %i[species serotype weight level intent], required: %i[species] },
-        biodistribution: { keys: %i[serotype route species tissues], required: [] },
+        biodistribution: { keys: %i[serotype administration species tissues], required: [] },
         regulatory_path: { keys: %i[jurisdiction gene cell_type], required: [] }
       }.freeze
+
+      # Where the window's own answer differs from what the field declares. A
+      # gold particle is built around a donor, so that window starts with the
+      # ssODN the published study used rather than with "not stated".
+      DEFAULTS = { gold: { donor: "ssodn" } }.freeze
 
       module_function
 
@@ -56,7 +61,7 @@ module RbBioLab
         asks = ASKS.fetch(id.to_sym)
         form = Form.new(id.to_sym, asks[:keys], required: asks[:required])
         asks[:keys].each do |key|
-          value = document[key]
+          value = document[key] || DEFAULTS.dig(id.to_sym, key)
           form.set(key, value) unless value.nil?
         end
         form
@@ -102,7 +107,7 @@ module RbBioLab
       def run_lnp(_document, values)
         formulation = RbBioLab::Delivery::Lnp.compose(
           (values[:tissue] || "liver").to_sym,
-          payload: (values[:payload] || "mrna_sgrna").to_sym
+          payload: (values[:lnp_payload] || "mrna_sgrna").to_sym
         )
         rows = formulation.molar_ratio.map { |role, percent| [role, format("%.1f %%", percent)] }
         Result.table("#{formulation.size_nm} nm, given by #{formulation.route}",
@@ -185,7 +190,7 @@ module RbBioLab
         return measured_tissues(values, species) if values[:tissues]
 
         report = RbBioLab::Delivery::Biodistribution.report(
-          values[:serotype] || "AAV8", route: (values[:route] || "intravenous").to_sym,
+          values[:serotype] || "AAV8", route: (values[:administration] || "intravenous").to_sym,
                                        species: species
         )
         rows = report.tissues.map { |tissue| [tissue.rank, tissue.name, tissue.note] }

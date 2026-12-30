@@ -39,7 +39,7 @@ module RbBioLab
       def command_lnp(options)
         target = options[:tissue] || "liver"
         formulation = RbBioLab::Delivery::Lnp.compose(target.to_sym,
-                                                      payload: (options[:payload] || "mrna_sgrna").to_sym)
+                                                      payload: (options[:lnp_payload] || "mrna_sgrna").to_sym)
         formulation.molar_ratio.each do |role, percent|
           @out.puts(format("LIPID       %-12s %5.1f %%", role, percent))
         end
@@ -134,7 +134,7 @@ module RbBioLab
         return print_measured_tissues(options, species) if options[:tissues]
 
         report = RbBioLab::Delivery::Biodistribution.report(
-          options[:serotype] || "AAV8", route: (options[:route] || "intravenous").to_sym,
+          options[:serotype] || "AAV8", route: (options[:administration] || "intravenous").to_sym,
                                         species: species
         )
         @out.puts("VECTOR      #{report.vector} by #{report.route} in #{report.species}")
