@@ -40,6 +40,7 @@ module Visual
       long-read-phasing peptide-coverage-of-the-edit
       variant-fasta epigenetics-pipeline
       product-attributes complement-biomarkers
+      causal-chain disagreement-report
     ].freeze
 
     # Scenarios that capture from the renderer, with no window.
@@ -1118,6 +1119,59 @@ module Visual
       harness.finding(text.match?(/we ran|results show/i) ? :ERROR : :INFO,
                       "nothing on screen claims an analysis was carried out")
       harness.expect_text("Peaks", where: "the result title")
+      harness.finish
+    end
+
+    # The causal chain, through the window's own controls: the levels that were
+    # measured beside the ones that were not, with the gaps shown as gaps.
+    def causal_chain
+      harness = GuiHarness.new("causal-chain")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :chain,
+                 { measurements: "intervention=0.8,transcript=0.3,protein=0.95",
+                   cell_type: "HEK293" }, "The causal chain")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      rows = Array(answer&.rows)
+      harness.finding(rows.length == 6 ? :INFO : :ERROR,
+                      "all six levels are on screen, measured or not (#{rows.length} row(s))")
+      harness.finding(rows.any? { |row| row[1].to_s == "\u2014" } ? :INFO : :ERROR,
+                      "an unmeasured level is drawn as a dash rather than as a number")
+      harness.finding(text.include?("not filled in from the level above") ? :INFO : :ERROR,
+                      "the window says no level is inferred from the one above it")
+      harness.finding(text.include?("not a demonstrated mechanism") ? :INFO : :ERROR,
+                      "the window says an arrow is not a mechanism")
+      harness.finding(text.match?(/\d+(\.\d+)?-fold/) ? :ERROR : :INFO,
+                      "no fold-change is printed anywhere on screen")
+      harness.expect_text("HEK293", where: "the result title")
+      harness.finish
+    end
+
+    # The disagreement report: the sentence two levels read separately never
+    # produce, with what it points at and what would settle it.
+    def disagreement_report
+      harness = GuiHarness.new("disagreement-report")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:validation)
+      run_window(harness, :disagree,
+                 { measurements: "intervention=0.8,protein=1.0", cell_type: "HEK293" },
+                 "Where the levels disagree")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.notes)).join(" ")
+      rows = Array(answer&.rows)
+      harness.finding(rows.any? ? :INFO : :ERROR,
+                      "#{rows.length} disagreement(s) written out on screen")
+      harness.finding(Array(answer&.columns).include?("SETTLED_BY") ? :INFO : :ERROR,
+                      "each finding says what would settle it: " \
+                      "#{Array(answer&.columns).join(", ")}")
+      harness.finding(rows.flatten.join(" ").include?("peptides do not cover") ? :INFO : :ERROR,
+                      "the peptide-coverage explanation is on screen, not only in the code")
+      harness.finding(text.include?("not a mistake") ? :INFO : :ERROR,
+                      "the window says a disagreement is a finding rather than a mistake")
+      harness.finding(text.include?("decides which measurement to believe") ? :INFO : :ERROR,
+                      "the window does not decide which measurement is wrong")
+      harness.expect_text("disagreement", where: "the result title")
       harness.finish
     end
 

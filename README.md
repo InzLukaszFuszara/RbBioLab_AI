@@ -193,6 +193,29 @@ not a rate. `durability` turns the epigenetic question into the five things
 that decide it, and the interval you measured over is the claim: nothing here is
 permanent.
 
+Put the levels side by side and read the disagreements:
+
+```sh
+bin/rbbiolab chain     --measurements intervention=0.8,transcript=0.3,protein=0.95 \
+  --cell-type HEK293
+bin/rbbiolab disagree  --measurements intervention=0.8,protein=1.0 --cell-type HEK293
+bin/rbbiolab allelic   --edited-allele 1 --other-allele 4 --phased
+bin/rbbiolab verify    --levels methylation,transcript,protein --time-points 0,14,28
+bin/rbbiolab threshold --response 1.0=1.0,0.6=0.9,0.4=0.5,0.2=0.1 --model-system mouse
+```
+
+The chain is drawn so that the disagreements become visible, because a
+disagreement between two levels is a finding: an edit in most molecules with an
+unchanged protein points at an allele that escapes decay, a protein with a long
+half-life, or an assay whose peptides never covered the edited region — and
+`disagree` sends you to the last of those first, because it is the cheapest to
+check and the only one that invalidates the measurement instead of explaining
+it. Nothing decides which of two disagreeing measurements is wrong; that needs a
+third assay rather than an argument. `threshold` fits the protein level your
+readout turned at in the system you measured, and refuses a human system by
+name: a model whose subject is a patient is the no-human-dose refusal under
+another name.
+
 Search a whole genome for off-targets, including the sites that only pair by
 looping a base out:
 
@@ -487,7 +510,7 @@ to the network.
 ## Documentation
 
 * [KNOWLEDGE.md](KNOWLEDGE.md) — project rules and the description of every function in the roadmap and the visual-test system
-* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v2.11.0, built and documented, then
+* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v2.12.0, built and documented, then
   two plans: the complete GUI (every command of the command line mapped to the
   window that covers it) and the scope extension of modules 14 to 25
   (v2.1.0 → v3.0.0: chromatin, the epigenome, the proteome and the pipelines

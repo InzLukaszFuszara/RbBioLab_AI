@@ -270,6 +270,19 @@ module RbBioLab
                   action: "app.product-biomarkers" },
                 { id: :durability, label: "Does the effect hold",
                   action: "app.product-durability" }
+              ] },
+            { label: "Integration",
+              commands: [
+                { id: :chain, label: "The causal chain",
+                  action: "app.integration-chain" },
+                { id: :disagree, label: "Where the levels disagree",
+                  action: "app.integration-disagree" },
+                { id: :allelic, label: "The two alleles apart",
+                  action: "app.integration-allelic" },
+                { id: :verify, label: "Does it hold, at three levels",
+                  action: "app.integration-verify" },
+                { id: :threshold, label: "How much protein was needed",
+                  action: "app.integration-threshold" }
               ] }
           ]
         },

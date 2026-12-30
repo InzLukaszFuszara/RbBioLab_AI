@@ -9,6 +9,46 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-29
+
+### Added
+
+* Multi-omic integration and modelling (module 24), extending module 8: one
+  causal chain through the whole application — effector binding or DNA edit →
+  chromatin state → methylation → transcript → protein → phenotype.
+* `Integration::Chain`: the six levels with the user's own measurements on
+  them, each level naming the assay that measures it, and the levels nobody
+  measured named as not measured.
+* `Integration::Disagreement`: seven rules, each writing one sentence with what
+  the disagreement points at and what would settle it — an edit with no protein
+  change sends the user to the peptide coverage first, a fallen transcript with
+  a steady protein to the half-life, a fallen protein with a steady phenotype
+  to a dose-response.
+* `Integration::Allelic`: expression or methylation per allele, with the
+  phasing question first and reference-mapping bias named as the pattern that
+  looks the same.
+* `Integration::Verification`: durability measured at three levels in parallel,
+  planned or read back from a finished series.
+* `Integration::Threshold`: the protein level a readout turned at, fitted in
+  the system measured.
+* Five commands — `chain`, `disagree`, `allelic`, `verify` and `threshold` —
+  and five windows in an Integration group on the Validation tab.
+* Visual scenarios `causal-chain` and `disagreement-report`.
+
+### Promises this version makes
+
+* **A gap is shown as a gap.** No level is inferred from the one above it.
+* **A disagreement is a finding, not a mistake**, and nothing here decides
+  which of two disagreeing measurements is wrong.
+* **An arrow is not a mechanism.** Two levels moving together is consistent
+  with the chain and with a third thing moving both, and the answer says so
+  even when everything agrees.
+* **A per-allele reading is a phasing result first**, and without phasing there
+  is no allele to attribute anything to.
+* **No threshold, dose or exposure is fitted for a person.** `Threshold.fit`
+  refuses a human system however it is spelled: a model whose subject is a
+  patient is the no-human-dose refusal under another name.
+
 ## [2.11.0] - 2026-12-29
 
 ### Added
