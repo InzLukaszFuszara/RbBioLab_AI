@@ -113,7 +113,7 @@ module RbBioLab
         "The size here is geometry, not a measurement: it is what two cuts and a clean " \
         "join would leave.",
         "No rate is given. How often the deletion allele is recovered depends on the " \
-        "plant, the delivery and the screen.",
+        "organism, the delivery and the screen.",
         "Sequence the junction. An amplicon of the expected length is consistent with " \
         "the deletion and also with an inversion of the same fragment."
       ].freeze

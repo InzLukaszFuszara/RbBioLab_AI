@@ -9,6 +9,47 @@ Documentation in this file is licensed under CC BY-SA 4.0
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-30
+
+Five published farm-animal projects, run through the window from the first
+button to the last on loci fetched in that run, and module 27, which holds the
+questions an animal locus asks that a cell-culture locus does not.
+
+### Added
+
+- `RbBioLab::Livestock::Breeds` — the five farm reference genomes with the
+  breed, the sex and the generation length of the animal each assembly was
+  built from, and the note that the ovine reference already carries R171.
+  Any species that is not one of the five is refused by name.
+- `RbBioLab::Livestock::Haplotype` — one guide against the variants that
+  segregate around it, answered as breaks the PAM, in the seed, in the
+  PAM-distal tail, or outside.
+- `RbBioLab::Livestock::Founder` — three routes into an animal (zygote
+  injection, edited primordial germ cells, somatic-cell nuclear transfer),
+  what the first animal is, and the seven things still owed before there is a
+  line. No efficiency, no number of founders, no timetable.
+- `RbBioLab::Livestock::Carriers` — the published carrier surveys of four
+  disease alleles, reported one by one with breed, country and number of
+  animals, plus carrier and allele frequency from the user's own genotype
+  counts over their own denominator.
+- Commands `herds`, `variation`, `founder` and `carriers`, and a Livestock
+  group of four windows on the Design tab.
+- Five tutorials in `docs/tutorials/` (pig CD163, chicken SLC9A1, cattle
+  ITGB2, ovine PRNP, cattle SLC35A3) with 25 screenshots from the running
+  window, `features/livestock_projects.feature`, and the visual scenarios
+  `stock-pig-exon`, `stock-chicken-donor`, `stock-cattle-baseedit`,
+  `stock-sheep-haplotype` and `stock-cattle-pegrna`.
+- `tools/fetch_livestock_examples.rb` and `examples/livestock/`: six fetched
+  records and two disease alleles derived from them by the single documented
+  substitution, with the derivation in `provenance.json`.
+- The tutorials site now carries all ten projects, in two groups.
+
+### Fixed
+
+- A note written for the crop module was printed verbatim when the same
+  paired-deletion window was used on an animal locus: it said a recovery rate
+  depends on "the plant". It now says the organism.
+
 ## [3.4.0] - 2026-12-30
 
 Five published crop-disease projects, run through the window from the first

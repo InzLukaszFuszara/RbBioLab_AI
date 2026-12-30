@@ -23,6 +23,7 @@ require_relative "product_windows"
 require_relative "integration_windows"
 require_relative "browser_windows"
 require_relative "crop_windows"
+require_relative "livestock_windows"
 
 module RbBioLab
   module Gui
@@ -40,7 +41,8 @@ module RbBioLab
                 MarkWindows, ProteomeWindows, EngineeringWindows,
                 ConsequenceWindows, ImmunityWindows, MultiomicWindows,
                 AnalysisWindows, ProductWindows, IntegrationWindows,
-                BrowserWindows, CropWindows].freeze
+                BrowserWindows, CropWindows,
+                LivestockWindows].freeze
 
       # Which command of the command line each window carries out. This is the
       # parity contract of v2.0.0: every command in +CLI::COMMANDS+ appears
@@ -95,6 +97,8 @@ module RbBioLab
         verify: %w[verify], threshold: %w[threshold],
         browse: %w[browse], heatmap: %w[heatmap], contacts: %w[contacts],
         residues: %w[residues], linear: %w[linear], ions: %w[ions],
+        herds: %w[herds], variation: %w[variation], founder: %w[founder],
+        carriers: %w[carriers],
         crop_genomes: %w[genomes], homoeologs: %w[homoeologs],
         excise: %w[excise], binding_elements: %w[ebe]
       }.freeze

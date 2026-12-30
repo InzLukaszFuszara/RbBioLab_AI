@@ -45,6 +45,8 @@ module Visual
       browser-tracks methylation-heatmap contact-matrix
       crop-rice-promoter crop-wheat-homoeologs crop-tomato-deletion
       crop-cassava-consequence crop-banana-ebsv
+      stock-pig-exon stock-chicken-donor stock-cattle-baseedit
+      stock-sheep-haplotype stock-cattle-pegrna
       variants-on-structure protein-ruler spectrum-ions
     ].freeze
 
@@ -60,6 +62,9 @@ module Visual
 
     # Directory holding the crop loci the five crop scenarios work on.
     CROPS = File.expand_path("../../examples/crops", __dir__)
+
+    # Directory holding the farm loci the five livestock scenarios work on.
+    LIVESTOCK = File.expand_path("../../examples/livestock", __dir__)
 
     module_function
 
@@ -2317,6 +2322,193 @@ module Visual
       harness.finish
     end
 
+    # Pig, PRRS: two guides in the flanking introns, the exon that encodes one
+    # domain gone, and the rest of the protein still made.
+    def stock_pig_exon
+      harness = GuiHarness.new("stock-pig-exon")
+      open_stock(harness, "pig_CD163_exon7.fa")
+      reveal_stock_command(harness, :herds, "Farm genomes")
+      press_now(harness, :herds, "Farm genomes")
+      pig = Array(harness.window.result&.rows).find { |row| row.first == "pig" }
+      harness.finding(pig&.fetch(2) == "Duroc" ? :INFO : :ERROR,
+                      "the genome table names the breed behind the pig assembly: #{pig.inspect}")
+      harness.window.reveal_command(:excise)
+      run_window(harness, :excise,
+                 { left_spacer: "GAATCGGCTAAGCCCACTGT",
+                   right_spacer: "CCCATGCCATGAAGAGGGTA" },
+                 "Paired deletion between the published guides")
+      answer = harness.window.result
+      lines = Array(answer&.rows).flatten.join(" ")
+      harness.finding(answer&.title.to_s.include?("486 bp removed") ? :INFO : :ERROR,
+                      "the two published guides are both sites of the fetched locus and the " \
+                      "geometry between them is reported: #{answer&.title}")
+      harness.finding(answer&.title.to_s.include?("whole number of codons") ? :INFO : :ERROR,
+                      "the window says the deletion is a whole number of codons, which is why " \
+                      "the rest of the protein is still made")
+      harness.finding(lines.include?("opposite orientation") ? :INFO : :ERROR,
+                      "the inversion is named beside the deletion")
+      harness.expect_text("bp removed", where: "the result title")
+      harness.window.reveal_command(:founder)
+      run_window(harness, :founder, { species: "pig" }, "What the first animals are")
+      plan = harness.window.result
+      owed = Array(plan&.rows).flatten.join(" ")
+      harness.finding(plan&.title.to_s.include?("mosaic") ? :INFO : :ERROR,
+                      "the founder window says an injected zygote gives a mosaic: #{plan&.title}")
+      harness.finding(owed.include?("genotype the offspring") ? :INFO : :ERROR,
+                      "transmission is on the list of what is still owed")
+      harness.finish
+    end
+
+    # Chicken, avian leukosis J: one codon removed from the receptor by a
+    # single-stranded donor, and resistance only in homozygotes.
+    def stock_chicken_donor
+      harness = GuiHarness.new("stock-chicken-donor")
+      open_stock(harness, "chicken_SLC9A1_W38.fa")
+      reveal_stock_command(harness, :herds, "Farm genomes")
+      press_now(harness, :herds, "Farm genomes")
+      bird = Array(harness.window.result&.rows).find { |row| row.first == "chicken" }
+      harness.finding(bird&.fetch(2).to_s.include?("broiler") ? :INFO : :ERROR,
+                      "the reference is named as one haplotype of one bird: #{bird.inspect}")
+      codon = harness.window.document.sequence.to_s
+                     .index("GCCGACGCCACGCGTGTCTCCGAGCCCACC") + 30
+      harness.finding(harness.window.document.sequence.to_s[codon, 3] == "TGG" ? :INFO : :ERROR,
+                      "the codon at #{codon} is the tryptophan the paper removed")
+      harness.window.select_ribbon_tab(:construct)
+      harness.window.reveal_command(:donor)
+      run_window(harness, :donor,
+                 { spacer: "TCCCCACGGCTGCTCCCAGG", position: codon.to_s, delete: "3" },
+                 "A donor that removes one codon")
+      answer = harness.window.result
+      text = ([answer&.title] + Array(answer&.rows).flatten + Array(answer&.notes)).join(" ")
+      harness.finding(text.include?("GAGCCCACCGAGCAGCCGTGG") ? :INFO : :ERROR,
+                      "the donor reads through the deletion with that codon gone")
+      harness.finding(text.include?("ssODN") ? :INFO : :ERROR,
+                      "the donor is offered as a single-stranded oligo, as the paper used")
+      harness.expect_text("ssODN", where: "the donor format")
+      harness.window.select_ribbon_tab(:design)
+      harness.window.reveal_command(:founder)
+      run_window(harness, :founder,
+                 { founder_route: "primordial_germ_cells", species: "chicken" },
+                 "Edited germ cells, then a bird")
+      plan = harness.window.result
+      owed = ([plan&.title] + Array(plan&.rows).flatten).join(" ")
+      harness.finding(owed.include?("germ-line chimaera") ? :INFO : :ERROR,
+                      "the window says the founder is a chimaera that has to be bred")
+      harness.finish
+    end
+
+    # Cattle, BLAD: the allele is one base, the correction is one base, and
+    # what decides the design is the base beside it.
+    def stock_cattle_baseedit
+      harness = GuiHarness.new("stock-cattle-baseedit")
+      open_stock(harness, "cattle_ITGB2_BLAD_allele.fa")
+      codon = harness.window.document.sequence.to_s
+                     .index("ACCTTCCGGAGGGCCAAGGGCTACCCCATC") + 30
+      harness.finding(harness.window.document.sequence.to_s[codon, 3] == "GGC" ? :INFO : :ERROR,
+                      "the open allele carries glycine at codon 128, the BLAD residue")
+      reveal_stock_command(harness, :carriers, "Carrier surveys")
+      run_window(harness, :carriers, { disease_allele: "blad", genotypes: "184,16,0" },
+                 "How common the allele is")
+      surveys = harness.window.result
+      harness.finding(Array(surveys&.rows).length == 2 ? :INFO : :ERROR,
+                      "the published surveys are listed one by one: " \
+                      "#{Array(surveys&.rows).map(&:first).join(", ")}")
+      harness.finding(Array(surveys&.notes).join(" ").include?("carrier frequency 8.0%") ? :INFO : :ERROR,
+                      "the window works the user's own counts out over their denominator")
+      harness.window.select_ribbon_tab(:design)
+      harness.window.reveal_command(:base_editor)
+      run_window(harness, :base_editor,
+                 { position: (codon + 1).to_s, from: "G", to: "A", top: "4" },
+                 "Base editors for the correction")
+      answer = harness.window.result
+      rows = Array(answer&.rows)
+      harness.finding(rows.any? ? :INFO : :ERROR,
+                      "#{rows.length} base-editor design(s) for restoring aspartate 128")
+      harness.finding(rows.map { |row| row[2].to_s }.uniq == ["minus"] ? :INFO : :ERROR,
+                      "every design puts the guide on the minus strand, because the editable " \
+                      "base is the C of the other strand")
+      harness.finding(rows.map { |row| row[4].to_s }.uniq == ["1"] ? :INFO : :WARNING,
+                      "one bystander sits in the window beside the intended base")
+      harness.expect_text("Base editors", where: "the result title")
+      harness.window.reveal_command(:bystanders)
+      harness.finish
+    end
+
+    # Sheep, scrapie: the reference assembly carries the resistant residue
+    # itself, and the codons that segregate sit inside the guide.
+    def stock_sheep_haplotype
+      harness = GuiHarness.new("stock-sheep-haplotype")
+      open_stock(harness, "sheep_PRNP_ARQ_mrna.fa")
+      reveal_stock_command(harness, :herds, "Farm genomes")
+      press_now(harness, :herds, "Farm genomes")
+      notes = Array(harness.window.result&.notes).join(" ")
+      harness.finding(notes.include?("codon 171") ? :INFO : :ERROR,
+                      "the genome table warns that the ovine reference already carries R171")
+      orf = harness.window.document.sequence.to_s.index("ATGGTGAAAAG")
+      codons = { 136 => orf + 405, 154 => orf + 459, 171 => orf + 510 }
+      harness.window.reveal_command(:variation)
+      run_window(harness, :variation,
+                 { spacer: "TGGTTACTATACTGATCCAC",
+                   segregating: codons.map { |number, at| "codon #{number}=#{at}" }.join(",") },
+                 "The breed's own variants in this guide")
+      answer = harness.window.result
+      rows = Array(answer&.rows)
+      seed = rows.find { |row| row[2] == "in_seed" }
+      harness.finding(seed&.first == "codon 171" ? :INFO : :ERROR,
+                      "codon 171 sits in the seed of the guide that nicks beside it: #{seed.inspect}")
+      outside = rows.select { |row| row[2] == "outside" }.map(&:first)
+      harness.finding(outside.sort == ["codon 136", "codon 154"] ? :INFO : :ERROR,
+                      "the codons out of reach are reported as outside, not as safe")
+      harness.expect_text("seed", where: "the result title")
+      said = Array(answer&.notes).join(" ").include?("reference assembly is one animal")
+      harness.finding(said ? :INFO : :ERROR, "the window says the reference is one animal")
+      harness.window.reveal_command(:base_editor)
+      run_window(harness, :base_editor,
+                 { position: (orf + 511).to_s, from: "A", to: "G", top: "3" },
+                 "Adenine editors for Q171R")
+      editors = harness.window.result
+      harness.finding(Array(editors&.rows).any? ? :INFO : :WARNING,
+                      "#{Array(editors&.rows).length} adenine-editor design(s) for the change " \
+                      "from glutamine to arginine")
+      harness.finish
+    end
+
+    # Cattle, complex vertebral malformation: the correction is a transversion,
+    # which is where base editing stops and prime editing starts.
+    def stock_cattle_pegrna
+      harness = GuiHarness.new("stock-cattle-pegrna")
+      open_stock(harness, "cattle_SLC35A3_CVM_allele.fa")
+      codon = harness.window.document.sequence.to_s
+                     .index("GCTGGCTCACAATTTGTAGGTCTCATGGCA") + 30
+      harness.finding(harness.window.document.sequence.to_s[codon, 3] == "TTT" ? :INFO : :ERROR,
+                      "the open allele carries phenylalanine at codon 180, the CVM residue")
+      reveal_stock_command(harness, :herds, "Farm genomes")
+      harness.window.select_ribbon_tab(:design)
+      harness.window.reveal_command(:base_editor)
+      run_window(harness, :base_editor, { position: codon.to_s, from: "T", to: "G" },
+                 "Base editors, which cannot make this change")
+      refused = harness.window.result
+      harness.finding(Array(refused&.rows).empty? ? :INFO : :ERROR,
+                      "no base editor is offered for a transversion: " \
+                      "#{Array(refused&.rows).length} row(s)")
+      harness.window.reveal_command(:prime_editor)
+      run_window(harness, :prime_editor,
+                 { position: codon.to_s, from: "T", to: "G", top: "3" },
+                 "pegRNAs for the same correction")
+      answer = harness.window.result
+      harness.finding(Array(answer&.rows).any? ? :INFO : :ERROR,
+                      "#{Array(answer&.rows).length} pegRNA design(s) where base editing had none")
+      harness.finding(Array(answer&.columns).include?("PBS") ? :INFO : :ERROR,
+                      "each pegRNA is reported with its primer binding site and template")
+      harness.expect_text("pegRNA", where: "the result title")
+      harness.window.reveal_command(:carriers)
+      run_window(harness, :carriers, { disease_allele: "cvm" }, "Carrier surveys for CVM")
+      surveys = harness.window.result
+      harness.finding(Array(surveys&.rows).length >= 2 ? :INFO : :ERROR,
+                      "more than one population is reported, because a frequency belongs to one")
+      harness.finish
+    end
+
     # Switches to the Design tab and scrolls a command's group into view, as
     # two unit operations: GTK lays the page out between the two, and a
     # measurement taken before that lands on a page with no size yet.
@@ -2334,6 +2526,32 @@ module Visual
     # Opens one of the crop example files through the Home tab's own button.
     def open_crop(harness, file)
       harness.window.file_chooser = ->(_kind, _mode) { File.join(CROPS, file) }
+      opened = harness.window.click_command(:open_fasta)
+      harness.click("press Open FASTA (#{file})", expected: opened.text,
+                                                  widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:status]) do
+        # Captures the frame the press produced.
+      end
+      harness.finding(opened.text.to_s.match?(/\d+ bases|opened/i) ? :INFO : :WARNING,
+                      "the status line answers the press: #{opened.text.inspect}")
+    end
+
+    # Switches to the Design tab and scrolls the Livestock group into view, as
+    # two unit operations, for the same reason as the crop helper above.
+    def reveal_stock_command(harness, id, label)
+      harness.click("select the ribbon's Design tab", expected: "the Design tab shows its groups",
+                                                      widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.select_ribbon_tab(:design)
+      end
+      harness.click("scroll the Livestock group into view",
+                    expected: "the #{label} button is on screen",
+                    widget: RbBioLab::Gui::Ribbon::WIDGET_ID) do
+        harness.window.reveal_command(id)
+      end
+    end
+
+    # Opens one of the farm example files through the Home tab's own button.
+    def open_stock(harness, file)
+      harness.window.file_chooser = ->(_kind, _mode) { File.join(LIVESTOCK, file) }
       opened = harness.window.click_command(:open_fasta)
       harness.click("press Open FASTA (#{file})", expected: opened.text,
                                                   widget: RbBioLab::Gui::MainWindow::WIDGET_IDS[:status]) do

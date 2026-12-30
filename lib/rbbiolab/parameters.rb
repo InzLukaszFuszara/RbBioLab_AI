@@ -18,6 +18,7 @@ require_relative "parameters/integration"
 require_relative "parameters/browser"
 require_relative "parameters/ensemble"
 require_relative "parameters/crop"
+require_relative "parameters/livestock"
 
 module RbBioLab
   # Every input the application takes, declared once.
@@ -64,7 +65,8 @@ module RbBioLab
       view_features: Browser::FEATURES, opening: Ensemble::OPENING,
       modifications: Ensemble::MODIFICATIONS, crop_genome: Crop::GENOME,
       crop_copies: Crop::COPIES, crop_excision: Crop::EXCISION,
-      crop_elements: Crop::ELEMENTS
+      crop_elements: Crop::ELEMENTS, livestock_segregating: Livestock::SEGREGATING,
+      livestock_route: Livestock::ROUTE, livestock_survey: Livestock::SURVEY
     }.freeze
 
     # Every parameter, in declaration order.

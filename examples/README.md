@@ -26,4 +26,16 @@ beside them: for every file, the source, the exact request and the number of
 bases. The test suite reads that file back, so an extract whose provenance no
 longer matches fails the suite.
 
+`livestock/` holds the loci the five farm-animal tutorials work on: pig
+*CD163* around exon 7, the 5' end of chicken *SLC9A1*, bovine *ITGB2* around
+codon 128, bovine *SLC35A3* around codon 180, and the ovine *PRNP* reading
+frame from both the reference assembly and the RefSeq transcript, which differ
+at codon 171. `tools/fetch_livestock_examples.rb` fetches them from NCBI
+through the application's own client. Two files in that directory are
+**derived rather than fetched**: the BLAD and CVM disease alleles have no
+deposited sequence, so the tool takes the extract it has just fetched and
+changes the single base the paper reports, recording that change in
+`livestock/provenance.json`. The test suite reads the provenance back and
+checks that a derived allele differs from its reference in exactly one place.
+
 Documentation licensed CC BY-SA 4.0.

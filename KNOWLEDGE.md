@@ -881,6 +881,41 @@ before it is implemented; the roadmap version in brackets says when it lands.
   and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
   `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
   against `CLI::COMMANDS`, so a command with no planned window fails the suite.
+* **A farm animal is a population, not a cell line** **[v3.5.0]** —
+  `Livestock::Breeds` records whose genome each farm assembly is: ARS-UCD2.0 is
+  one Hereford cow, Sscrofa11.1 one Duroc sow, the ovine reference one
+  Rambouillet ewe, and GRCg7b one haplotype of one bird from a broiler ×
+  White Leghorn cross. That matters because at a segregating locus the
+  reference can already carry the allele a project means to install: the ovine
+  reference carries **R171 in _PRNP_**, the residue associated with resistance
+  to classical scrapie, where the RefSeq transcript the scrapie literature
+  numbers from carries Q171, and the two differ at that one base and nowhere
+  else in the reading frame. `Livestock::Haplotype` therefore asks what the
+  animal in front of the user carries: it places each variant they genotyped
+  against one guide and answers **breaks the PAM** (that haplotype is not cut
+  at all), **in the seed**, **in the PAM-distal tail** (the cut is usually
+  unaffected, the codon is not) or **outside**, and it says that the seed
+  boundary is a convention rather than a threshold. `Livestock::Founder` holds
+  the three routes into an animal and the rule that **a founder is not a line**:
+  a zygote injection gives a mosaic whose ear, tail and gametes can disagree,
+  edited germ cells give a chimaera that carries nothing itself, and a cell
+  line gives a clone whose culture artefacts are in every cell; each plan lists
+  what is still owed — more than one tissue genotyped, the whole region
+  sequenced rather than a junction, the reagents shown gone, transmission,
+  segregation as one locus, the off-target list checked in the transmitting
+  offspring — and gives no efficiency, no number of founders and no timetable.
+  `Livestock::Carriers` reports published carrier surveys **one by one**, with
+  the breed, the country and the number of animals behind each, because a
+  frequency belongs to the population it was measured in; a carrier frequency
+  and an allele frequency are different numbers and each entry says which it
+  is; and the Hardy-Weinberg figures computed from the user's own counts carry
+  the sentence that random mating is the first assumption to be wrong in a
+  breed served by a few sires. Any species that is not one of the five farm
+  species is refused by name, so this module is no route to a human design and
+  the germline refusal is untouched. The five tutorials in `docs/tutorials/`
+  run these windows against Burkard 2017, Koslova 2020, Shuster 1992, the
+  ovine PRNP haplotypes and Thomsen 2006, and say in each case whether an
+  edited animal was published or the design is the application's own.
 * **A crop locus asks three questions a human locus does not** **[v3.4.0]** —
   `Crop::Genomes` holds the five crop assemblies the tutorials use with the
   ploidy of each and, as a field of its own, what the assembly does not contain:

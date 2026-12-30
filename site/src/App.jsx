@@ -28,7 +28,7 @@ function Nav({ current, onGo }) {
         <a className="navbar-brand fw-semibold" href="#/" onClick={() => onGo(null)}>
           RbBioLab AI
         </a>
-        <span className="navbar-text d-none d-md-inline">Five crop projects, run through the window</span>
+        <span className="navbar-text d-none d-md-inline">Ten projects, run through the window</span>
         <div className="ms-auto">
           <select
             className="form-select form-select-sm"
@@ -36,7 +36,7 @@ function Nav({ current, onGo }) {
             onChange={(event) => onGo(event.target.value || null)}
             aria-label="Choose a tutorial"
           >
-            <option value="">All five</option>
+            <option value="">All ten</option>
             {tutorials.map((tutorial) => (
               <option key={tutorial.id} value={tutorial.id}>
                 {tutorial.id}. {tutorial.crop} — {tutorial.disease}
@@ -58,7 +58,13 @@ function Card({ tutorial, onGo }) {
             <h2 className="h5 card-title">
               {tutorial.crop} — {tutorial.disease}
             </h2>
-            <span className="badge text-bg-secondary">{tutorial.id}</span>
+            <span
+              className={`badge ${
+                tutorial.kind === "animal" ? "text-bg-primary" : "text-bg-success"
+              }`}
+            >
+              {tutorial.id}
+            </span>
           </div>
           <p className="card-text text-body-secondary flex-grow-1">{tutorial.strategy}</p>
           <button type="button" className="btn btn-primary" onClick={() => onGo(tutorial.id)}>
@@ -75,20 +81,30 @@ function Index({ onGo }) {
     <>
       <header className="py-5 bg-body-tertiary border-bottom">
         <div className="container">
-          <h1 className="display-6">Five published crop projects, run end to end</h1>
+          <h1 className="display-6">Ten published projects, run end to end</h1>
           <p className="lead mb-0">
-            Each tutorial takes a published genome-editing project on a crop disease, runs it
-            through RbBioLab AI&rsquo;s window on the real locus, and shows what the application
-            answers where the authors already know what the answer was.
+            Each tutorial takes a published genome-editing project on a disease of a crop or a
+            farm animal, runs it through RbBioLab AI&rsquo;s window on the real locus, and shows
+            what the application answers where the authors already know what the answer was.
           </p>
         </div>
       </header>
       <main className="container py-4">
-        <div className="row g-4 mb-5">
-          {tutorials.map((tutorial) => (
-            <Card key={tutorial.id} tutorial={tutorial} onGo={onGo} />
-          ))}
-        </div>
+        {[
+          { kind: "crop", heading: "Crops" },
+          { kind: "animal", heading: "Farm animals" }
+        ].map((group) => (
+          <section key={group.kind} className="mb-5">
+            <h2 className="h4 mb-3">{group.heading}</h2>
+            <div className="row g-4">
+              {tutorials
+                .filter((tutorial) => tutorial.kind === group.kind)
+                .map((tutorial) => (
+                  <Card key={tutorial.id} tutorial={tutorial} onGo={onGo} />
+                ))}
+            </div>
+          </section>
+        ))}
         <div className="tutorial-body" dangerouslySetInnerHTML={{ __html: intro }} />
       </main>
     </>
