@@ -41,7 +41,7 @@ module RbBioLab
         tide: "∿", cleavage: "▥", amplicon: "⋮", measured: "⌁",
         structural: "⤬", p53: "☡", readout: "⇗",
         fetch_structure: "⇓", complex: "⬢", viewer: "⊙",
-        hybridisation: "⇌", folding: "↺", mfe: "⌒", secondary: "⌇",
+        hybridisation: "⇌", folding: "↺", mfe: "⌒", ensemble: "⟡", opening: "⟜", secondary: "⌇",
         dynamics: "⏱", kinetics: "∫",
         add_construct: "＋", add_experiment: "⊞", register: "☑",
         protocol: "☰", inventory: "▩", passages: "⇶",

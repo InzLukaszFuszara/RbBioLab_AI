@@ -315,6 +315,8 @@ module RbBioLab
                 { id: :hybridisation, label: "Duplex energy", action: "app.model-hybridisation" },
                 { id: :folding, label: "Guide folding", action: "app.model-folding" },
                 { id: :mfe, label: "RNA fold", action: "app.model-mfe" },
+                { id: :ensemble, label: "RNA ensemble", action: "app.model-ensemble" },
+                { id: :opening, label: "Opening energy", action: "app.model-opening" },
                 { id: :secondary, label: "Secondary structure", action: "app.model-secondary" }
               ] },
             { label: "Simulation",

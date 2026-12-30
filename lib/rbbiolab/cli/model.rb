@@ -50,7 +50,7 @@ module RbBioLab
 
       # +mfe+: the minimum-free-energy structure of an RNA.
       def command_mfe(options)
-        sequence = options[:spacer] || sequence_from(options).bases
+        sequence = options[:spacer] || sequence_from(options).data
         fold = RbBioLab::Model::Folding.mfe(sequence)
         @out.puts("SEQUENCE    #{fold.sequence}")
         @out.puts("STRUCTURE   #{fold.structure}")
@@ -84,6 +84,57 @@ module RbBioLab
         @out.puts("DUPLEX      #{energy} kcal/mol as an RNA:DNA heteroduplex at 37 °C")
         @out.puts("NOTE        Nearest-neighbour parameters from Sugimoto et al. 1995; a DNA:DNA " \
                   "table, as a primer calculator uses, is wrong here by several kcal/mol.")
+      end
+
+      # +ensemble+: the structures an RNA folds into, not only the best one.
+      def command_ensemble(options)
+        sequence = options[:spacer] || sequence_from(options).data
+        pairing = RbBioLab::Model::Ensemble.pairing(sequence)
+        @out.puts("SEQUENCE    #{pairing.sequence}")
+        @out.puts("CENTROID    #{RbBioLab::Model::Ensemble.dot_bracket(pairing.sequence.length,
+                                                                       pairing.centroid)}")
+        @out.puts("ENSEMBLE    #{pairing.ensemble_energy} kcal/mol " \
+                  "(best structure #{pairing.mfe_energy}, spread #{pairing.spread})")
+        @out.puts("FREQUENCY   #{pairing.mfe_frequency} of the ensemble takes the best structure")
+        print_pairs(pairing)
+        pairing.notes.each { |note| @out.puts("NOTE        #{note}") }
+        pairing.limits.each { |limit| @out.puts("LIMIT       #{limit}") }
+      end
+
+      # The pairs the ensemble is confident about, and the most open bases.
+      def print_pairs(pairing)
+        pairing.confident.first(10).each do |(left, right), probability|
+          @out.puts(format("PAIR        %d-%d %s%s %.3f", left + 1, right + 1,
+                           pairing.sequence[left], pairing.sequence[right], probability))
+        end
+        open = pairing.unpaired.each_with_index.sort_by { |value, _| -value }.first(5)
+        open.each do |value, index|
+          @out.puts(format("OPEN        base %d %s %.3f unpaired", index + 1,
+                           pairing.sequence[index], value))
+        end
+      end
+
+      # +opening+: what it costs to hold a window of the RNA unpaired.
+      def command_opening(options)
+        sequence = options[:spacer] || sequence_from(options).data
+        from = (options[:open_from] || 1).to_i - 1
+        opening = RbBioLab::Model::Ensemble.opening(sequence, from: from,
+                                                              length: options[:open_length].to_i)
+        @out.puts("SEQUENCE    #{opening.sequence}")
+        @out.puts("WINDOW      #{opening.window.join("-")} " \
+                  "(#{opening.sequence[opening.from, opening.length]})")
+        @out.puts("OPEN        #{opening.probability} of the ensemble")
+        @out.puts("ENERGY      #{opening_cost(opening)}")
+        opening.notes.each { |note| @out.puts("NOTE        #{note}") }
+        opening.limits.each { |limit| @out.puts("LIMIT       #{limit}") }
+      end
+
+      # What opening the window cost, or that nothing in this model leaves it
+      # open at all.
+      def opening_cost(opening)
+        return "no structure in this model leaves the window open" if opening.energy.nil?
+
+        "#{opening.energy} kcal/mol to open"
       end
 
       # +folding+: the most stable hairpin in a guide.

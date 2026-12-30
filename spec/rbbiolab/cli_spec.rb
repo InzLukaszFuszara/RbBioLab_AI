@@ -24,6 +24,22 @@ RSpec.describe RbBioLab::CLI do
     expect(err.string).to match(/Usage: rbbiolab/)
   end
 
+  it "folds a sequence read from a file, as well as one typed in" do
+    status, output = run("mfe", "--fasta", fasta)
+    expect(status).to eq(0)
+    expect(output).to match(/STRUCTURE/)
+  end
+
+  it "gives the ensemble and the opening energy of a typed sequence" do
+    status, output = run("ensemble", "--spacer", "GGGAAACCCUUUGGGAAACCC")
+    expect(status).to eq(0)
+    expect(output).to match(%r{ENSEMBLE    -\d+\.\d+ kcal/mol})
+    status, output = run("opening", "--spacer", "GGGAAACCCUUUGGGAAACCC",
+                         "--open-from", "1", "--open-length", "3")
+    expect(status).to eq(0)
+    expect(output).to match(%r{ENERGY      \d+\.\d+ kcal/mol to open})
+  end
+
   it "prints the version" do
     status, output = run("version")
     expect(status).to eq(0)

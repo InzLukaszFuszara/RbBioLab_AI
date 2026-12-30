@@ -31,6 +31,8 @@ module RbBioLab
         hybridisation: { keys: %i[spacer], required: %i[spacer] },
         folding: { keys: %i[spacer], required: %i[spacer] },
         mfe: { keys: %i[spacer], required: [] },
+        ensemble: { keys: %i[spacer], required: [] },
+        opening: { keys: %i[spacer open_from open_length], required: [] },
         secondary: { keys: %i[file pdb], required: [] },
         dynamics: { keys: %i[file pdb engine length output], required: [] },
         kinetics: { keys: %i[species vector weight], required: %i[species] }
@@ -174,12 +176,71 @@ module RbBioLab
       # +mfe+: the minimum-free-energy structure, drawn under its sequence so
       # a pair lines up with the bases it joins.
       def run_mfe(document, values, _token = nil)
-        bases = values[:spacer] || document.sequence&.bases ||
+        bases = values[:spacer] || document.sequence&.data ||
                 raise(Error, "give a sequence, or open one: Home ▸ Open FASTA")
         fold = RbBioLab::Model::Folding.mfe(bases)
         Result.sequence("#{fold.energy} kcal/mol, #{fold.pair_count} pair(s)",
                         "#{fold.sequence}\n#{fold.structure}",
                         notes: fold.notes + fold.limits)
+      end
+
+      # +ensemble+: every structure this RNA takes, weighted, rather than the
+      # single best one. The centroid is drawn under the sequence and the pairs
+      # the ensemble is confident about are listed with their probability.
+      def run_ensemble(document, values, _token = nil)
+        bases = sequence_for(document, values)
+        pairing = RbBioLab::Model::Ensemble.pairing(bases)
+        rows = pairing.confident.first(12).map do |(left, right), probability|
+          ["#{left + 1}-#{right + 1}",
+           "#{pairing.sequence[left]}#{pairing.sequence[right]}", probability.round(3)]
+        end
+        Result.table("#{pairing.ensemble_energy} kcal/mol over the ensemble, best " \
+                     "structure #{pairing.mfe_energy} taken #{ensemble_share(pairing)}",
+                     %w[PAIR BASES PROBABILITY], rows,
+                     notes: ensemble_lines(pairing) + pairing.notes + pairing.limits)
+      end
+
+      # How much of the ensemble takes the best structure, as a percentage.
+      def ensemble_share(pairing) = "#{(pairing.mfe_frequency * 100).round(1)}%"
+
+      # The sequence and the centroid, lined up under each other.
+      def ensemble_lines(pairing)
+        ["Sequence  #{pairing.sequence}",
+         "Centroid  #{RbBioLab::Model::Ensemble.dot_bracket(pairing.sequence.length,
+                                                            pairing.centroid)}"]
+      end
+
+      # +opening+: what it costs to hold a window of the RNA unpaired, which is
+      # the accessibility an incoming strand has to pay for.
+      def run_opening(document, values, _token = nil)
+        bases = sequence_for(document, values)
+        from = (values[:open_from] || 1).to_i - 1
+        length = (values[:open_length] || 8).to_i
+        opening = RbBioLab::Model::Ensemble.opening(bases, from: from, length: length)
+        Result.sequence(opening_title(opening),
+                        "#{opening.sequence}\n#{opening_marks(opening)}",
+                        notes: opening.notes + opening.limits)
+      end
+
+      # What the opening window cost, as a title.
+      def opening_title(opening)
+        return "Window #{opening.window.join("-")} is open in no structure of this model" if
+          opening.energy.nil?
+
+        "#{opening.energy} kcal/mol to open window #{opening.window.join("-")}"
+      end
+
+      # The window marked under the sequence it belongs to.
+      def opening_marks(opening)
+        marks = Array.new(opening.sequence.length, " ")
+        (opening.from...(opening.from + opening.length)).each { |index| marks[index] = "^" }
+        marks.join
+      end
+
+      # The RNA a window works on: what was typed, or the open sequence.
+      def sequence_for(document, values)
+        values[:spacer] || document.sequence&.data ||
+          raise(Error, "give a sequence, or open one: Home ▸ Open FASTA")
       end
 
       # +secondary+: the assignment worked out from the coordinates, with how

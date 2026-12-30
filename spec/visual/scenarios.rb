@@ -41,7 +41,7 @@ module Visual
       variant-fasta epigenetics-pipeline
       product-attributes complement-biomarkers
       causal-chain disagreement-report
-      untouched-dropdown
+      untouched-dropdown rna-ensemble
       browser-tracks methylation-heatmap contact-matrix
       variants-on-structure protein-ruler spectrum-ions
     ].freeze
@@ -1149,6 +1149,36 @@ module Visual
       harness.finding(not_stated ? :INFO : :ERROR,
                       "a field with no safe answer shows \"not stated\" rather than a guess")
       harness.expect_text("intravenous", where: "the result title")
+      harness.finish
+    end
+
+    # The ensemble window, driven by its own button: an RNA whose best fold
+    # looks settled, and the scaffold whose does not. The scenario presses the
+    # ribbon button rather than calling the method behind it, and reads the
+    # answer the window put on screen.
+    def rna_ensemble
+      harness = GuiHarness.new("rna-ensemble")
+      open_example(harness)
+      harness.window.select_ribbon_tab(:model)
+      run_window(harness, :ensemble, { spacer: "GGGAAACCCUUUGGGAAACCC" }, "RNA ensemble")
+      answer = harness.window.result
+      title = answer&.title.to_s
+      harness.finding(title.include?("over the ensemble") ? :INFO : :ERROR,
+                      "the window answered with an ensemble free energy: #{title}")
+      centroid = answer&.notes.to_a.find { |line| line.start_with?("Centroid") }
+      harness.finding(centroid.to_s.include?("(((...(((...)))...)))") ? :INFO : :ERROR,
+                      "the centroid is drawn under the sequence: #{centroid}")
+      harness.finding(answer&.rows.to_a.any? ? :INFO : :WARNING,
+                      "the pairs the ensemble is confident about are listed with their " \
+                      "probability")
+      run_window(harness, :opening, { spacer: "GGGAAACCCUUUGGGAAACCC", open_from: "1",
+                                      open_length: "3" }, "Opening energy")
+      opening = harness.window.result
+      harness.finding(opening&.title.to_s.match?(%r{kcal/mol to open window 1-3}) ? :INFO : :ERROR,
+                      "opening a stem costs something and says how much: #{opening&.title}")
+      harness.finding(opening&.notes.to_a.join(" ").include?("not a binding affinity") ? :INFO : :ERROR,
+                      "the answer says an opening energy is not a binding affinity")
+      harness.expect_text("to open window", where: "the result title")
       harness.finish
     end
 

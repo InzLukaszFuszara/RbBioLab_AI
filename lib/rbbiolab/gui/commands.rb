@@ -77,7 +77,7 @@ module RbBioLab
                 export payload aav lnp gold integrating electroporation animal_dose
                 biodistribution regulatory_path
                 tide cleavage amplicon measured structural p53 readout
-                fetch_structure complex viewer hybridisation folding mfe secondary
+                fetch_structure complex viewer hybridisation folding mfe ensemble opening secondary
                 dynamics kinetics
                 protocol inventory passages register pipeline trail export_report
                 run_gate show_flags gmo consent privacy committee packet programme
@@ -125,7 +125,7 @@ module RbBioLab
                    payload aav lnp gold integrating electroporation animal_dose
                    biodistribution regulatory_path
                    tide cleavage amplicon measured structural p53 readout
-                   fetch_structure complex viewer hybridisation folding mfe secondary
+                   fetch_structure complex viewer hybridisation folding mfe ensemble opening secondary
                    dynamics kinetics
                    protocol inventory passages register pipeline trail export_report
                    run_gate show_flags gmo consent privacy committee packet programme
