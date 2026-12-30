@@ -67,7 +67,8 @@ module RbBioLab
         attributes: "✦", impurities: "⌵", stability: "⌷", biomarkers: "⌽", durability: "⌘",
         chain: "⛓", disagree: "⚡", allelic: "◖", verify: "◗", threshold: "⌼",
         browse: "▭", heatmap: "⬚", contacts: "⬛", residues: "⬤", linear: "▬",
-        ions: "⟓"
+        ions: "⟓",
+        crop_genomes: "⊺", homoeologs: "⋈", excise: "⧓", binding_elements: "⌶"
       }.freeze
 
       module_function

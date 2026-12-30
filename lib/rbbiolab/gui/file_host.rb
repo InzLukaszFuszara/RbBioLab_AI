@@ -93,6 +93,7 @@ module RbBioLab
         @sequence = @document.sequence
         @guides = @document.guides
         refresh_dashboard
+        refresh_work_area
         @document.summary
       end
 

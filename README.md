@@ -526,6 +526,18 @@ say who wrote the file. The report says in each section when nothing is on
 record, and the PDF is written without a third-party library so an archive copy
 still opens years from now.
 
+Crop loci are the fourth kind of question **[v3.4.0]**. `genomes` lists the five
+crop assemblies the tutorials use, with the ploidy of each and what is missing
+from it. `homoeologs` takes one spacer and the copies of a gene a polyploid
+carries and says, copy by copy, whether it cuts, where, and on which strand —
+a copy that is not handed in is reported as not handed in, never as absent.
+`excise` prices a pair of cuts as geometry: the bases between them, whether the
+remainder stays in frame, and the junction the ends would make, with inversion
+named first among the outcomes and no rate attached to any of them. `ebe` finds
+the promoter elements a user names in a promoter they loaded and says which
+guides overlap one and which cut inside one — a broken element is not a
+knocked-out gene, and no element sequence ships with the application.
+
 Reference data is fetched into a local cache and everything works offline once
 it is there; `RBBIOLAB_OFFLINE=1` refuses a cache miss by name instead of going
 to the network.
@@ -533,7 +545,11 @@ to the network.
 ## Documentation
 
 * [KNOWLEDGE.md](KNOWLEDGE.md) — project rules and the description of every function in the roadmap and the visual-test system
-* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v3.3.0, built and documented, then
+* [docs/tutorials/](docs/tutorials/README.md) — five crop projects worked
+  through the windows from beginning to end, with screenshots taken from the
+  running application and the published study each one is checked against; the
+  same tutorials are served as a React and Bootstrap site from `site/`
+* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v3.4.0, built and documented, then
   two plans: the complete GUI (every command of the command line mapped to the
   window that covers it) and the scope extension of modules 14 to 25
   (v2.1.0 → v3.0.0: chromatin, the epigenome, the proteome and the pipelines

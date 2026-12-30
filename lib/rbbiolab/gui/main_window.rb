@@ -137,6 +137,29 @@ module RbBioLab
       def current_ribbon_tab = Ribbon.tab_ids[@ribbon_widget.page]
 
       # :call-seq:
+      #   reveal_command(id) -> button or nil
+      #
+      # Switches to the tab a command is on and scrolls its group into view,
+      # returning the button it brought on screen, or nil when there is none.
+      #
+      # A tab wider than the window keeps its last groups behind a scroller,
+      # and v3.4.0 put a fourth group on the Design tab, which is where this
+      # was noticed: the Crops group was on screen only after a scroll nobody
+      # had asked the application for. The search box reaches every command
+      # already; this is what lets the window show one.
+      def reveal_command(id)
+        id = id.to_sym
+        tab = Ribbon::TABS.find do |entry|
+          entry[:groups].any? { |group| group[:commands].any? { |command| command[:id].to_sym == id } }
+        end
+        return nil if tab.nil?
+
+        select_ribbon_tab(tab[:id])
+        button = @command_buttons[id]
+        scrolled_to_button?(button) ? button : nil
+      end
+
+      # :call-seq:
       #   sort_guides_by(column) -> symbol
       #
       # Sorts the guide table by a column title, as clicking its header does,
@@ -344,6 +367,27 @@ module RbBioLab
         scroller.set_policy(:automatic, :never)
         scroller.child = row
         scroller
+      end
+
+      # Scrolls a ribbon button's tab until the button is inside the visible
+      # part of the scroller. Answers false when there is no button, which is
+      # the case in the tests that build no widgets at all.
+      def scrolled_to_button?(button)
+        return false if button.nil?
+
+        scroller = @ribbon_widget.get_nth_page(@ribbon_widget.page)
+        return false unless scroller.respond_to?(:hadjustment)
+
+        adjustment = scroller.hadjustment
+        bounds = button.compute_bounds(scroller.child)
+        return false if bounds.nil?
+
+        rectangle = bounds.is_a?(Array) ? bounds.last : bounds
+        left = rectangle.origin.x
+        right = left + rectangle.size.width
+        adjustment.value = left if left < adjustment.value
+        adjustment.value = right - adjustment.page_size if right > adjustment.value + adjustment.page_size
+        true
       end
 
       # One labelled group of ribbon buttons.

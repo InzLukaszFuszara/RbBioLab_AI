@@ -85,6 +85,13 @@ module RbBioLab
       # Carries out a command and shows what it answered. An error the domain
       # layer raised is shown as the sentence it wrote: it says what to do
       # next, which a backtrace does not.
+      #
+      # Anything else is caught here too, and named rather than re-raised. A
+      # Ruby exception that leaves a GTK signal handler does not land in a
+      # console where anyone can read it: it takes the process down with a
+      # segmentation fault, which is what an unknown primer purpose typed into
+      # a window did until v3.4.0. A window that cannot answer says so; a
+      # window that disappears has lost the user's work.
       def run_command(id, values)
         return run_wizard(values) if id == :wizard
 
@@ -96,9 +103,16 @@ module RbBioLab
 
         result = windows.run(id, @document, values)
         show_result(result)
+        # A command that ranked candidates has changed what the document
+        # holds, and the table under the sequence shows the document.
+        @guides = @document.guides
+        refresh_work_area
         result.summary
       rescue RbBioLab::Error => e
         e.message
+      rescue StandardError => e
+        "#{windows ? windows.label(id) : id} could not run: #{e.message} (#{e.class}). " \
+        "Nothing was changed."
       end
 
       # The wizard walks the plan's steps rather than showing it as a table,

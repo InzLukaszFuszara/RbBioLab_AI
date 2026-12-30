@@ -1,0 +1,75 @@
+{
+  "fetched_with": "tools/fetch_crop_examples.rb",
+  "records": [
+    {
+      "file": "banana_BSOLV_genome.fa",
+      "bases": 7389,
+      "source": "NCBI RefSeq (eutils.ncbi.nlm.nih.gov), US Government public domain",
+      "request": "efetch nuccore NC_003381.1",
+      "description": "Banana streak OL virus complete genome NC_003381.1, the sequence whose integrated copy is eBSOLV in the Musa balbisiana B genome"
+    },
+    {
+      "file": "cassava_nCBP1.fa",
+      "bases": 3401,
+      "source": "NCBI Nucleotide (eutils.ncbi.nlm.nih.gov), US Government public domain",
+      "request": "efetch nuccore NC_035169.2 33951200-33954600 strand 2",
+      "description": "Manihot esculenta NC_035169.2 33951200-33954600, LOC110622140 on chromosome 9, nCBP-1 (nCBP_me1, KY673625)"
+    },
+    {
+      "file": "cassava_nCBP2.fa",
+      "bases": 3701,
+      "source": "NCBI Nucleotide (eutils.ncbi.nlm.nih.gov), US Government public domain",
+      "request": "efetch nuccore NC_035168.2 38697700-38701400 strand 1",
+      "description": "Manihot esculenta NC_035168.2 38697700-38701400, LOC110620921 on chromosome 8, nCBP-2 (nCBP_me2, KY673623)"
+    },
+    {
+      "file": "rice_SWEET11_promoter.fa",
+      "bases": 2000,
+      "source": "Ensembl Plants REST (rest.ensembl.org), Apache-2.0",
+      "request": "sequence/id/Os08g0535200?type=genomic;expand_5prime=1500",
+      "description": "Oryza sativa IRGSP-1.0 Os08g0535200 SWEET11 / Xa13 (Os8N3), 1500 bp upstream plus the first 500 bp of the gene"
+    },
+    {
+      "file": "rice_SWEET13_promoter.fa",
+      "bases": 2000,
+      "source": "Ensembl Plants REST (rest.ensembl.org), Apache-2.0",
+      "request": "sequence/id/Os12g0476200?type=genomic;expand_5prime=1500",
+      "description": "Oryza sativa IRGSP-1.0 Os12g0476200 SWEET13 / Xa25 (Os12N3), 1500 bp upstream plus the first 500 bp of the gene"
+    },
+    {
+      "file": "rice_SWEET14_promoter.fa",
+      "bases": 2000,
+      "source": "Ensembl Plants REST (rest.ensembl.org), Apache-2.0",
+      "request": "sequence/id/Os11g0508600?type=genomic;expand_5prime=1500",
+      "description": "Oryza sativa IRGSP-1.0 Os11g0508600 SWEET14 (Os11N3), 1500 bp upstream plus the first 500 bp of the gene"
+    },
+    {
+      "file": "tomato_SlMlo1.fa",
+      "bases": 2901,
+      "source": "NCBI Nucleotide (eutils.ncbi.nlm.nih.gov), US Government public domain",
+      "request": "efetch nuccore NC_090803.1 40539500-40542400 strand 2",
+      "description": "Solanum lycopersicum NC_090803.1 chromosome 4 40539500-40542400 reverse strand, the 5' end of MLO1 (NCBI Gene 778228; Solyc04g049090)"
+    },
+    {
+      "file": "wheat_TaMLO_A1.fa",
+      "bases": 3276,
+      "source": "Ensembl Plants REST (rest.ensembl.org), Apache-2.0",
+      "request": "sequence/id/TraesCS5A02G494800?type=genomic",
+      "description": "Triticum aestivum IWGSC RefSeq TraesCS5A02G494800, MLO on chromosome 5A"
+    },
+    {
+      "file": "wheat_TaMLO_B1.fa",
+      "bases": 2975,
+      "source": "Ensembl Plants REST (rest.ensembl.org), Apache-2.0",
+      "request": "sequence/id/TraesCS4B02G322700?type=genomic",
+      "description": "Triticum aestivum IWGSC RefSeq TraesCS4B02G322700, MLO on chromosome 4B"
+    },
+    {
+      "file": "wheat_TaMLO_D1.fa",
+      "bases": 3250,
+      "source": "Ensembl Plants REST (rest.ensembl.org), Apache-2.0",
+      "request": "sequence/id/TraesCS4D02G319100?type=genomic",
+      "description": "Triticum aestivum IWGSC RefSeq TraesCS4D02G319100, MLO on chromosome 4D"
+    }
+  ]
+}

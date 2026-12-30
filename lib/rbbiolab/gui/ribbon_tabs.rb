@@ -84,6 +84,13 @@ module RbBioLab
                 { id: :prime_editor, label: "Prime editing", action: "app.design-prime" },
                 { id: :modulator, label: "CRISPRa / CRISPRi", action: "app.design-modulate" },
                 { id: :integrase, label: "Large insertion", action: "app.design-insert" }
+              ] },
+            { label: "Crops",
+              commands: [
+                { id: :crop_genomes, label: "Crop genomes", action: "app.crop-genomes" },
+                { id: :homoeologs, label: "Homoeologs", action: "app.crop-homoeologs" },
+                { id: :excise, label: "Paired deletion", action: "app.crop-excise" },
+                { id: :binding_elements, label: "Promoter elements", action: "app.crop-elements" }
               ] }
           ]
         },

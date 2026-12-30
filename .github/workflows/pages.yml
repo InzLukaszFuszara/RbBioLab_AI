@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Tutorials site
+
+# Builds the React site in site/ from the Markdown tutorials in
+# docs/tutorials and publishes it to GitHub Pages. The screenshots it shows
+# are the frames the visual scenarios captured, committed under
+# docs/tutorials/images; nothing here runs the GUI.
+#
+# GitHub Pages has to be switched on for the repository, with its source set
+# to GitHub Actions (Settings ▸ Pages). Until that is done this workflow
+# builds and the deploy step fails, which is the only thing it can do: a
+# workflow cannot turn Pages on for the repository it runs in.
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "site/**"
+      - "docs/tutorials/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time, and a push while one is running wins.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the tutorials site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install
+        working-directory: site
+        run: npm ci
+
+      - name: Build
+        working-directory: site
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+        run: npm run build
+
+      - name: Check the build carries the tutorials and their screenshots
+        working-directory: site
+        run: |
+          test -f dist/index.html
+          for crop in rice wheat tomato cassava banana; do
+            test -d "dist/images/$crop" || { echo "no screenshots for $crop"; exit 1; }
+          done
+          grep -q "RbBioLab AI" dist/index.html
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

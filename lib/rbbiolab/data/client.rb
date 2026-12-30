@@ -159,6 +159,37 @@ module RbBioLab
         start = region[/:(\d+)\.\./, 1].to_i
         Sequence.new(body[:seq], id: body[:id] || region, offset: [start - 1, 0].max)
       end
+
+      # :call-seq:
+      #   sequence_id(stable_id, type: "genomic", expand_5prime: 0, expand_3prime: 0) -> Sequence
+      #
+      # The sequence of a feature, with optional flanks. A promoter is asked for
+      # by expanding the 5' end of the gene, which is the only way to get the
+      # bases upstream of a transcription start site without first working out
+      # the coordinates by hand:
+      #
+      #   ensembl.sequence_id("Os11g0508600", expand_5prime: 1500)
+      #
+      # Ensembl applies a flank in the orientation of the feature, so the answer
+      # for a gene on the reverse strand begins upstream of its own start and not
+      # upstream of the chromosome's.
+      def sequence_id(stable_id, type: "genomic", expand_5prime: 0, expand_3prime: 0)
+        params = { "content-type" => "application/json", type: type }
+        params[:expand_5prime] = Integer(expand_5prime) if Integer(expand_5prime).positive?
+        params[:expand_3prime] = Integer(expand_3prime) if Integer(expand_3prime).positive?
+        body = get_json("sequence/id/#{stable_id}", params)
+        Sequence.new(body[:seq], id: body[:id] || stable_id)
+      end
+
+      # :call-seq:
+      #   assembly_info(species) -> hash
+      #
+      # The assembly of a species: its name, accession and the length of every
+      # top-level region. Used to register a reference genome from the provider
+      # rather than from a figure typed in by hand.
+      def assembly_info(species)
+        get_json("info/assembly/#{species}", { "content-type" => "application/json" })
+      end
     end
 
     # NCBI E-utilities: RefSeq records, ClinVar and gene summaries.
@@ -190,12 +221,18 @@ module RbBioLab
       end
 
       # :call-seq:
-      #   efetch(database, ids, rettype:, retmode: "text") -> string
+      #   efetch(database, ids, rettype:, retmode: "text", **params) -> string
       #
-      # Raw records, e.g. FASTA or GenBank text.
-      def efetch(database, ids, rettype:, retmode: "text")
-        get("efetch.fcgi", with_key(db: database, id: Array(ids).join(","),
-                                    rettype: rettype, retmode: retmode))
+      # Raw records, e.g. FASTA or GenBank text. Extra parameters are passed on
+      # to E-utilities, which is how a region of a chromosome is asked for
+      # rather than the whole of it:
+      #
+      #   ncbi.efetch("nuccore", "NC_090803.1", rettype: "fasta",
+      #               seq_start: 40_539_500, seq_stop: 40_542_400, strand: 2)
+      #
+      def efetch(database, ids, rettype:, retmode: "text", **params)
+        get("efetch.fcgi", with_key({ db: database, id: Array(ids).join(","),
+                                      rettype: rettype, retmode: retmode }.merge(params)))
       end
 
       private
