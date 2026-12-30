@@ -881,6 +881,20 @@ before it is implemented; the roadmap version in brackets says when it lands.
   and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
   `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
   against `CLI::COMMANDS`, so a command with no planned window fails the suite.
+* **Modified bases from the reads themselves** **[v3.3.0]** — a long-read
+  basecaller records what it thought of each base in the `MM` and `ML` tags of
+  the alignment, and those tags are in the open SAMtags specification, so
+  `IO::Sam` and `Validation::ModifiedBases` read them here. The skip counts are
+  walked along the read's own bases — a reverse alignment stores them
+  reverse-complemented, so the counting happens on the strand the basecaller
+  read — and the calls are projected onto the reference through the CIGAR. A
+  base between the thresholds is **no call, not unmodified**; a base the tag
+  never mentions is unmodified only under the `.` flag, because `?` means the
+  caller gave no opinion; a hard-clipped read is refused, since the counts are
+  over bases the file no longer holds. `ModifiedBases.pattern` feeds the v3.0.0
+  methylation map, so the map can be drawn from measured calls. modkit does
+  this job elsewhere and may not be used here at all: the ONT Public License
+  allows research use only and forbids combining the software with a GPL work.
 * **The ensemble of RNA structures** **[v3.2.0]** — `Model::Ensemble`
   implements McCaskill's partition function with the outside pass for base-pair
   probabilities, using the same energy functions as the Zuker recursion in

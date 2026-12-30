@@ -66,6 +66,7 @@ obstacle, because for several tools everyone assumes it is and it is not.
 | FORECasT / SelfTarget | MIT | Yes, legally | Same: installs behind `RepairOutcome::Models` rather than being reimplemented |
 | AlphaFold 2 parameters | CC BY 4.0 since the 2022 relicensing (previously CC BY-NC 4.0) | Yes, legally | Running the predictor is out of scope; predicted models are fetched from AlphaFold DB, which is CC BY 4.0 |
 | GROMACS / OpenMM | LGPL-2.1 / MIT | Yes, legally | `Model::Dynamics` writes inputs and runs nothing, so no engine ships |
+| modkit (modified-base tags) | Oxford Nanopore Technologies Public License 1.0: research purposes only, and section 3.3 forbids combining the covered software with a GPL, LGPL or AGPL work | **No** — and this one may not be used at all, not merely not shipped | `Validation::ModifiedBases`: the `MM`/`ML` tags read here from the open SAMtags specification |
 
 So of everything this project leaves out, only three omissions are caused by a
 licence: ViennaRNA, inDelphi and NetMHCpan. The rest are engineering choices,

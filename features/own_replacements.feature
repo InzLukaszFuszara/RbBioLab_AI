@@ -60,3 +60,22 @@ Feature: What RbBioLab AI writes itself when it may not ship someone else's code
     When I ask what it costs to open bases 3 to 6 of "AAAAAAAAAAAAAAA"
     Then the cost is zero
     And it says the window is open by construction rather than by preference
+
+  Scenario: Modified bases read from the tags, without modkit
+    When I read the example alignment's modification tags
+    Then each call carries the position it aligned to and what the caller thought
+    And a base between the thresholds is reported as no call
+    And it says the call is the basecaller's rather than this application's
+
+  Scenario: A reverse-strand read is counted on the strand it was read from
+    When I read a reverse-strand alignment whose first cytosine is modified
+    Then the call lands on the reference position that base aligns to
+    And the call says it was made on the minus strand
+
+  Scenario: A read whose bases were cut off is refused
+    When I read an alignment of a hard-clipped read
+    Then it refuses rather than counting through the bases that are gone
+
+  Scenario: The calls can be drawn as a methylation map
+    When I read the example alignment's modification tags
+    Then the reads can be handed to the methylation map as patterns

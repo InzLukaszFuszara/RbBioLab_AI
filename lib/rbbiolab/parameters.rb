@@ -60,7 +60,8 @@ module RbBioLab
       monitoring: Product::MONITORING, chain: Integration::CHAIN,
       alleles: Integration::ALLELES, response: Integration::RESPONSE,
       view_tracks: Browser::TRACKS, view_contacts: Browser::CONTACTS,
-      view_features: Browser::FEATURES, opening: Ensemble::OPENING
+      view_features: Browser::FEATURES, opening: Ensemble::OPENING,
+      modifications: Ensemble::MODIFICATIONS
     }.freeze
 
     # Every parameter, in declaration order.
