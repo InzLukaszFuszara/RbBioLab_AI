@@ -538,6 +538,19 @@ the promoter elements a user names in a promoter they loaded and says which
 guides overlap one and which cut inside one — a broken element is not a
 knocked-out gene, and no element sequence ships with the application.
 
+Farm-animal loci are the fifth kind of question **[v3.5.0]**. `herds` says
+whose genome each farm reference assembly is — the breed, the sex and the
+generation length of the one animal behind it — and warns where that animal
+already carries the allele a project would install. `variation` places the
+variants segregating in a breed against one guide and separates a variant that
+breaks the PAM from one in the seed and one that only changes the codon.
+`founder` says what the first animal is for each route into a species, and
+lists what is still owed before there is a line; no efficiency and no
+timetable are given. `carriers` reports the published surveys of a disease
+allele one by one, with the breed, the country and the number of animals
+behind each, and works the user's own genotype counts out over their own
+denominator.
+
 Reference data is fetched into a local cache and everything works offline once
 it is there; `RBBIOLAB_OFFLINE=1` refuses a cache miss by name instead of going
 to the network.
@@ -545,11 +558,12 @@ to the network.
 ## Documentation
 
 * [KNOWLEDGE.md](KNOWLEDGE.md) — project rules and the description of every function in the roadmap and the visual-test system
-* [docs/tutorials/](docs/tutorials/README.md) — five crop projects worked
-  through the windows from beginning to end, with screenshots taken from the
-  running application and the published study each one is checked against; the
-  same tutorials are served as a React and Bootstrap site from `site/`
-* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v3.4.0, built and documented, then
+* [docs/tutorials/](docs/tutorials/README.md) — ten projects, five on crop
+  diseases and five on farm-animal diseases, worked through the windows from
+  beginning to end, with screenshots taken from the running application and the
+  published study each one is checked against; the same tutorials are served as
+  a React and Bootstrap site from `site/`
+* [ROADMAP.md](ROADMAP.md) — versions v0.1 → v3.5.0, built and documented, then
   two plans: the complete GUI (every command of the command line mapped to the
   window that covers it) and the scope extension of modules 14 to 25
   (v2.1.0 → v3.0.0: chromatin, the epigenome, the proteome and the pipelines

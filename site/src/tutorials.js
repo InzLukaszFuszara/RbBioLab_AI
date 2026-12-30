@@ -13,13 +13,20 @@ const files = import.meta.glob("../../docs/tutorials/*.md", {
 
 const BASE = import.meta.env.BASE_URL;
 
-// The crop each tutorial is about, for the card and the colour of its badge.
-const CROPS = {
-  "01": { crop: "Rice", disease: "Bacterial blight", strategy: "Editing a promoter, not a gene" },
-  "02": { crop: "Wheat", disease: "Powdery mildew", strategy: "Specificity in a hexaploid" },
-  "03": { crop: "Tomato", disease: "Powdery mildew", strategy: "A deletion between two cuts" },
-  "04": { crop: "Cassava", disease: "Brown streak disease", strategy: "What a cut actually leaves" },
-  "05": { crop: "Banana", disease: "Streak disease", strategy: "A target the reference lacks" }
+// What each tutorial is about, for its card and for the order of the lists.
+// "kind" separates the crop projects from the farm-animal ones, which the
+// index page shows as two groups.
+const SUBJECTS = {
+  "01": { kind: "crop", crop: "Rice", disease: "Bacterial blight", strategy: "Editing a promoter, not a gene" },
+  "02": { kind: "crop", crop: "Wheat", disease: "Powdery mildew", strategy: "Specificity in a hexaploid" },
+  "03": { kind: "crop", crop: "Tomato", disease: "Powdery mildew", strategy: "A deletion between two cuts" },
+  "04": { kind: "crop", crop: "Cassava", disease: "Brown streak disease", strategy: "What a cut actually leaves" },
+  "05": { kind: "crop", crop: "Banana", disease: "Streak disease", strategy: "A target the reference lacks" },
+  "06": { kind: "animal", crop: "Pig", disease: "PRRS", strategy: "Removing one exon, keeping the frame" },
+  "07": { kind: "animal", crop: "Chicken", disease: "Avian leukosis J", strategy: "A donor that removes one amino acid" },
+  "08": { kind: "animal", crop: "Cattle", disease: "BLAD", strategy: "Base editing, decided by the bystander" },
+  "09": { kind: "animal", crop: "Sheep", disease: "Classical scrapie", strategy: "Designing against a population" },
+  "10": { kind: "animal", crop: "Cattle", disease: "Vertebral malformation", strategy: "When base editing does not apply" }
 };
 
 // Markdown image and link paths are written to work on GitHub, where the file
@@ -27,7 +34,7 @@ const CROPS = {
 function withBase(markdown) {
   return markdown
     .replace(/\]\(images\//g, `](${BASE}images/`)
-    .replace(/\]\(0(\d)-[a-z-]+\.md\)/g, "](#/0$1)");
+    .replace(/\]\((\d\d)-[a-z0-9-]+\.md\)/g, "](#/$1)");
 }
 
 // The first heading of a file, without its number.
@@ -48,7 +55,7 @@ export const tutorials = Object.entries(files)
       source: `https://github.com/InzLukaszFuszara/RbBioLab_AI/blob/main/docs/tutorials/${path
         .split("/")
         .pop()}`,
-      ...CROPS[id]
+      ...SUBJECTS[id]
     };
   })
   .sort((one, other) => one.id.localeCompare(other.id));

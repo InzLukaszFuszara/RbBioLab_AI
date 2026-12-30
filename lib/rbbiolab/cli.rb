@@ -18,6 +18,7 @@ require_relative "cli/product"
 require_relative "cli/integration"
 require_relative "cli/browser"
 require_relative "cli/crop"
+require_relative "cli/livestock"
 require_relative "cli/help"
 require_relative "cli/editors"
 require_relative "cli/cloning"
@@ -66,6 +67,7 @@ module RbBioLab
     include Integration
     include Browser
     include Crop
+    include Livestock
     include Help
 
     # Commands the CLI understands. A backslash inside %w[] escapes the newline
@@ -92,6 +94,7 @@ module RbBioLab
                   chain disagree allelic verify threshold
                   browse heatmap contacts residues linear ions
                   genomes homoeologs excise ebe
+                  herds variation founder carriers
                   cache capabilities gui version help].freeze
 
     # :call-seq:

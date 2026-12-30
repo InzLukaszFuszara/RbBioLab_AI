@@ -1,0 +1,61 @@
+{
+  "fetched_with": "tools/fetch_livestock_examples.rb",
+  "records": [
+    {
+      "file": "cattle_ITGB2_BLAD_allele.fa",
+      "bases": 1201,
+      "source": "derived in this run from cattle_ITGB2_D128.fa",
+      "request": "position 621 (0-based) A>G, no other base changed",
+      "description": "Derived from cattle_ITGB2_D128.fa: the BLAD allele: the fetched ITGB2 extract with c.383A>G, the second base of codon 128, so that GAC (aspartate) reads GGC (glycine) (Shuster et al. 1992)"
+    },
+    {
+      "file": "cattle_ITGB2_D128.fa",
+      "bases": 1201,
+      "source": "NCBI Nucleotide (eutils.ncbi.nlm.nih.gov), US Government public domain",
+      "request": "efetch nuccore NC_037328.1 144769499-144770699 strand 2",
+      "description": "Bos taurus ARS-UCD2.0 (GCF_002263795.3) NC_037328.1 144769499-144770699: ITGB2 (CD18) on chromosome 1, reverse strand, around codon 128, where the BLAD allele c.383A>G changes aspartate 128 to glycine (Shuster et al. 1992)"
+    },
+    {
+      "file": "cattle_SLC35A3_CVM_allele.fa",
+      "bases": 1201,
+      "source": "derived in this run from cattle_SLC35A3_V180.fa",
+      "request": "position 619 (0-based) G>T, no other base changed",
+      "description": "Derived from cattle_SLC35A3_V180.fa: the CVM allele: the fetched SLC35A3 extract with the first base of codon 180 changed, so that GTT (valine) reads TTT (phenylalanine) (Thomsen et al. 2006)"
+    },
+    {
+      "file": "cattle_SLC35A3_V180.fa",
+      "bases": 1201,
+      "source": "NCBI Nucleotide (eutils.ncbi.nlm.nih.gov), US Government public domain",
+      "request": "efetch nuccore NC_037330.1 43261364-43262564 strand 2",
+      "description": "Bos taurus ARS-UCD2.0 (GCF_002263795.3) NC_037330.1 43261364-43262564: SLC35A3 on chromosome 3, reverse strand, around codon 180, where the complex vertebral malformation allele changes valine 180 to phenylalanine (Thomsen et al. 2006)"
+    },
+    {
+      "file": "chicken_SLC9A1_W38.fa",
+      "bases": 1501,
+      "source": "NCBI Nucleotide (eutils.ncbi.nlm.nih.gov), US Government public domain",
+      "request": "efetch nuccore NC_052554.1 2255600-2257100 strand 2",
+      "description": "Gallus gallus bGalGal1.mat.broiler.GRCg7b (GCF_016699485.2) NC_052554.1 2255600-2257100: SLC9A1 (chNHE1) 5' end on chromosome 23, reverse strand, holding the codon for tryptophan 38 that Koslova et al. 2020 deleted"
+    },
+    {
+      "file": "pig_CD163_exon7.fa",
+      "bases": 1701,
+      "source": "NCBI Nucleotide (eutils.ncbi.nlm.nih.gov), US Government public domain",
+      "request": "efetch nuccore NC_139387.1 70114100-70115800 strand 1",
+      "description": "Sus scrofa Sscrofa11.1 (GCF_000003025.6) NC_139387.1 70114100-70115800: CD163 intron 6 to exon 8 on chromosome 5, the region Burkard et al. 2017 excised exon 7 (SRCR5) from with guides SL26 and SL28"
+    },
+    {
+      "file": "sheep_PRNP_ARQ_mrna.fa",
+      "bases": 1000,
+      "source": "NCBI Nucleotide (eutils.ncbi.nlm.nih.gov), US Government public domain",
+      "request": "efetch nuccore NM_001009481.1 101-1100 strand 1",
+      "description": "Ovis aries RefSeq transcript (no assembly) NM_001009481.1 101-1100: Ovine PRNP reference transcript around the open reading frame, the haplotype the numbering in the scrapie literature follows"
+    },
+    {
+      "file": "sheep_PRNP_reference.fa",
+      "bases": 1401,
+      "source": "NCBI Nucleotide (eutils.ncbi.nlm.nih.gov), US Government public domain",
+      "request": "efetch nuccore NC_056066.1 46654600-46656000 strand 1",
+      "description": "Ovis aries ARS-UI_Ramb_v3.0 (GCF_016772045.2) NC_056066.1 46654600-46656000: PRNP open reading frame on chromosome 13 of the Rambouillet reference ewe, the whole coding sequence in exon 3, carrying codons 136, 154 and 171"
+    }
+  ]
+}

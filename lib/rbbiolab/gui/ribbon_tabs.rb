@@ -91,6 +91,13 @@ module RbBioLab
                 { id: :homoeologs, label: "Homoeologs", action: "app.crop-homoeologs" },
                 { id: :excise, label: "Paired deletion", action: "app.crop-excise" },
                 { id: :binding_elements, label: "Promoter elements", action: "app.crop-elements" }
+              ] },
+            { label: "Livestock",
+              commands: [
+                { id: :herds, label: "Farm genomes", action: "app.livestock-herds" },
+                { id: :variation, label: "Breed variants", action: "app.livestock-variation" },
+                { id: :founder, label: "Founder plan", action: "app.livestock-founder" },
+                { id: :carriers, label: "Carrier surveys", action: "app.livestock-carriers" }
               ] }
           ]
         },

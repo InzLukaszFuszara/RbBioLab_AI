@@ -68,7 +68,8 @@ module RbBioLab
         chain: "⛓", disagree: "⚡", allelic: "◖", verify: "◗", threshold: "⌼",
         browse: "▭", heatmap: "⬚", contacts: "⬛", residues: "⬤", linear: "▬",
         ions: "⟓",
-        crop_genomes: "⊺", homoeologs: "⋈", excise: "⧓", binding_elements: "⌶"
+        crop_genomes: "⊺", homoeologs: "⋈", excise: "⧓", binding_elements: "⌶",
+        herds: "⟠", variation: "⫯", founder: "⩘", carriers: "⨇"
       }.freeze
 
       module_function
