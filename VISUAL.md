@@ -162,6 +162,12 @@ These are mandatory from v0.1 and must never regress:
 | `epigenetics-pipeline` | GUI | the decisions that change a workflow's answer shown as decisions, and the files named as a workflow rather than a run |
 | `product-attributes` | GUI | every attribute with what its measurement does not establish, compared against nothing because no limit is set here |
 | `complement-biomarkers` | GUI | the complement panel with each marker's sample handling beside it, and the baseline the comparison needs |
+| `browser-tracks` | GUI | the tracks over one locus with the biosample on every row, and the sentence that they were not measured in the same cells at the same time |
+| `methylation-heatmap` | GUI | the patterns counted read by read, with an uncovered position left as background rather than drawn as a zero |
+| `contact-matrix` | GUI | the matrix with its boundary and its arc, the genes within reach listed, and the sentence that a matrix is a population average |
+| `variants-on-structure` | GUI | both variants listed, including the residue the model cannot show, with no stability prediction anywhere |
+| `protein-ruler` | GUI | the four tracks on one ruler and the title saying whether a peptide covered the edited region at all |
+| `spectrum-ions` | GUI | the matched ions beside the unmatched ones, and the sentence that an annotation is not an identification |
 | `causal-chain` | GUI | all six levels on screen with the unmeasured ones drawn as dashes, and the sentence that no level is inferred from the one above |
 | `disagreement-report` | GUI | the disagreement written out with what it points at and what would settle it, and no verdict on which measurement is wrong |
 | `vulkan-track-render` | render | the guide track draws and the camera pans |

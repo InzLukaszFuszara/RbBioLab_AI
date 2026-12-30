@@ -881,6 +881,23 @@ before it is implemented; the roadmap version in brackets says when it lands.
   and `Gui::Result` (table, report, sequence, map, structure, chart and the JSON the
   `--json` flag prints). `spec/rbbiolab/gui_plan_spec.rb` reads the inventory back
   against `CLI::COMMANDS`, so a command with no planned window fails the suite.
+* **The genome browser** **[v3.0.0]** — six views on one ruler:
+  `Browser::Tracks` (accessibility, marks, per-CpG methylation, ChromHMM states
+  and cCREs with guides and predicted dCas9 sites over them),
+  `Browser::MethylationMap` (amplicon methylation read by read),
+  `Browser::Contacts` (matrix, boundaries, loops as arcs, and the genes within
+  reach), `Browser::StructureView` (variants on a structure),
+  `Browser::ProteinView` (domains, PTMs, epitopes and peptide coverage) and
+  `Browser::Spectrum` (b and y ions matched within a stated tolerance). The
+  rules: **the table is the answer and the frame is a way of reading it**, so
+  every view prints what it draws; **one biosample per frame**, because an
+  average of two is a picture of neither; **an uncovered position is not a
+  zero**, so an uncalled CpG and an uncovered residue are drawn as background
+  and named as unmeasured; **a position is not an effect**, said of a variant
+  on a structure, a guide over a track and an annotated ion alike; **an
+  annotation is a mass match, not an identification**; and **no frame claims a
+  GPU drew it** — the deterministic CPU rasteriser draws every one and the
+  window says so.
 * **Multi-omic integration** **[v2.12.0]** — one causal chain through the
   application (binding or edit → chromatin → methylation → transcript →
   protein → phenotype). `Integration::Chain` places the user's measurements on
